@@ -1006,6 +1006,8 @@ async function saveQaResult() {
 
     const computedStatus = computeQaStatus(modalQaValues); // 'QA PASSED' or 'QA FAILED'
     const nowIso = new Date().toISOString();
+    const existingQaBy = n(activeQaRecord.qa_by);
+    const preservedQaBy = (isAdminUser() && existingQaBy) ? existingQaBy : getOperatorName();
     const payload = {
         front_cover_image: parseQaCheckValue(modalQaValues.front_cover_image).dbValue,
         back_cover_image: parseQaCheckValue(modalQaValues.back_cover_image).dbValue,
@@ -1016,7 +1018,7 @@ async function saveQaResult() {
         box_b_image: parseQaCheckValue(modalQaValues.box_b_image).dbValue,
         qa_status: computedStatus,
         qa_remarks: n($("qaModalRemarks")?.value) || null,
-        qa_by: getOperatorName(),
+        qa_by: preservedQaBy,
         qa_at: nowIso,
         updated_at: nowIso
     };

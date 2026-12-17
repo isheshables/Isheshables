@@ -4987,6 +4987,11 @@ let cachedLotsSummary = [];
 
 function computeLotsSummary() {
     const map = new Map();
+    const completedBoxStatusKeys = new Set(
+        (Array.isArray(allBoxes) ? allBoxes : [])
+            .filter(b => n(b.status).toLowerCase() === "completed" && n(b.boxno))
+            .map(b => `${(n(b.project) || "General").trim()}|${(n(b.lotno) || "Unassigned").trim()}|${n(b.boxno)}`)
+    );
 
     const processItem = (b, type) => {
         const project = (n(b.project) || "General").trim();
@@ -5004,18 +5009,27 @@ function computeLotsSummary() {
                 processable: 0,
                 pending: 0,
                 issue: 0,
-                boxes: new Set()
+                boxes: new Set(),
+                boxStats: new Map()
             });
         }
 
         const entry = map.get(key);
         entry.total++;
-        if (n(b.boxno)) entry.boxes.add(n(b.boxno));
 
         const cat = getItemProgressCategory(b, type);
         if (cat === "issue") entry.issue++;
         else if (cat === "pending") entry.pending++;
         else entry.processable++;
+
+        const bno = n(b.boxno);
+        if (bno) {
+            entry.boxes.add(bno);
+            if (!entry.boxStats.has(bno)) entry.boxStats.set(bno, { total: 0, pending: 0 });
+            const bs = entry.boxStats.get(bno);
+            bs.total++;
+            if (cat === "pending") bs.pending++;
+        }
     };
 
     (allBooks || []).forEach(b => processItem(b, "book_inv"));
@@ -5041,9 +5055,20 @@ function computeLotsSummary() {
             statusClass = "bg-blue-100 text-blue-800 border-blue-300";
         }
 
+        let boxesCount = item.boxes.size;
+        if (item.type === "book_inv" || item.type === "journal_inv") {
+            let completedCount = 0;
+            item.boxStats.forEach((bs, bno) => {
+                if ((bs.total > 0 && bs.pending === 0) || completedBoxStatusKeys.has(`${item.project}|${item.lotno}|${bno}`)) {
+                    completedCount++;
+                }
+            });
+            boxesCount = completedCount;
+        }
+
         return {
             ...item,
-            boxesCount: item.boxes.size,
+            boxesCount,
             percentProcessable,
             percentPending,
             percentIssue,
@@ -5088,13 +5113,7 @@ function renderLotTracker() {
     const totalProcessable = list.reduce((sum, l) => sum + l.processable, 0);
     const totalPending = list.reduce((sum, l) => sum + l.pending, 0);
     const totalIssues = list.reduce((sum, l) => sum + l.issue, 0);
-    const allBoxesSet = new Set([
-        ...allBooks.map(b => n(b.boxno)),
-        ...allJournalBooks.map(b => n(b.boxno)),
-        ...allReboxBooks.map(b => n(b.boxno)),
-        ...allJournalReboxBooks.map(b => n(b.boxno))
-    ].filter(Boolean));
-    const totalBoxes = allBoxesSet.size;
+    const totalBoxes = list.reduce((sum, l) => sum + l.boxesCount, 0);
 
     const pctProc = totalBooks ? Math.round((totalProcessable / totalBooks) * 100) : 0;
     const pctPend = totalBooks ? Math.round((totalPending / totalBooks) * 100) : 0;
