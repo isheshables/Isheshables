@@ -2469,117 +2469,140 @@ async function assignBox() {
     }
 }
 
-async function generateJournalReboxBoxNo() {
-    // 1. Check managed sequence row in box_status (shared with Rebox sequence or journal sequence)
-    // Includes lotno in select and uses optimistic compare-and-swap to prevent duplicate box numbers.
-    try {
-        for (let attempt = 0; attempt < 5; attempt++) {
-            const { data: syncRow, error: syncErr } = await sb
-                .from("box_status")
-                .select("lotno, boxno, updated_at")
-                .eq("project", "__SYSTEM__")
-                .in("lotno", ["__JOURNAL_REBOX_SEQUENCE__", "__REBOX_SEQUENCE__"])
-                .order("lotno", { ascending: true })
-                .limit(1)
-                .maybeSingle();
+function parseRbBoxNumber(boxno) {
+    const match = n(boxno).match(/^RB\s*-?\s*(\d+)$/i);
+    if (!match) return 0;
+    const num = parseInt(match[1], 10);
+    return Number.isFinite(num) && num > 0 ? num : 0;
+}
 
-            if (syncErr || !syncRow || syncRow.boxno === undefined || syncRow.boxno === null) {
-                break;
+async function getMaxLotJournalReboxNumber(targetProject, targetLot) {
+    if (!targetProject || !targetLot) return 0;
+    let maxNum = 0;
+    const scanRows = (rows) => {
+        (rows || []).forEach(r => {
+            const num = parseRbBoxNumber(r.boxno);
+            if (num > maxNum) maxNum = num;
+        });
+    };
+
+    await Promise.all([
+        (async () => {
+            try {
+                const { data } = await sb
+                    .from("journal_rebox_packing_list")
+                    .select("boxno")
+                    .eq("project", targetProject)
+                    .eq("lotno", targetLot)
+                    .not("boxno", "is", null)
+                    .ilike("boxno", "RB%")
+                    .order("boxno", { ascending: false })
+                    .limit(50);
+                scanRows(data);
+            } catch (e) {}
+        })(),
+        (async () => {
+            try {
+                const { data } = await sb
+                    .from("journal_rebox_packing_list")
+                    .select("boxno")
+                    .eq("project", targetProject)
+                    .eq("lotno", targetLot)
+                    .not("boxno", "is", null)
+                    .ilike("boxno", "RB%")
+                    .order("id", { ascending: false })
+                    .limit(50);
+                scanRows(data);
+            } catch (e) {}
+        })(),
+        (async () => {
+            try {
+                const { data } = await sb
+                    .from("box_status")
+                    .select("boxno")
+                    .eq("project", targetProject)
+                    .eq("lotno", targetLot)
+                    .ilike("boxno", "RB%")
+                    .limit(2000);
+                scanRows(data);
+            } catch (e) {}
+        })()
+    ]);
+
+    return maxNum;
+}
+
+async function generateJournalReboxBoxNo(projectArg, lotArg) {
+    const targetProject = n(projectArg || selectedProject || scannedJournals?.[0]?.project);
+    const targetLot = n(lotArg || selectedLot || scannedJournals?.[0]?.lotno);
+    const maxNum = await getMaxLotJournalReboxNumber(targetProject, targetLot);
+
+    // 1. Per-(project, lotno) atomic sequence in box_status.
+    // Every new Project or Lot starts cleanly at RB-0001 while concurrent workers
+    // on the same Project + Lot cannot grab the same box number.
+    if (targetProject && targetLot) {
+        const seqLotKey = `__JOURNAL_REBOX_SEQ__::${targetProject.trim().toLowerCase()}::${targetLot.trim().toLowerCase()}`;
+        try {
+            for (let attempt = 0; attempt < 5; attempt++) {
+                const { data: syncRow, error: syncErr } = await sb
+                    .from("box_status")
+                    .select("id, boxno")
+                    .eq("project", "__SYSTEM__")
+                    .eq("lotno", seqLotKey)
+                    .order("id", { ascending: true })
+                    .limit(1)
+                    .maybeSingle();
+
+                if (syncErr) break;
+
+                if (syncRow && syncRow.boxno !== undefined && syncRow.boxno !== null) {
+                    const currentNum = parseRbBoxNumber(syncRow.boxno);
+                    const nextNum = Math.max(currentNum, maxNum) + 1;
+                    const nextBoxNo = "RB-" + String(nextNum).padStart(4, "0");
+
+                    const { data: claimed, error: claimErr } = await sb
+                        .from("box_status")
+                        .update({
+                            boxno: nextBoxNo,
+                            status: "ACTIVE_SEQUENCE",
+                            updated_at: new Date().toISOString()
+                        })
+                        .eq("id", syncRow.id)
+                        .eq("boxno", syncRow.boxno)
+                        .select("boxno");
+
+                    if (!claimErr && Array.isArray(claimed) && claimed.length > 0) {
+                        console.log("✅ Reserved per-lot Journal Rebox box number:", nextBoxNo, `(${targetProject} / ${targetLot})`);
+                        return nextBoxNo;
+                    }
+                } else {
+                    const nextBoxNo = "RB-" + String(maxNum + 1).padStart(4, "0");
+                    const { data: inserted, error: insertErr } = await sb
+                        .from("box_status")
+                        .insert({
+                            project: "__SYSTEM__",
+                            lotno: seqLotKey,
+                            boxno: nextBoxNo,
+                            status: "ACTIVE_SEQUENCE",
+                            updated_at: new Date().toISOString()
+                        })
+                        .select("boxno");
+
+                    if (!insertErr && Array.isArray(inserted) && inserted.length > 0) {
+                        console.log("✅ Initialized per-lot Journal Rebox sequence:", nextBoxNo, `(${targetProject} / ${targetLot})`);
+                        return nextBoxNo;
+                    }
+                }
             }
-
-            const targetLot = syncRow.lotno || "__JOURNAL_REBOX_SEQUENCE__";
-            const rawBox = String(syncRow.boxno || "RB-0000");
-            const digits = rawBox.replace(/\D/g, "");
-            const currentNum = parseInt(digits || "0", 10);
-            const nextNum = currentNum + 1;
-            const nextBoxNo = "RB-" + String(nextNum).padStart(4, "0");
-
-            const { data: claimed, error: claimErr } = await sb
-                .from("box_status")
-                .update({
-                    boxno: nextBoxNo,
-                    status: "ACTIVE_SEQUENCE",
-                    updated_at: new Date().toISOString()
-                })
-                .eq("project", "__SYSTEM__")
-                .eq("lotno", targetLot)
-                .eq("boxno", syncRow.boxno)
-                .select("boxno");
-
-            if (!claimErr && Array.isArray(claimed) && claimed.length > 0) {
-                console.log("✅ Reserved Journal Rebox box number atomically from managed sequence:", nextBoxNo);
-                return nextBoxNo;
-            }
+        } catch (seqErr) {
+            console.warn("Per-lot managed sequence note:", seqErr);
         }
-    } catch (seqErr) {
-        console.warn("Managed sequence read note:", seqErr);
     }
 
-    // 2. Robust Fallback: Inspect maximum boxno across box_status and journal_rebox_packing_list
-    try {
-        let maxNum = 0;
-
-        // Check assigned cartons in box_status
-        try {
-            const { data: statusBoxes } = await sb
-                .from("box_status")
-                .select("boxno")
-                .neq("project", "__SYSTEM__")
-                .limit(2000);
-
-            (statusBoxes || []).forEach(r => {
-                const match = n(r.boxno).match(/\d+/);
-                if (match) {
-                    const num = parseInt(match[0], 10);
-                    if (!isNaN(num) && num > maxNum) maxNum = num;
-                }
-            });
-        } catch (statusErr) {}
-
-        // Check journal_rebox_packing_list sorted by boxno descending
-        try {
-            const { data: boxnoDescRows } = await sb
-                .from("journal_rebox_packing_list")
-                .select("boxno")
-                .not("boxno", "is", null)
-                .order("boxno", { ascending: false })
-                .limit(300);
-
-            (boxnoDescRows || []).forEach(r => {
-                const match = n(r.boxno).match(/\d+/);
-                if (match) {
-                    const num = parseInt(match[0], 10);
-                    if (!isNaN(num) && num > maxNum) maxNum = num;
-                }
-            });
-        } catch (descErr) {}
-
-        // Check journal_rebox_packing_list sorted by id descending
-        try {
-            const { data: idRows } = await sb
-                .from("journal_rebox_packing_list")
-                .select("boxno")
-                .not("boxno", "is", null)
-                .order("id", { ascending: false })
-                .limit(300);
-
-            (idRows || []).forEach(r => {
-                const match = n(r.boxno).match(/\d+/);
-                if (match) {
-                    const num = parseInt(match[0], 10);
-                    if (!isNaN(num) && num > maxNum) maxNum = num;
-                }
-            });
-        } catch (idErr) {}
-
-        const nextNum = maxNum + 1;
-        const nextBoxNo = "RB-" + String(nextNum).padStart(4, "0");
-        console.log("✅ Generated Journal Rebox box number from robust scan:", nextBoxNo);
-        return nextBoxNo;
-    } catch (e) {
-        console.warn("Falling back to timestamp RB box number:", e);
-        return "RB-" + Date.now().toString().slice(-4);
-    }
+    // 2. Fallback: next RB number strictly within this Project + Lot (RB-0001 if none yet)
+    const fallbackBoxNo = "RB-" + String(maxNum + 1).padStart(4, "0");
+    console.log("✅ Generated per-lot Journal Rebox box number from lot scan:", fallbackBoxNo, `(${targetProject} / ${targetLot})`);
+    return fallbackBoxNo;
 }
 
 function startNextBox() {

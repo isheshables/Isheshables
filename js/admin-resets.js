@@ -1155,7 +1155,7 @@ async function setCustomReboxSequence() {
             await sb.from("box_status")
                 .delete()
                 .eq("project", "__SYSTEM__")
-                .in("lotno", ["__REBOX_SEQUENCE__", "__JOURNAL_REBOX_SEQUENCE__"]);
+                .or("lotno.eq.__REBOX_SEQUENCE__,lotno.eq.__JOURNAL_REBOX_SEQUENCE__,lotno.like.__REBOX_SEQ__::%,lotno.like.__JOURNAL_REBOX_SEQ__::%");
         } catch (e) {}
 
         const { error: insertErr } = await sb
@@ -1220,7 +1220,7 @@ async function resetReboxSequenceCounter(unassignAll = false) {
             await sb.from("box_status")
                 .delete()
                 .eq("project", "__SYSTEM__")
-                .in("lotno", ["__REBOX_SEQUENCE__", "__JOURNAL_REBOX_SEQUENCE__"]);
+                .or("lotno.eq.__REBOX_SEQUENCE__,lotno.eq.__JOURNAL_REBOX_SEQUENCE__,lotno.like.__REBOX_SEQ__::%,lotno.like.__JOURNAL_REBOX_SEQ__::%");
         } catch (e) {}
 
         const { error: insertErr } = await sb

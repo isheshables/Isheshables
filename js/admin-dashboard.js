@@ -1756,6 +1756,63 @@ function downloadJournalHoldRowsCsv(rows, prefix = "journal-holds") {
     triggerCsvFileDownload(csvLines.join("\n"), `${prefix}-${rows.length}-items-${new Date().toISOString().slice(0, 10)}.csv`);
 }
 
+async function fetchJournalTableHolds(table, moduleKey, statusCol, fallbackPool) {
+    const pageSize = 1000;
+    const byKey = new Map();
+    const addRows = (rows) => {
+        (rows || []).forEach(r => {
+            if (!r || r.lotno === "__JOURNAL_REBOX_SEQUENCE__") return;
+            const k = r.id !== undefined && r.id !== null ? String(r.id) : `${r.project}|${r.lotno}|${r.isbn}|${r.boxno}`;
+            byKey.set(k, Object.assign({}, r, { _module: moduleKey, _type: "journal" }));
+        });
+    };
+
+    try {
+        let from = 0;
+        while (true) {
+            const { data, error } = await sb
+                .from(table)
+                .select("*")
+                .not(statusCol, "is", null)
+                .neq(statusCol, "")
+                .not(statusCol, "ilike", "pending")
+                .not(statusCol, "ilike", "ok for scanning")
+                .not(statusCol, "ilike", "processable")
+                .range(from, from + pageSize - 1);
+            if (error) throw error;
+            const batch = data || [];
+            addRows(batch);
+            if (batch.length < pageSize) break;
+            from += pageSize;
+        }
+
+        from = 0;
+        while (true) {
+            const { data, error } = await sb
+                .from(table)
+                .select("*")
+                .not("issue_type", "is", null)
+                .neq("issue_type", "")
+                .range(from, from + pageSize - 1);
+            if (error) {
+                console.warn(`Could not query ${table} issue_type holds:`, error.message || error);
+                break;
+            }
+            const batch = data || [];
+            addRows(batch);
+            if (batch.length < pageSize) break;
+            from += pageSize;
+        }
+
+        return Array.from(byKey.values()).filter(r => classifyJournalRowStatus(r) === "hold");
+    } catch (e) {
+        console.warn(`Could not query ${table} holds:`, e?.message || e);
+        return (Array.isArray(fallbackPool) ? fallbackPool : [])
+            .filter(r => r && r.lotno !== "__JOURNAL_REBOX_SEQUENCE__" && classifyJournalRowStatus(r) === "hold")
+            .map(r => Object.assign({}, r, { _module: moduleKey, _type: "journal" }));
+    }
+}
+
 async function openAdminJournalHoldsReport() {
     try {
         const title = "Warehouse Journal Holds & Discrepancies Report";
@@ -1771,33 +1828,10 @@ async function openAdminJournalHoldsReport() {
 
         $("statusModal").style.display = "flex";
 
-        // 1. Query journal_packing_list holds
-        let invHolds = [];
-        try {
-            const { data, error } = await sb
-                .from("journal_packing_list")
-                .select("*")
-                .or("inventory_status.ilike.Hold%,issue_type.ilike.Hold%");
-            if (!error && data) {
-                invHolds = data.map(d => Object.assign({}, d, { _module: "journal_inv", _type: "journal" }));
-            }
-        } catch (e) {
-            console.warn("Could not query journal_packing_list holds:", e);
-        }
-
-        // 2. Query journal_rebox_packing_list holds
-        let reboxHolds = [];
-        try {
-            const { data, error } = await sb
-                .from("journal_rebox_packing_list")
-                .select("*")
-                .or("status.ilike.Hold%,inventory_status.ilike.Hold%,issue_type.ilike.Hold%");
-            if (!error && data) {
-                reboxHolds = data.map(d => Object.assign({}, d, { _module: "journal_rebox", _type: "journal" }));
-            }
-        } catch (e) {
-            console.warn("Could not query journal_rebox_packing_list holds:", e);
-        }
+        const [invHolds, reboxHolds] = await Promise.all([
+            fetchJournalTableHolds("journal_packing_list", "journal_inv", "inventory_status", allJournalBooks),
+            fetchJournalTableHolds("journal_rebox_packing_list", "journal_rebox", "status", allJournalReboxBooks)
+        ]);
 
         const combined = [...invHolds, ...reboxHolds];
 
@@ -4013,7 +4047,7 @@ async function confirmExecuteReboxReset() {
             await sb.from("box_status")
                 .delete()
                 .eq("project", "__SYSTEM__")
-                .in("lotno", ["__REBOX_SEQUENCE__", "__JOURNAL_REBOX_SEQUENCE__"]);
+                .or("lotno.eq.__REBOX_SEQUENCE__,lotno.eq.__JOURNAL_REBOX_SEQUENCE__,lotno.like.__REBOX_SEQ__::%,lotno.like.__JOURNAL_REBOX_SEQ__::%");
         } catch (delErr) {}
 
         const { error: insertErr } = await sb
