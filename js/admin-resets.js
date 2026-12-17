@@ -1398,20 +1398,54 @@ async function loadInvBoxes() {
     if (!project || !lot) return;
 
     try {
-        const rows = await fetchAllRows(
-            getInvTableName(),
-            "boxno",
-            [
-                { type: "eq", column: "project", value: project },
-                { type: "eq", column: "lotno", value: lot }
-            ]
+        const [rows, boxStatusRes] = await Promise.all([
+            fetchAllRows(
+                getInvTableName(),
+                "boxno, inventory_status, status",
+                [
+                    { type: "eq", column: "project", value: project },
+                    { type: "eq", column: "lotno", value: lot }
+                ]
+            ),
+            sb
+                .from("box_status")
+                .select("boxno, status")
+                .eq("project", project)
+                .eq("lotno", lot)
+                .ilike("status", "completed")
+        ]);
+
+        const completedStatusSet = new Set(
+            (!boxStatusRes?.error && Array.isArray(boxStatusRes?.data) ? boxStatusRes.data : [])
+                .map(r => n(r.boxno))
+                .filter(Boolean)
         );
 
-        const boxes = [...new Set(rows.map(r => n(r.boxno)).filter(Boolean))];
+        const boxStats = new Map();
+        rows.forEach(r => {
+            const b = n(r.boxno);
+            if (!b) return;
+            if (!boxStats.has(b)) boxStats.set(b, { total: 0, processed: 0 });
+            const st = boxStats.get(b);
+            st.total++;
+            const statusStr = n(r.inventory_status || r.status).toLowerCase();
+            if (statusStr && statusStr !== "pending") {
+                st.processed++;
+            }
+        });
+
+        const boxes = [];
+        boxStats.forEach((st, b) => {
+            if ((st.total > 0 && st.processed === st.total) || completedStatusSet.has(b)) {
+                boxes.push(b);
+            }
+        });
         boxes.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
         if (boxSelect) {
-            boxSelect.innerHTML = `<option value="">Select Box</option>`;
+            boxSelect.innerHTML = boxes.length > 0
+                ? `<option value="">Select Completed Box (${boxes.length})</option>`
+                : `<option value="">No Completed Boxes</option>`;
             boxes.forEach(b => boxSelect.add(new Option(`Box ${b}`, b)));
             boxSelect.disabled = boxes.length === 0;
         }
@@ -1455,7 +1489,7 @@ async function updateInvSelectionInfo() {
         const total = data?.length || 0;
         const processable = (data || []).filter(r => {
             const st = n(r.inventory_status || r.status).toLowerCase();
-            return st === "processable" || st === "ok for scanning" || st === "done";
+            return st && st !== "pending";
         }).length;
 
         const itemWord = activeInvSource === "journal" ? "journals" : "books";
@@ -1466,8 +1500,8 @@ async function updateInvSelectionInfo() {
                     <span>Selected (${activeInvSource === 'journal' ? 'Journal' : 'Book'}): <strong>${escapeHtml(project)}</strong> / Lot <strong>${escapeHtml(lot)}</strong> / <code class="bg-blue-200 text-blue-900 px-2 py-0.5 rounded font-mono font-black">Box ${escapeHtml(box)}</code></span>
                     <div class="text-[11px] font-semibold text-blue-700 mt-0.5">Total ${itemWord}: ${total} • Processed: ${processable}</div>
                 </div>
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-blue-200 text-blue-800">
-                    Active
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">
+                    Completed
                 </span>
             `;
         }
@@ -1588,7 +1622,7 @@ async function executeResetInventoryBox() {
         );
 
         alert(`✅ Box ${box} Reset Complete!\n\n${expected} ${itemWord} returned to Pending status.`);
-        await updateInvSelectionInfo();
+        await loadInvBoxes();
     } catch (err) {
         console.error("RESET INVENTORY BOX ERROR:", err);
         showInvStatus(`❌ Reset failed: ${err.message || err}`, "bad");
