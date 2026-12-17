@@ -1,0 +1,2687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journal Reboxing Station — iSheShables WMS</title>
+    <link rel="icon" type="image/png" href="images/logo-icon.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Supabase Clients -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js?v=20261125-v5"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/reboxing.css?v=20261125-v11">
+    <link rel="stylesheet" href="css/wms-theme.css?v=20261125-v11">
+    <link rel="stylesheet" href="css/camera-scanner.css">
+    <link rel="stylesheet" href="css/chat.css?v=20261126-reactions">
+    <script src="js/theme.js"></script>
+
+    <style>
+        /* =========================================================
+           SHEESHABLES WMS — JOURNAL REBOXING ULTRA-PREMIUM THEME
+           Design System: Emerald Rebox Station (Isolated Table)
+           ========================================================= */
+        html, body {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .wms-global-header {
+            position: sticky !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            min-width: 100% !important;
+            box-sizing: border-box !important;
+            z-index: 100 !important;
+        }
+        .mode-switch-bar {
+            width: 100% !important;
+            min-width: 100% !important;
+            box-sizing: border-box !important;
+        }
+
+        .hidden, [hidden] {
+            display: none !important;
+        }
+        .header-settings-dropdown.hidden,
+        .header-settings-dropdown[hidden] {
+            display: none !important;
+        }
+
+        :root {
+            --j-emerald-50: #ecfdf5;
+            --j-emerald-100: #d1fae5;
+            --j-emerald-200: #a7f3d0;
+            --j-emerald-500: #10b981;
+            --j-emerald-600: #059669;
+            --j-emerald-700: #047857;
+            --j-emerald-800: #065f46;
+            --j-emerald-900: #064e3b;
+            --j-card-radius: 18px;
+        }
+
+        
+        /* Guaranteed Positioning & Contrast for Station Preferences Dropdown */
+        #headerSettingsWrapper {
+            position: relative !important;
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .header-settings-dropdown {
+            position: absolute !important;
+            right: 0 !important;
+            left: auto !important;
+            top: calc(100% + 8px) !important;
+            width: 290px !important;
+            max-width: calc(100vw - 24px) !important;
+            box-sizing: border-box !important;
+            z-index: 99999 !important;
+        }
+        .settings-dropdown-body button,
+        .settings-dropdown-body .theme-toggle-header-btn,
+        .settings-dropdown-body .settings-control-btn,
+        .settings-dropdown-body .beep-toggle-btn {
+            background: #ffffff !important;
+            border: 1.5px solid #cbd5e1 !important;
+            color: #0f172a !important;
+            font-size: 11px !important;
+            font-weight: 800 !important;
+            padding: 6px 12px !important;
+            border-radius: 9999px !important;
+            cursor: pointer !important;
+            text-shadow: none !important;
+        }
+        .settings-dropdown-body button *,
+        .settings-dropdown-body .theme-toggle-header-btn *,
+        .settings-dropdown-body .settings-control-btn *,
+        .settings-dropdown-body .beep-toggle-btn * {
+            color: #0f172a !important;
+            font-weight: 800 !important;
+        }
+        .settings-dropdown-body .beep-toggle-btn.active {
+            background: #10b981 !important;
+            border-color: #059669 !important;
+            color: #ffffff !important;
+        }
+        .settings-dropdown-body .beep-toggle-btn.active * {
+            color: #ffffff !important;
+        }
+        body.dark-theme .settings-dropdown-body button,
+        body.dark-theme .settings-dropdown-body .theme-toggle-header-btn,
+        body.dark-theme .settings-dropdown-body .settings-control-btn,
+        body.dark-theme .settings-dropdown-body .beep-toggle-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-theme .settings-dropdown-body button *,
+        body.dark-theme .settings-dropdown-body .theme-toggle-header-btn *,
+        body.dark-theme .settings-dropdown-body .settings-control-btn *,
+        body.dark-theme .settings-dropdown-body .beep-toggle-btn * {
+            color: #f1f5f9 !important;
+        }
+        body.dark-theme .settings-dropdown-body .beep-toggle-btn.active {
+            background: #059669 !important;
+            border-color: #10b981 !important;
+            color: #ffffff !important;
+        }
+        body.dark-theme .settings-dropdown-body .beep-toggle-btn.active * {
+            color: #ffffff !important;
+        }
+
+        /* JOURNAL PHYSICAL INSPECTION CHECKLIST & MODAL STYLES */
+        .inspection-modal-dialog {
+            max-width: 760px !important;
+            width: 95% !important;
+            max-height: 92vh !important;
+            border-radius: 22px !important;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+            overflow-y: auto !important;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+        }
+        body.dark-theme .inspection-modal-dialog {
+            background: #0f172a !important;
+            border: 1px solid #334155 !important;
+        }
+        .inspection-grid-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+            margin-bottom: 12px;
+            background: #f8fafc;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+        body.dark-theme .inspection-grid-table {
+            background: #0b121e;
+            border-color: #24344d;
+        }
+        .inspection-grid-table td {
+            padding: 5px 10px;
+            border: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+        body.dark-theme .inspection-grid-table td {
+            border-color: #24344d;
+        }
+        .inspection-grid-table .prop-label {
+            font-weight: 800;
+            color: #64748b;
+            text-transform: uppercase;
+            font-size: 9px;
+            letter-spacing: 0.5px;
+            background: #f1f5f9;
+            width: 18%;
+        }
+        body.dark-theme .inspection-grid-table .prop-label {
+            background: #151f32;
+            color: #94a3b8;
+        }
+        .inspection-grid-table .prop-val {
+            font-weight: 800;
+            color: #0f172a;
+            width: 32%;
+        }
+        body.dark-theme .inspection-grid-table .prop-val {
+            color: #f1f5f9;
+        }
+        .chk-category-header {
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #059669;
+            background: #ecfdf5;
+            padding: 6px 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        body.dark-theme .chk-category-header {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+        }
+        .chk-item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 7px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #334155;
+            transition: background 0.12s ease;
+        }
+        body.dark-theme .chk-item-row {
+            border-color: #1e293b;
+            color: #cbd5e1;
+        }
+        .chk-item-row:hover {
+            background: #f8fafc;
+        }
+        body.dark-theme .chk-item-row:hover {
+            background: #111c2e;
+        }
+        .chk-btn-group {
+            display: inline-flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .chk-toggle-btn {
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+        .chk-toggle-btn.pass.active {
+            background: #10b981;
+            color: #ffffff;
+            border-color: #059669;
+            box-shadow: 0 1px 4px rgba(16, 185, 129, 0.4);
+        }
+        .chk-toggle-btn.fail.active {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #dc2626;
+            box-shadow: 0 1px 4px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Journal Verification Modal & Hold Choices */
+        .verify-matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .verify-matrix-cell {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        body.dark-theme .verify-matrix-cell {
+            background: #0f172a;
+            border-color: #24344d;
+        }
+        .verify-matrix-cell .cell-label {
+            font-size: 9.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+            margin-bottom: 2px;
+        }
+        body.dark-theme .verify-matrix-cell .cell-label {
+            color: #94a3b8;
+        }
+        .verify-matrix-cell .cell-val {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        body.dark-theme .verify-matrix-cell .cell-val {
+            color: #f1f5f9;
+        }
+
+        /* High-visibility yellow highlight for key verification details (Matches Journal Inventory) */
+        .important-yellow-highlight {
+            background: #fef08a !important;
+            color: #0f172a !important;
+            padding: 2px 8px !important;
+            border-radius: 6px !important;
+            font-weight: 900 !important;
+            display: inline-block !important;
+            max-width: 100% !important;
+            word-break: break-word !important;
+            border: 1.5px solid #facc15 !important;
+            box-shadow: 0 1px 4px rgba(234, 179, 8, 0.3) !important;
+        }
+        body.dark-theme .important-yellow-highlight {
+            background: #facc15 !important;
+            color: #000000 !important;
+            border: 1.5px solid #fef08a !important;
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.45) !important;
+        }
+        .verify-matrix-cell.yellow-cell {
+            background: #fffdf0;
+            border: 1.5px solid #fef08a;
+        }
+        body.dark-theme .verify-matrix-cell.yellow-cell {
+            background: #181504;
+            border-color: #854d0e;
+        }
+        .verify-matrix-cell.yellow-cell .cell-label {
+            color: #854d0e;
+            font-weight: 900;
+        }
+        body.dark-theme .verify-matrix-cell.yellow-cell .cell-label {
+            color: #fde047;
+        }
+
+        .btn-hold-choice {
+            padding: 7px 10px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 800;
+            background: #ffffff;
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+            text-align: left;
+        }
+        .btn-hold-choice:hover {
+            background: #fff1f2;
+            border-color: #fecdd3;
+            color: #be123c;
+            transform: translateY(-1px);
+        }
+        .btn-hold-choice.active {
+            background: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25) !important;
+        }
+        .hold-check-badge {
+            width: 17px;
+            height: 17px;
+            border-radius: 5px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 900;
+            color: transparent;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+        .btn-hold-choice.active .hold-check-badge {
+            display: inline-flex;
+            background: #ef4444;
+            border-color: #dc2626;
+            color: #ffffff;
+        }
+        body.dark-theme .btn-hold-choice {
+            background: #1e293b;
+            border-color: #334155;
+            color: #cbd5e1;
+        }
+        body.dark-theme .btn-hold-choice:hover {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+        }
+        body.dark-theme .btn-hold-choice.active {
+            background: rgba(239, 68, 68, 0.25) !important;
+            border-color: #ef4444 !important;
+            color: #fca5a5 !important;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35) !important;
+        }
+        body.dark-theme .hold-check-badge {
+            background: #0f172a;
+            border-color: #475569;
+        }
+        body.dark-theme .btn-hold-choice.active .hold-check-badge {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: #ffffff;
+        }
+
+        /* 4-Stat KPI Grid (Matches Journal Inventory) */
+        .box-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin: 14px 0;
+        }
+        .box-kpi-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 8px 12px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.15s ease;
+        }
+        body.dark-theme .box-kpi-box {
+            background: #0f172a;
+            border-color: #24344d;
+        }
+        .box-kpi-box .kpi-label {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+            margin-bottom: 2px;
+        }
+        .box-kpi-box .kpi-val {
+            font-size: 20px;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', monospace;
+            color: #0f172a;
+            line-height: 1.1;
+        }
+        body.dark-theme .box-kpi-box .kpi-val {
+            color: #f1f5f9;
+        }
+        .box-kpi-box.kpi-ok {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        body.dark-theme .box-kpi-box.kpi-ok {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.25);
+        }
+        .box-kpi-box.kpi-ok .kpi-val {
+            color: #059669;
+        }
+        .box-kpi-box.kpi-issue {
+            background: #fff1f2;
+            border-color: #fecdd3;
+        }
+        body.dark-theme .box-kpi-box.kpi-issue {
+            background: rgba(244, 63, 94, 0.08);
+            border-color: rgba(244, 63, 94, 0.25);
+        }
+        .box-kpi-box.kpi-issue .kpi-val {
+            color: #dc2626;
+        }
+
+        /* Status Pills & Manifest Table Styles (Matches Journal Inventory) */
+        .status-pill-ok {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        body.dark-theme .status-pill-ok {
+            background: rgba(16, 185, 129, 0.14);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+        .status-pill-issue {
+            background: #fff1f2;
+            color: #be123c;
+            border: 1px solid #fecdd3;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            line-height: 1.25;
+            max-width: 220px;
+        }
+        body.dark-theme .status-pill-issue {
+            background: rgba(244, 63, 94, 0.15);
+            color: #fda4af;
+            border-color: rgba(244, 63, 94, 0.35);
+        }
+        .status-pill-pending {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        body.dark-theme .status-pill-pending {
+            background: #1e293b;
+            color: #94a3b8;
+            border-color: #334155;
+        }
+        .quick-flag-select {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 6px;
+            border-radius: 8px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            cursor: pointer;
+            outline: none;
+            max-width: 165px;
+            transition: all 0.15s ease;
+        }
+        .quick-flag-select:focus {
+            border-color: #059669;
+            box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15);
+        }
+        body.dark-theme .quick-flag-select {
+            background: #0f172a;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+        .manifest-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+        }
+        body.dark-theme .manifest-table-wrapper {
+            background: #151f32;
+            border-color: #24344d;
+        }
+        .manifest-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 11.5px;
+            text-align: left;
+        }
+        .manifest-table th {
+            position: sticky;
+            top: 0;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 9.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 9px 10px;
+            border-bottom: 2px solid #334155;
+            white-space: nowrap;
+            z-index: 10;
+        }
+        .manifest-table td {
+            padding: 7px 10px;
+            border-bottom: 1px solid #eef2f6;
+            white-space: nowrap;
+            vertical-align: middle;
+            color: #1e293b;
+        }
+        body.dark-theme .manifest-table td {
+            border-color: #24344d;
+            color: #f1f5f9;
+        }
+        .manifest-table tr:hover {
+            background: #f8fafc;
+        }
+        body.dark-theme .manifest-table tr:hover {
+            background: #0f172a;
+        }
+        .manifest-table tr.ok {
+            background: #f0fdf4;
+        }
+        body.dark-theme .manifest-table tr.ok {
+            background: rgba(16, 185, 129, 0.06);
+        }
+        .manifest-table tr.bad {
+            background: #fff1f2;
+        }
+        body.dark-theme .manifest-table tr.bad {
+            background: rgba(244, 63, 94, 0.08);
+        }
+        .table-action-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.15s ease;
+        }
+        .table-action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            background: #fff1f2;
+            border-color: #fecdd3;
+        }
+        body.dark-theme .table-action-btn {
+            background: #0f172a;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn-verify-ok:hover {
+            background: #047857 !important;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(5, 150, 105, 0.4) !important;
+        }
+
+        /* Top Brand Pill */
+        .journal-rebox-brand-badge {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 3px 9px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.3);
+        }
+
+        /* Subheader Mode Switcher & Context Bar */
+        .mode-switch-bar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 9px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+            position: relative;
+            z-index: 20;
+        }
+        body.dark-theme .mode-switch-bar {
+            background: #111c2e;
+            border-color: #24344d;
+        }
+        .mode-tabs {
+            display: inline-flex;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 12px;
+            gap: 4px;
+        }
+        body.dark-theme .mode-tabs {
+            background: #0b121e;
+        }
+        .mode-tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 800;
+            text-decoration: none;
+            color: #64748b;
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid transparent;
+        }
+        .mode-tab-btn:hover {
+            color: #0f172a;
+            background: rgba(255, 255, 255, 0.7);
+        }
+        body.dark-theme .mode-tab-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .mode-tab-btn.active {
+            background: #ffffff;
+            color: #059669;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            border-color: #e2e8f0;
+        }
+        body.dark-theme .mode-tab-btn.active {
+            background: #1e293b;
+            color: #34d399;
+            border-color: #334155;
+        }
+
+        /* Station Context Tags */
+        .station-context-tag {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3.5px 10px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            line-height: 1.3;
+        }
+        .station-context-tag.table-badge {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        body.dark-theme .station-context-tag.table-badge {
+            background: rgba(16, 185, 129, 0.12);
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        .station-context-tag.default-badge {
+            background: #f0fdf4;
+            color: #047857;
+            border: 1px solid #bbf7d0;
+        }
+        body.dark-theme .station-context-tag.default-badge {
+            background: rgba(5, 150, 105, 0.15);
+            color: #a7f3d0;
+            border-color: rgba(5, 150, 105, 0.35);
+        }
+        .station-context-tag.setup-btn {
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .station-context-tag.setup-btn:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            color: #0f172a;
+            transform: translateY(-1px);
+        }
+        body.dark-theme .station-context-tag.setup-btn {
+            background: #0a1224;
+            color: #cbd8ec;
+            border-color: #1e3360;
+        }
+
+        /* Active Rebox Package Hero Card in Zone 1 */
+        .active-box-hero-emerald {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border: 2px solid #a7f3d0;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        body.dark-theme .active-box-hero-emerald {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+            border-color: #047857;
+        }
+        .active-box-hero-emerald::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 90px;
+            height: 90px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .active-lot-summary {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            animation: fadeIn 0.2s ease;
+        }
+        body.dark-theme .active-lot-summary {
+            background: #070e1e;
+            border-color: #1e3360;
+        }
+
+        /* =========================================================
+           WMS REBOXING ERGONOMICS & CARTON ACTIONS
+           ========================================================= */
+        .carton-secondary-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .btn-carton-print-primary {
+            height: 38px;
+            border-radius: 10px;
+            font-size: 11.5px;
+            font-weight: 800;
+            background: #059669;
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+        }
+        .btn-carton-print-primary:hover:not(:disabled) {
+            background: #047857;
+            transform: translateY(-1px);
+        }
+        .btn-carton-print-primary:disabled {
+            background: #cbd5e1;
+            color: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        body.dark-theme .btn-carton-print-primary:disabled {
+            background: #0a1224;
+            color: #5c7399;
+        }
+
+        .btn-carton-print-secondary {
+            height: 38px;
+            border-radius: 10px;
+            font-size: 11.5px;
+            font-weight: 800;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1.5px solid #a7f3d0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+        .btn-carton-print-secondary:hover:not(:disabled) {
+            background: #d1fae5;
+            border-color: #059669;
+            transform: translateY(-1px);
+        }
+        .btn-carton-print-secondary:disabled {
+            background: #f1f5f9;
+            border-color: #e2e8f0;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+        body.dark-theme .btn-carton-print-secondary {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+        }
+        body.dark-theme .btn-carton-print-secondary:disabled {
+            background: #1e293b;
+            border-color: #334155;
+            color: #475569;
+        }
+
+        .btn-carton-reset {
+            width: 100%;
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 800;
+            background: #fff1f2;
+            color: #be123c;
+            border: 1px solid #fecdd3;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+        .btn-carton-reset:hover:not(:disabled) {
+            background: #ffe4e6;
+            border-color: #fda4af;
+        }
+        .btn-carton-reset:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f8fafc;
+            border-color: #e2e8f0;
+            color: #94a3b8;
+        }
+        body.dark-theme .btn-carton-reset {
+            background: rgba(244, 63, 94, 0.12);
+            border-color: rgba(244, 63, 94, 0.3);
+            color: #fda4af;
+        }
+        body.dark-theme .btn-carton-reset:disabled {
+            background: #1e293b;
+            border-color: #334155;
+            color: #475569;
+        }
+
+        .scanner-quick-beep-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #64748b;
+            padding: 3px 9px;
+            border-radius: 9999px;
+            font-size: 10.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s ease;
+        }
+        .scanner-quick-beep-btn.active {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #059669;
+        }
+        body.dark-theme .scanner-quick-beep-btn {
+            background: #1e293b;
+            border-color: #334155;
+            color: #94a3b8;
+        }
+        body.dark-theme .scanner-quick-beep-btn.active {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #34d399;
+        }
+
+        .wms-guidelines-pill {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s ease;
+        }
+        .wms-guidelines-pill:hover {
+            background: #d1fae5;
+            border-color: #059669;
+            transform: translateY(-1px);
+        }
+        body.dark-theme .wms-guidelines-pill {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+        }
+
+        /* Zone 2 Button Styles */
+        .btn-assign-box-emerald {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3);
+        }
+        .btn-assign-box-emerald:hover:not(:disabled) {
+            background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+            box-shadow: 0 6px 18px rgba(5, 150, 105, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-next-box-emerald {
+            background: #f8fafc;
+            color: #065f46;
+            border: 1.5px solid #a7f3d0;
+        }
+        .btn-next-box-emerald:hover:not(:disabled) {
+            background: #ecfdf5;
+            border-color: #059669;
+            transform: translateY(-1px);
+        }
+        body.dark-theme .btn-next-box-emerald {
+            background: #0f172a;
+            border-color: #047857;
+            color: #6ee7b7;
+        }
+
+        /* Zone 2 Scanner Terminal */
+        .scanner-beam-line-emerald {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #10b981, transparent);
+            animation: scanBeam 2.2s infinite ease-in-out;
+        }
+
+        /* Zone 2 Scanned Counter Hero Card */
+        .scanned-counter-hero-emerald {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+            border: 1.5px solid #bbf7d0;
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        body.dark-theme .scanned-counter-hero-emerald {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.25);
+        }
+
+        /* Last Scanned Journal Specs Card */
+        .journal-spec-matrix {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .journal-spec-cell {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 5px 8px;
+            display: flex;
+            flex-direction: column;
+        }
+        body.dark-theme .journal-spec-cell {
+            background: #0b121e;
+            border-color: #24344d;
+        }
+        .journal-spec-cell .cell-label {
+            font-size: 8.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+        }
+        .journal-spec-cell .cell-val {
+            font-size: 11px;
+            font-weight: 800;
+            color: #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        body.dark-theme .journal-spec-cell .cell-val {
+            color: #f1f5f9;
+        }
+
+        /* Journal Metadata Tag Badges */
+        .journal-tag {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            margin-right: 4px;
+            margin-top: 3px;
+        }
+        .journal-tag-issn {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .journal-tag-meta {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        body.dark-theme .journal-tag-issn {
+            background: rgba(16, 185, 129, 0.15);
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        body.dark-theme .journal-tag-meta {
+            background: #0f172a;
+            color: #94a3b8;
+            border-color: #24344d;
+        }
+
+        /* Quick Remark Chips */
+        .remark-chip {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 3px 8px;
+            border-radius: 9999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+        }
+        .remark-chip:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+            transform: translateY(-1px);
+        }
+        body.dark-theme .remark-chip {
+            background: #1e293b;
+            color: #cbd5e1;
+            border-color: #334155;
+        }
+
+        /* Routing Alert Box */
+        .message-routing {
+            background: #fffbeb !important;
+            border: 2px solid #f59e0b !important;
+            color: #92400e !important;
+            padding: 12px 14px !important;
+            border-radius: 12px !important;
+        }
+        body.dark-theme .message-routing {
+            background: rgba(245, 158, 11, 0.12) !important;
+            border-color: rgba(245, 158, 11, 0.4) !important;
+            color: #fde68a !important;
+        }
+
+        /* Zone 3 Filter Toolbar & Search */
+        .table-toolbar-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 12px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            border-radius: 12px 12px 0 0;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        body.dark-theme .table-toolbar-strip {
+            background: #0f172a;
+            border-color: #24344d;
+        }
+        .table-filter-pills {
+            display: inline-flex;
+            background: #e2e8f0;
+            padding: 2.5px;
+            border-radius: 9px;
+            gap: 3px;
+        }
+        body.dark-theme .table-filter-pills {
+            background: #0b121e;
+        }
+        .table-filter-pill-btn {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 7px;
+            border: none;
+            background: transparent;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        body.dark-theme .table-filter-pill-btn {
+            color: #94a3b8;
+        }
+        .table-filter-pill-btn:hover {
+            color: #0f172a;
+            background: rgba(255, 255, 255, 0.5);
+        }
+        body.dark-theme .table-filter-pill-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .table-filter-pill-btn.active {
+            background: #ffffff;
+            color: #059669;
+            font-weight: 900;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+        body.dark-theme .table-filter-pill-btn.active {
+            background: #1e293b;
+            color: #34d399;
+        }
+
+        .search-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-input-styled {
+            height: 30px;
+            padding: 0 24px 0 26px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 8px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            outline: none;
+            width: 175px;
+            transition: all 0.15s ease;
+        }
+        .search-input-styled:focus {
+            border-color: #059669;
+            box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15);
+            width: 200px;
+        }
+        body.dark-theme .search-input-styled {
+            background: #0f172a;
+            border-color: #334155;
+            color: #f1f5f9;
+        }
+        .search-icon-left {
+            position: absolute;
+            left: 7px;
+            font-size: 11px;
+            color: #94a3b8;
+            pointer-events: none;
+        }
+        .search-clear-btn {
+            position: absolute;
+            right: 6px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #64748b;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 800;
+            transition: all 0.12s ease;
+        }
+        .search-clear-btn:hover {
+            background: #cbd5e1;
+            color: #0f172a;
+        }
+        body.dark-theme .search-clear-btn {
+            background: #334155;
+            color: #cbd5e1;
+        }
+
+        @keyframes scanBeam {
+            0% { transform: translateY(-38px); opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { transform: translateY(0px); opacity: 0.3; }
+        }
+        /* Tactile OK / Hold Inspection Buttons (Matches Journal QA & Journal Inventory) */
+        .qa-yn-btn {
+            min-width: 62px;
+            height: 36px;
+            padding: 0 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 900;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.14s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .qa-yn-btn:hover {
+            transform: translateY(-1px);
+            border-color: #94a3b8;
+        }
+        .qa-yn-btn.btn-y.active {
+            background: #059669 !important;
+            border-color: #047857 !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
+        }
+        .qa-yn-btn.btn-n.active {
+            background: #dc2626 !important;
+            border-color: #b91c1c !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+        }
+        body.dark-theme .qa-yn-btn {
+            background: #0f172a;
+            border-color: #334155;
+            color: #cbd5e1;
+        }
+        body.dark-theme .qa-card {
+            background-color: #111c2e !important;
+            border-color: #24344d !important;
+        }
+        body.dark-theme .qa-subtle {
+            background-color: #0f172a !important;
+            border-color: #24344d !important;
+        }
+        body.dark-theme .qa-input {
+            background-color: #0b1220 !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        body.dark-theme .qa-text-main { color: #f8fafc !important; }
+        body.dark-theme .qa-text-muted { color: #94a3b8 !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- =========================================================
+         TOP NAVIGATION HEADER
+         ========================================================= -->
+    <header class="wms-global-header" style="position:sticky;">
+        <!-- Left: Brand Lockup -->
+        <a href="dashboard.html" class="wms-header-brand-wrap" title="Return to Dashboard">
+            <div class="wms-header-logo-badge" style="background:rgba(5, 150, 105, 0.2); border-color:rgba(16, 185, 129, 0.4);">
+                <img src="images/logo-icon.png" alt="iSheShables" class="wms-header-logo-img">
+            </div>
+            <div class="wms-header-titles">
+                <div class="wms-header-title-row">
+                    <span class="wms-header-brand-name">iSheShables</span>
+                    <span class="journal-rebox-brand-badge">📰 Journal Reboxing</span>
+                </div>
+                <span class="wms-header-sub">🔄 Dedicated Floor Carton Packaging & Quality Sorting</span>
+            </div>
+        </a>
+
+        <!-- Center: Station Quick Navigation Pills -->
+        <nav class="wms-station-nav">
+            <a href="dashboard.html" class="wms-nav-pill" title="Operations Dashboard">
+                <span>🏠</span> <span>Dashboard</span>
+            </a>
+            <a href="inventory.html" class="wms-nav-pill" title="Book Inventory Receiving">
+                <span>📦</span> <span>Book Inventory</span>
+            </a>
+            <a href="journal-inventory.html" class="wms-nav-pill" title="Journal Inventory Receiving">
+                <span>📰</span> <span>Journal Inventory</span>
+            </a>
+            <a href="reboxing.html" class="wms-nav-pill" title="Book Reboxing Station">
+                <span>📚</span> <span>Book Reboxing</span>
+            </a>
+            <a href="journal-reboxing.html" class="wms-nav-pill active" title="Journal Reboxing Station">
+                <span>📰</span> <span>Journal Reboxing</span>
+            </a>
+            <a href="tracking.html" class="wms-nav-pill" title="Item Tracking">
+                <span>🔎</span> <span>Tracking</span>
+            </a>
+            <a href="print-station.html" class="wms-nav-pill" title="Print Station">
+                <span>🖨️</span> <span>Print Station</span>
+            </a>
+        </nav>
+
+        <!-- Right Header Actions & Live Operator Info -->
+        <div class="flex items-center gap-3">
+            <!-- Active Box Category Badge (Shown only when lot is active) -->
+            <button type="button" id="scannerLineHeaderBadge" onclick="openScannerSelectModal()" style="display:none;" class="station-context-tag cursor-pointer hover:opacity-85 transition flex items-center gap-1.5" title="Click to change routing category (Ricoh/Canon vs IBML)">
+                <span id="scannerLineHeaderIcon">🖨️</span>
+                <span>Category:</span>
+                <strong id="scannerLineHeaderText">—</strong>
+                <span class="text-[9.5px] opacity-75">✏️</span>
+            </button>
+
+            <!-- Official Inspection SOP Guidelines Button -->
+            <button type="button" onclick="openInspectionGuidelinesModal()" class="header-shortcut-btn" style="background:rgba(16,185,129,0.18);border-color:rgba(16,185,129,0.35);color:#a7f3d0;" title="View Official Journal Physical Inspection Guidelines &amp; SOP">
+                <span>📖</span> <span class="hidden md:inline">Inspection SOP</span>
+            </button>
+
+            <!-- Workstation Settings Dropdown Menu -->
+            <div class="relative inline-block text-left" id="headerSettingsWrapper">
+                <button type="button" id="headerSettingsBtn" onclick="toggleHeaderSettings(event)"
+                    class="header-settings-btn" title="Workstation Settings (Theme & Sound)">
+                    <span class="text-sm">⚙️</span>
+                    <span class="hidden sm:inline">Settings</span>
+                </button>
+
+                <!-- Dropdown Menu Panel (hidden by default) -->
+                <div id="headerSettingsDropdown" class="header-settings-dropdown hidden" hidden style="display:none;">
+                    <div class="settings-dropdown-header">
+                        <span class="settings-title">⚙️ Station Preferences</span>
+                        <span class="settings-badge">Options</span>
+                    </div>
+
+                    <div class="settings-dropdown-body">
+                        <!-- Theme Toggle Row -->
+                        <div class="settings-item">
+                            <div class="settings-item-info">
+                                <span class="settings-item-title">🌓 Dark Mode</span>
+                                <span class="settings-item-desc">Workstation theme</span>
+                            </div>
+                            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="theme-toggle-header-btn settings-control-btn" title="Toggle Dark / Light Mode">
+                                <span id="themeToggleIcon">🌙</span> <span id="themeToggleText">Dark Mode</span>
+                            </button>
+                        </div>
+
+                        <!-- Scanner Audio Toggle Row -->
+                        <div class="settings-item">
+                            <div class="settings-item-info">
+                                <span class="settings-item-title">🔊 Scanner Sound</span>
+                                <span class="settings-item-desc">Beep on barcode scan</span>
+                            </div>
+                            <button type="button" id="audioBeepToggle" onclick="toggleAudioBeep()" class="beep-toggle-btn active settings-control-btn" title="Toggle scanner audio feedback">
+                                <span>🔊</span> Sound: ON
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Operator Pill -->
+            <div class="flex items-center gap-2.5 bg-white/10 hover:bg-white/15 px-3.5 py-1.5 rounded-full border border-white/20 text-xs font-semibold text-white transition backdrop-blur-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse"></span>
+                <span class="text-emerald-200 text-[11px] font-bold uppercase tracking-wider hidden sm:inline">Operator:</span>
+                <strong id="headerUser" class="text-white font-extrabold tracking-tight">Staff User</strong>
+            </div>
+
+            <!-- Quick Dashboard Shortcut -->
+            <button type="button" onclick="goDashboard()" class="inline-flex items-center gap-1.5 bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700 transition active:scale-95" title="Go to Dashboard">
+                <span>←</span> <span class="hidden sm:inline">Dashboard</span>
+            </button>
+
+            <!-- Logout Button -->
+            <button type="button" onclick="logout()" class="inline-flex items-center gap-1.5 bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow transition border border-rose-400/40" title="Logout">
+                <span>🚪</span> <span class="hidden sm:inline">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Quick Navigation Bar Strip -->
+    <div class="wms-mobile-quickbar">
+        <a href="dashboard.html" class="wms-nav-pill"><span>🏠</span> Dashboard</a>
+        <a href="journal-inventory.html" class="wms-nav-pill"><span>📰</span> Journal Inv</a>
+        <a href="reboxing.html" class="wms-nav-pill"><span>📚</span> Book Rebox</a>
+        <a href="journal-reboxing.html" class="wms-nav-pill active"><span>📰</span> Journal Rebox</a>
+        <a href="tracking.html" class="wms-nav-pill"><span>🔎</span> Tracking</a>
+    </div>
+
+    <!-- =========================================================
+         MAIN WORKSPACE: 3-ZONE TERMINAL LAYOUT
+         ========================================================= -->
+    <main class="flex-1 max-w-[1680px] w-full mx-auto p-4 sm:p-6 lg:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- =====================================================
+                 ZONE 1: SETUP & LOT PIPELINE (Width: 3 Cols)
+                 ===================================================== -->
+            <section class="lg:col-span-3 reboxing-card p-5 sm:p-6 flex flex-col justify-between" style="border-top:3px solid #059669;">
+                <div>
+                    <!-- Step Heading -->
+                    <div class="flex items-center gap-2.5 mb-1.5">
+                        <span class="section-step-badge" style="background:#059669;">1</span>
+                        <h2 class="font-extrabold text-slate-900 tracking-wide text-xs uppercase">
+                            Journal Setup & Lot Pipeline
+                        </h2>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium mb-5">
+                        Select active journal project and lot to load journal manifest.
+                    </p>
+
+                    <!-- Setup Selector Fields Container (can auto-hide when lot is active) -->
+                    <div id="reboxSetupFields">
+                        <!-- Project Selection -->
+                        <div class="mb-4">
+                            <label for="projectSelect" class="block text-[11px] font-extrabold text-slate-600 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                                <span>Journal Project</span>
+                                <span class="text-[10px] text-emerald-600 font-bold lowercase">required</span>
+                            </label>
+                            <select id="projectSelect" class="rebox-select">
+                                <option value="">Select Journal Project...</option>
+                            </select>
+                        </div>
+
+                        <!-- Lot Selection -->
+                        <div class="mb-4">
+                            <label for="lotSelect" class="block text-[11px] font-extrabold text-slate-600 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                                <span>Lot Number</span>
+                                <span class="text-[10px] text-emerald-600 font-bold lowercase">required</span>
+                            </label>
+                            <select id="lotSelect" disabled class="rebox-select">
+                                <option value="">Select Lot...</option>
+                            </select>
+                        </div>
+
+                        <!-- Destination Category Selector (Where to send box) -->
+                        <div class="box-category-section mb-4">
+                            <div class="box-category-label">
+                                <span>Category (Send To)</span>
+                                <span class="text-[10px] text-slate-400 font-semibold lowercase">where box goes</span>
+                            </div>
+                            <div class="box-category-grid">
+                                <button type="button" id="catBtnRicoh" onclick="selectBoxCategory('Ricoh/Canon')" class="box-category-btn" title="Send to Ricoh/Canon">
+                                    <span>🖨️</span> <span>Ricoh/Canon</span>
+                                </button>
+                                <button type="button" id="catBtnIbml" onclick="selectBoxCategory('IBML')" class="box-category-btn" title="Send to IBML">
+                                    <span>⚡</span> <span>IBML</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Lot Summary Card (shown when lot is active & setup fields are collapsed) -->
+                    <div id="activeLotSummaryCard" class="active-lot-summary hidden" style="display:none;">
+                        <div class="flex items-center justify-between gap-3">
+                            <div>
+                                <div class="text-[9.5px] font-extrabold text-emerald-700 uppercase tracking-wider">
+                                    Active Rebox Lot
+                                </div>
+                                <div id="activeLotSummaryTitle" class="text-sm font-black text-slate-900 mt-0.5">
+                                    —
+                                </div>
+                                <div id="activeLotSummaryProject" class="text-[11px] font-semibold text-slate-500 mt-0.5">
+                                    —
+                                </div>
+                            </div>
+                            <button type="button" onclick="toggleReboxSetupFields()" class="btn-change-box text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-emerald-800 font-extrabold shadow-sm hover:bg-emerald-50 flex items-center gap-1.5">
+                                <span>✏️</span> <span>Change</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Current Active Box Hero Card -->
+                    <div class="active-box-hero-emerald mb-6">
+                        <div class="text-xs font-black text-emerald-800 uppercase tracking-wider flex items-center gap-1.5 mb-1">
+                            <span>📦</span> Active Rebox Package
+                        </div>
+                        <div id="currentBox" class="text-2xl font-black text-emerald-950 font-mono tracking-tight my-1">
+                            NOT ASSIGNED
+                        </div>
+                        <div class="text-[11px] text-emerald-800/80 font-semibold">
+                            Journals scanned will be assigned to this carton.
+                        </div>
+
+                        <!-- Active Box Category Row -->
+                        <div id="activeBoxCategoryRow" class="box-category-active-row mt-2.5 text-left" style="display:none;">
+                            <div class="flex items-center gap-1.5 overflow-hidden">
+                                <span id="activeBoxCategoryIcon" class="text-xs">🖨️</span>
+                                <span class="text-[10.5px] font-bold text-emerald-900/70 uppercase">Category:</span>
+                                <strong id="activeBoxCategoryText" class="text-xs font-black text-emerald-950 truncate">—</strong>
+                            </div>
+                            <button type="button" onclick="openScannerSelectModal()" class="text-[10px] font-black text-emerald-700 bg-white border border-emerald-200 rounded-lg px-2 py-0.5 hover:bg-emerald-50 transition cursor-pointer flex-shrink-0">
+                                ✏️ Change
+                            </button>
+                        </div>
+
+                        <!-- Secondary Actions: Print Slips & Safe Reset -->
+                        <div class="carton-secondary-actions" style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;">
+                            <button type="button" id="printActiveJournalBoxBtn" onclick="printActiveJournalBox('box')" class="btn-carton-print-primary" title="Print Carton Routing Barcode Slip">
+                                <span>📦</span> <span>Box Slip</span>
+                            </button>
+                            <button type="button" id="printActiveJournalSingleSlipBtn" onclick="printActiveJournalBox('single_slip')" class="btn-carton-print-secondary" style="background:#fffbeb;color:#92400e;border-color:#fde68a;" title="Print Single Slip on A5 Paper">
+                                <span>🏷️</span> <span>Single Slip</span>
+                            </button>
+                            <button type="button" id="printActiveJournalBooksBtn" onclick="printActiveJournalBox('book_slips')" class="btn-carton-print-secondary" title="Print all individual journal slips in carton on A5">
+                                <span>📑</span> <span>All Slips</span>
+                            </button>
+                        </div>
+                        <button type="button" id="resetActiveJournalBoxBtn" onclick="confirmResetActiveJournalBox()" disabled class="btn-carton-reset" title="Reset currently active rebox carton">
+                            <span>🔄</span> <span>Reset Active RB Box</span>
+                        </button>
+                    </div>
+
+                    <!-- 4-KPI Lot Progress Grid (Matches Journal Inventory) -->
+                    <div class="box-kpi-grid mb-4">
+                        <div class="box-kpi-box">
+                            <span class="kpi-label">Expected Books</span>
+                            <span class="kpi-val" id="expected">0</span>
+                            <small id="expectedSub" style="font-size:10px;color:#64748b;font-weight:700;display:block;margin-top:2px;">0 Titles</small>
+                        </div>
+                        <div class="box-kpi-box kpi-ok">
+                            <span class="kpi-label" style="color:#059669;">Ok For Scanning</span>
+                            <span class="kpi-val" id="scanned">0</span>
+                            <small id="scannedSub" style="font-size:10px;color:#059669;font-weight:700;display:block;margin-top:2px;">0 Titles</small>
+                        </div>
+                        <div class="box-kpi-box kpi-issue">
+                            <span class="kpi-label" style="color:#dc2626;">Flagged Issues</span>
+                            <span class="kpi-val" id="issuesCount">0</span>
+                            <small id="issuesSub" style="font-size:10px;color:#dc2626;font-weight:700;display:block;margin-top:2px;">0 Titles</small>
+                        </div>
+                        <div class="box-kpi-box">
+                            <span class="kpi-label">Remaining Books</span>
+                            <span class="kpi-val" id="remaining">0</span>
+                            <small id="remainingSub" style="font-size:10px;color:#64748b;font-weight:700;display:block;margin-top:2px;">0 Titles</small>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar Section (Matches Journal Inventory) -->
+                    <div class="progress-section mb-5">
+                        <div class="progress-label flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold text-slate-600">Lot Rebox Progress</span>
+                            <span id="percent" class="font-extrabold text-xs text-emerald-700 font-mono">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                            <div id="progressBar" class="bg-gradient-to-r from-emerald-500 to-emerald-700 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Pipeline & Search RB Boxes in Lot -->
+                    <div class="pt-4 border-t border-slate-200/80 mb-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="searchRbBoxInput" class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                                <span>🔎</span> Search RB Boxes in Lot
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="loadExistingLotBoxes()" class="text-[10.5px] bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold transition cursor-pointer flex items-center gap-1" title="Sync and refresh RB boxes in this lot">
+                                    <span>🔄</span> Sync
+                                </button>
+                                <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">Audit</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <input id="searchRbBoxInput" type="text" placeholder="Type RB box (e.g. RB-0001)..." disabled
+                                oninput="handleRbBoxSearchInput()" onkeydown="handleRbBoxSearchKeydown(event)"
+                                class="rebox-input text-xs">
+
+                            <select id="rbBoxListSelect" disabled onchange="handleRbBoxSelectChange()"
+                                class="rebox-select text-xs">
+                                <option value="">Select Lot first...</option>
+                            </select>
+
+                            <button id="viewRbBoxBtn" type="button" onclick="openRbBoxLookupModal()" disabled
+                                class="w-full bg-slate-800 hover:bg-slate-900 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                                <span>📋</span> Inspect RB Box Contents
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Back to Dashboard -->
+                <button onclick="goDashboard()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 mt-2">
+                    <span>←</span> Return to Dashboard
+                </button>
+            </section>
+
+            <!-- =====================================================
+                 ZONE 2: SCANNER & CONTROLS TERMINAL (Width: 4 Cols)
+                 ===================================================== -->
+            <section class="lg:col-span-4 reboxing-card p-5 sm:p-6 flex flex-col justify-between" style="border-top:3px solid #059669;">
+                <div>
+                    <!-- Step Heading -->
+                    <div class="flex items-center justify-between gap-2.5 mb-1.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="section-step-badge" style="background:#059669;">2</span>
+                            <h2 class="font-extrabold text-slate-900 tracking-wide text-xs uppercase">
+                                Barcode Scanner Terminal
+                            </h2>
+                        </div>
+                        <button type="button" onclick="toggleAudioBeep()" id="scannerQuickBeepBtn" class="scanner-quick-beep-btn active" title="Toggle scanner audio feedback">
+                            <span>🔊</span> <span>Sound ON</span>
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium mb-5">
+                        Scan physical journals to place into current box package.
+                    </p>
+
+                    <!-- Scanner Terminal Barcode Box -->
+                    <div class="scanner-terminal-box mb-2" style="border-color:#cbd5e1;">
+                        <input id="isbnInput" type="text" placeholder="Scan barcode or type ISBN / ISSN..." autocomplete="off" disabled
+                            onkeydown="handleISBNKeydown(event)" class="focus:border-emerald-500 font-mono">
+                        <div class="scanner-beam-line-emerald"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 px-1 mb-4 font-semibold">
+                        <span>Physical Barcode Reader Ready</span>
+                        <span>Press <kbd class="bg-slate-100 border border-slate-300 px-1.5 py-0.5 rounded text-slate-700 font-mono">Enter</kbd></span>
+                    </div>
+
+                    <!-- Mobile Camera Barcode Scanner Trigger -->
+                    <button type="button" id="openCameraBtn" onclick="openCameraScanner()" disabled
+                        class="camera-scan-trigger-btn">
+                        <span>📷</span> <span>Scan with Mobile Camera</span>
+                    </button>
+
+                    <!-- Live Scanned Counter Hero Card -->
+                    <div class="scanned-counter-hero-emerald mb-6 mt-3">
+                        <div>
+                            <span class="block text-[10.5px] font-extrabold tracking-wider text-emerald-800 uppercase mb-0.5">
+                                Current Box Scans
+                            </span>
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Assignment Target: <strong class="text-emerald-700">Ok For Scanning</strong>
+                            </span>
+                        </div>
+                        <div class="text-right">
+                            <span id="scannedCount" class="text-2xl font-black font-mono text-emerald-900">0</span>
+                            <span class="block text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Journals</span>
+                        </div>
+                    </div>
+
+                    <!-- Provided Box Number Input (Rebox Journal Difference: We Provide Box No.) -->
+                    <div class="mb-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="customBoxNoInput" class="text-[10.5px] font-extrabold text-emerald-900 uppercase tracking-wider flex items-center gap-1">
+                                <span>🏷️</span> <span>Provide Box Number</span>
+                            </label>
+                            <span class="text-[9.5px] font-bold text-emerald-700 bg-white border border-emerald-200 px-1.5 py-0.5 rounded-full">Blank = Auto RB-XXXX</span>
+                        </div>
+                        <input id="customBoxNoInput" type="text" placeholder="Type custom Box No. (e.g. RB-1025) or leave blank for auto..." disabled
+                            class="rebox-input text-xs font-mono font-extrabold"
+                            oninput="onCustomBoxNoInput()">
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="space-y-2.5">
+                        <button id="assignBoxBtn" onclick="assignBox()" disabled
+                            class="w-full btn-assign-box-emerald disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed disabled:shadow-none font-extrabold py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2.5 text-sm">
+                            <span class="text-base">📦</span>
+                            <span>Assign Box No. & Close</span>
+                        </button>
+
+                        <button id="nextBoxBtn" onclick="startNextBox()" disabled
+                            class="w-full btn-next-box-emerald disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed disabled:shadow-none font-extrabold py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2.5 text-sm shadow-sm">
+                            <span class="text-base">➜</span>
+                            <span>Start Next Box</span>
+                        </button>
+
+                        <button type="button" id="scanBtn" onclick="triggerManualScan()" disabled
+                            class="w-full bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-700 font-extrabold py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-2 cursor-pointer">
+                            <span>⚡</span> <span>Scan Journal (Enter)</span>
+                        </button>
+                    </div>
+
+                    <!-- Live Status Alert Box -->
+                    <div id="message" class="mt-4 p-3 rounded-xl text-xs font-bold transition hidden"></div>
+
+                    <!-- Last Scanned Journal Specs Card -->
+                    <div id="lastJournalCard" class="mt-4 p-3.5 rounded-xl border border-slate-200 bg-white shadow-sm hidden" style="display:none;">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-100 mb-2">
+                            <span class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider">Last Scanned Journal</span>
+                            <span id="lastJournalStatusBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Ok For Scanning</span>
+                        </div>
+                        <div id="lastJournalTitle" class="text-xs font-extrabold text-slate-900 leading-snug line-clamp-2">
+                            —
+                        </div>
+                        <div class="journal-spec-matrix">
+                            <div class="journal-spec-cell">
+                                <span class="cell-label">ISBN / Barcode</span>
+                                <span id="lastJournalIsbn" class="cell-val font-mono font-bold">—</span>
+                            </div>
+                            <div class="journal-spec-cell">
+                                <span class="cell-label">Print ISSN</span>
+                                <span id="lastJournalIssn" class="cell-val font-mono font-bold text-emerald-700">—</span>
+                            </div>
+                            <div class="journal-spec-cell">
+                                <span class="cell-label">Volume</span>
+                                <span id="lastJournalVolume" class="cell-val font-bold">—</span>
+                            </div>
+                            <div class="journal-spec-cell">
+                                <span class="cell-label">Issues</span>
+                                <span id="lastJournalIssues" class="cell-val font-bold">—</span>
+                            </div>
+                            <div class="journal-spec-cell">
+                                <span class="cell-label">Parts</span>
+                                <span id="lastJournalParts" class="cell-val font-mono font-bold text-amber-700">—</span>
+                            </div>
+                            <div class="journal-spec-cell">
+                                <span class="cell-label">Order</span>
+                                <span id="lastJournalOrder" class="cell-val font-mono">—</span>
+                            </div>
+                            <div class="journal-spec-cell" style="grid-column: span 2;">
+                                <span class="cell-label">Publisher & Year</span>
+                                <span id="lastJournalPubYear" class="cell-val">—</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ergonomic Instructions Note -->
+                <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
+                    <span>💡 Tip: Click <b>Flag Issue</b> to mark counterfeit, duplicate or damaged journals.</span>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 ZONE 3: LIVE BOX CONTENTS & AUDIT (Width: 5 Cols)
+                 ===================================================== -->
+            <section class="lg:col-span-5 reboxing-card p-5 sm:p-6 flex flex-col h-[740px]" style="border-top:3px solid #059669;">
+                <div class="flex items-center justify-between mb-1.5 flex-wrap gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="section-step-badge" style="background:#059669;">3</span>
+                        <h2 class="font-extrabold text-slate-900 tracking-wide text-xs uppercase">
+                            Box Contents Feed
+                        </h2>
+                    </div>
+
+                    <!-- Status Summary Pills -->
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+                            Total: <strong id="boxTotalPill" class="text-slate-900">0</strong>
+                        </span>
+                        <span id="boxIssuesPill" style="display:none;" class="text-[10px] font-bold text-rose-700 bg-rose-100 border border-rose-200 px-2 py-0.5 rounded-full">
+                            🚩 Issues: <strong class="ml-0.5">0</strong>
+                        </span>
+                        <button type="button" onclick="extractCurrentJournalBoxFeedIsbns()" class="text-[10.5px] font-extrabold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 rounded-full cursor-pointer transition flex items-center gap-1" title="Shortcut (Alt+E): Extract all ISBNs in this active box">
+                            <span>⚡</span> Extract ISBN <kbd class="font-mono text-[9px] bg-emerald-200/60 px-1 rounded">Alt+E</kbd>
+                        </button>
+                        <span class="text-[10.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-full">
+                            Newest First
+                        </span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 mb-2 mt-1 flex-wrap">
+                    <p class="text-xs text-slate-500 font-medium">
+                        Audit log of journals currently scanned into this active package.
+                    </p>
+                    
+                    <!-- Action Pills, Search & View Mode Toggle -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <!-- Styled Search Bar with Icon and Clear Button -->
+                        <div class="search-wrap">
+                            <span class="search-icon-left">🔍</span>
+                            <input
+                                type="text"
+                                id="tableSearchInput"
+                                class="search-input-styled"
+                                placeholder="Filter title, ISSN, ISBN..."
+                                oninput="filterJournalRebox()"
+                            >
+                            <button type="button" id="btnClearSearch" class="search-clear-btn" style="display:none;" onclick="clearTableSearch()" title="Clear filter">✕</button>
+                        </div>
+
+                        <button type="button" onclick="openInspectionGuidelinesModal()" class="wms-guidelines-pill" title="View Official Journal Physical Inspection Guidelines &amp; SOP">
+                            <span>📖</span> <span>SOP</span>
+                        </button>
+                        <div class="inline-flex gap-1 bg-slate-100 p-1 rounded-lg">
+                            <button type="button" id="btnViewTable" onclick="setReboxViewMode('table')" class="px-2 py-0.5 text-[10.5px] font-extrabold rounded bg-white text-emerald-800 shadow-xs" title="Show all 14 manifest columns">
+                                📊 Manifest
+                            </button>
+                            <button type="button" id="btnViewList" onclick="setReboxViewMode('list')" class="px-2 py-0.5 text-[10.5px] font-extrabold rounded text-slate-600 hover:text-slate-900" title="Compact card view">
+                                📋 List
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Status Filter Tabs Toolbar -->
+                <div class="table-toolbar-strip">
+                    <div class="table-filter-pills">
+                        <button type="button" id="filterTabAll" onclick="setStatusFilterTab('all')" class="table-filter-pill-btn active">
+                            <span>All</span> <span id="tabCountAll" style="font-family:'JetBrains Mono';font-size:10px;opacity:0.8;">(0)</span>
+                        </button>
+                        <button type="button" id="filterTabOk" onclick="setStatusFilterTab('ok')" class="table-filter-pill-btn">
+                            <span>✅ Ok For Scanning</span> <span id="tabCountOk" style="font-family:'JetBrains Mono';font-size:10px;opacity:0.8;">(0)</span>
+                        </button>
+                        <button type="button" id="filterTabIssues" onclick="setStatusFilterTab('issues')" class="table-filter-pill-btn">
+                            <span>⚠️ Issues</span> <span id="tabCountIssues" style="font-family:'JetBrains Mono';font-size:10px;opacity:0.8;">(0)</span>
+                        </button>
+                    </div>
+
+                    <div style="font-size:11px;color:#64748b;font-weight:700;">
+                        <span id="tableShowingCount">Showing 0 journals</span>
+                    </div>
+                </div>
+
+                <!-- Journals List Container (Populated by renderBooks in js/journal-reboxing.js) -->
+                <div id="booksContainer" class="flex-1 overflow-y-auto custom-scrollbar pr-1.5 space-y-2.5">
+                    <div class="empty-state">
+                        <div class="empty-icon">📰</div>
+                        <h3>No Journals Scanned Yet</h3>
+                        <p>Select your journal project and lot on the left to activate the barcode scanner.</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- =========================================================
+         JOURNAL PHYSICAL INSPECTION & QUALITY CHECKLIST MODAL DIALOG
+         Official Hardcopy Inspection Checklist (SOP-Compliant)
+         ========================================================= -->
+    <div id="issueModal" class="modal-overlay" onclick="closeIssueModal(event)">
+        <div class="modal inspection-modal-dialog" onclick="event.stopPropagation()">
+            <div class="modal-header" style="background:#f8fafc;padding:14px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:36px;height:36px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;display:flex;align-items:center;justify-content:center;font-size:18px;">
+                        📋
+                    </div>
+                    <div>
+                        <h2 style="color:#0f172a;margin:0;font-size:15px;font-weight:900;">Journal Physical Inspection &amp; Checklist</h2>
+                        <span style="font-size:11px;color:#059669;font-weight:700;">Hardcopy Physical Inspection (SOP Verification before Scanning to PDF)</span>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <button type="button" onclick="openInspectionGuidelinesModal()" style="font-size:11px;font-weight:800;padding:5px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;cursor:pointer;display:inline-flex;align-items:center;gap:4px;" title="View Full Inspection SOP Guidelines">
+                        <span>📖</span> <span>Guidelines</span>
+                    </button>
+                    <button type="button" class="modal-close" onclick="closeIssueModal()" title="Close" style="font-size:20px;background:none;border:none;cursor:pointer;color:#64748b;">×</button>
+                </div>
+            </div>
+
+            <div class="modal-body" style="padding:16px 20px;max-height:calc(90vh - 140px);overflow-y:auto;">
+                <!-- Section 1: Journal Identification Grid (10 Fields) -->
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                    <span style="font-size:11px;font-weight:900;text-transform:uppercase;color:#059669;letter-spacing:0.5px;">1. Journal Identification</span>
+                    <span style="font-size:10px;color:#64748b;font-weight:600;">Match Hardcopy with Packing List &amp; ILMS</span>
+                </div>
+                
+                <table class="inspection-grid-table">
+                    <tbody>
+                        <tr>
+                            <td class="prop-label">Print ISSN</td>
+                            <td class="prop-val font-mono" id="chkIssn">—</td>
+                            <td class="prop-label">Volume</td>
+                            <td class="prop-val font-mono" id="chkVolume">—</td>
+                        </tr>
+                        <tr>
+                            <td class="prop-label">ISBN</td>
+                            <td class="prop-val font-mono" id="chkIsbn">—</td>
+                            <td class="prop-label">Pub Year</td>
+                            <td class="prop-val font-mono" id="chkYear">—</td>
+                        </tr>
+                        <tr>
+                            <td class="prop-label">Journal Name</td>
+                            <td class="prop-val" id="chkTitle" style="font-weight:800;">—</td>
+                            <td class="prop-label">Lot / Box</td>
+                            <td class="prop-val font-mono" id="chkLotBox">—</td>
+                        </tr>
+                        <tr>
+                            <td class="prop-label">Issue</td>
+                            <td class="prop-val font-mono" id="chkIssue">—</td>
+                            <td class="prop-label">Publisher</td>
+                            <td class="prop-val" id="chkPublisher">—</td>
+                        </tr>
+                        <tr>
+                            <td class="prop-label">Part</td>
+                            <td class="prop-val font-mono" id="chkParts">—</td>
+                            <td class="prop-label">Image Path</td>
+                            <td class="prop-val">
+                                <input type="text" id="chkImagePath" placeholder="e.g. \\server\scans\verif_01.jpg" style="width:100%;height:28px;padding:2px 8px;font-size:11px;border-radius:6px;border:1px solid #cbd5e1;background:#ffffff;font-family:'JetBrains Mono',monospace;">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Section 2: Physical Inspection Checklist (12 Pass/Fail Checks) -->
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;margin-bottom:6px;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="font-size:11px;font-weight:900;text-transform:uppercase;color:#059669;letter-spacing:0.5px;">2. Inspection Checklist (Pass / Fail)</span>
+                        <span style="font-size:10px;background:#ecfdf5;color:#059669;font-weight:800;padding:1px 6px;border-radius:9999px;">12 Checks</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <button type="button" onclick="passAllInspectionChecks()" style="font-size:10px;font-weight:800;padding:3px 9px;border-radius:6px;background:#10b981;color:#ffffff;border:none;cursor:pointer;box-shadow:0 1px 3px rgba(16,185,129,0.3);">
+                            ⚡ Pass All Checks
+                        </button>
+                        <button type="button" onclick="resetInspectionChecks()" style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;cursor:pointer;">
+                            ↺ Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category A: Identification and Approval -->
+                <div class="chk-category-header">
+                    <span>A. Identification and Approval</span>
+                    <span style="font-size:9.5px;font-weight:700;opacity:0.85;">ILMS Title, Vol/Issue, Year/ISBN</span>
+                </div>
+                <div class="chk-item-row" data-check-id="chk_title_match">
+                    <span>1. Hardcopy journal title matches approved title list / ILMS database</span>
+                    <div class="chk-btn-group">
+                        <button type="button" class="chk-toggle-btn pass" onclick="setCheckItem('chk_title_match', 'pass')">Pass</button>
+                        <button type="button" class="chk-toggle-btn fail" onclick="setCheckItem('chk_title_match', 'fail', 'Incorrect / Not an Approved Title')">Fail</button>
+                    </div>
+                </div>
+                <div class="chk-item-row" data-check-id="chk_vol_issue">
+                    <span>2. Volume and issue numbers verified against physical issue</span>
+                    <div class="chk-btn-group">
+                        <button type="button" class="chk-toggle-btn pass" onclick="setCheckItem('chk_vol_issue', 'pass')">Pass</button>
+                        <button type="button" class="chk-toggle-btn fail" onclick="setCheckItem('chk_vol_issue', 'fail', 'Damaged / Incomplete / Unscannable')">Fail</button>
+                    </div>
+                </div>
+                <div class="chk-item-row" data-check-id="chk_year_isbn">
+                    <span>3. Publication year and ISBN/ISSN validated</span>
+                    <div class="chk-btn-group">
+                        <button type="button" class="chk-toggle-btn pass" onclick="setCheckItem('chk_year_isbn', 'pass')">Pass</button>
+                        <button type="button" class="chk-toggle-btn fail" onclick="setCheckItem('chk_year_isbn', 'fail', 'Incorrect / Not an Approved Title')">Fail</button>
+                    </div>
+                </div>
+
+                <!-- Category B: Authenticity and Provenance -->
+                <div class="chk-category-header">
+                    <span>B. Authenticity and Provenance</span>
+                    <span style="font-size:9.5px;font-weight:700;opacity:0.85;">Publisher, Genuine Imprint, No Reproduction</span>
+                </div>
+                <div class="chk-item-row" data-check-id="chk_publisher">
+                    <span>4. Hardcopy publisher and imprint verified against records</span>
+                    <div class="chk-btn-group">
+                        <button type="button" class="chk-toggle-btn pass" onclick="setCheckItem('chk_publisher', 'pass')">Pass</button>
+                        <button type="button" class="chk-toggle-btn fail" onclick="setCheckItem('chk_publisher', 'fail', 'Counterfeit / Authenticity or Provenance Unverified')">Fail</button>
+                    </div>
+                </div>
+                <div class="chk-item-row" data-check-id="chk_repro_signs">
+                    <span>5. Physical copy checked for signs of unauthorized reproduction or facsimile</span>
+                    <div class="chk-btn-group">
+                        <button type="button" class="chk-toggle-btn pass" onclick="setCheckItem('chk_repro_signs', 'pass')">Pass</button>
+                        <button type="button" class="chk-toggle-btn fail" onclick="setCheckItem('chk_repro_signs', 'fail', 'Counterfeit / Authenticity or Provenance Unverified')">Fail</button>
+                    </div>
+                </div>
+                <div class="chk-item-row" data-check-id="chk_authenticity">
+                    <span>6. Hardcopy authenticity confirmed</span>
+                    <div class="chk-btn-group">
+                        <button type="button" class="chk-toggle-btn pass" onclick="setCheckItem('chk_authenticity', 'pass')">Pass</button>
+                        <button type="button" class="chk-toggle-btn fail" onclick="setCheckItem('chk_authenticity', 'fail', 'Counterfeit / Authenticity or Provenance Unverified')">Fail</button>
+                    </div>
+                </div>
+
+                <!-- Category C: Duplicate Check -->
+                <div class="chk-category-header">
+                    <span>C. Duplicate Check</span>
+                    <span style="font-size:9.5px;font-weight:700;opacity:0.85;">Sourcing Records &amp; Ingest History</span>
+                </div>
+                <div class="chk-item-row" data-check-id="chk_duplicate_records">
+                    <span>7. Hardcopy sourcing records checked for previous intake</span>
+                    <div class="chk-btn-group">
+                        <button type="button" class="chk-toggle-btn pass" onclick="setCheckItem('chk_duplicate_records', 'pass')">Pass</button>
+                        <button type="button" class="chk-toggle-btn fail" onclick="setCheckItem('chk_duplicate_records', 'fail', 'Duplicate')">Fail</button>
+                    </div>
+                </div>
+                <div class="chk-item-row" data-check-id="chk_not_scanned">
+                    <span>8. Title, volume, and issue confirmed not already scanned or sourced</span>
+                    <div class="chk-btn-group">
+                        <button type="button" class="chk-toggle-btn pass" onclick="setCheckItem('chk_not_scanned', 'pass')">Pass</button>
+                        <button type="button" class="chk-toggle-btn fail" onclick="setCheckItem('chk_not_scanned', 'fail', 'Duplicate')">Fail</button>
+                    </div>
+                </div>
+
+                <!-- Category D: Completeness and Physical Condition -->
+                <div class="chk-category-header">
+                    <span>D. Completeness and Physical Condition</span>
+                    <span style="font-size:9.5px;font-weight:700;opacity:0.85;">Pages, Covers, No Mold/Water Damage</span>
+                </div>
+                <div class="chk-item-row" data-check-id="chk_pages_complete">
+                    <span>9. All pages present; no missing or torn pages</span>
+                    <div class="chk-btn-group">
+                        <button type="button" class="chk-toggle-btn pass" onclick="setCheckItem('chk_pages_complete', 'pass')">Pass</button>
+                        <button type="button" class="chk-toggle-btn fail" onclick="setCheckItem('chk_pages_complete', 'fail', 'Damaged / Incomplete / Unscannable')">Fail</button>
+                    </div>
+                </div>
+                <div class="chk-item-row" data-check-id="chk_covers_intact">
+                    <span>10. Covers, preliminary matter, and edition notices intact</span>
+                    <div class="chk-btn-group">
+                        <button type="button" class="chk-toggle-btn pass" onclick="setCheckItem('chk_covers_intact', 'pass')">Pass</button>
+                        <button type="button" class="chk-toggle-btn fail" onclick="setCheckItem('chk_covers_intact', 'fail', 'Damaged / Incomplete / Unscannable')">Fail</button>
+                    </div>
+                </div>
+                <div class="chk-item-row" data-check-id="chk_no_folded_stuck">
+                    <span>11. No folded, stuck, or illegible pages</span>
+                    <div class="chk-btn-group">
+                        <button type="button" class="chk-toggle-btn pass" onclick="setCheckItem('chk_no_folded_stuck', 'pass')">Pass</button>
+                        <button type="button" class="chk-toggle-btn fail" onclick="setCheckItem('chk_no_folded_stuck', 'fail', 'Damaged / Incomplete / Unscannable')">Fail</button>
+                    </div>
+                </div>
+                <div class="chk-item-row" data-check-id="chk_no_water_mold">
+                    <span>12. No water damage, mold, dirt, or foreign matter affecting scan quality</span>
+                    <div class="chk-btn-group">
+                        <button type="button" class="chk-toggle-btn pass" onclick="setCheckItem('chk_no_water_mold', 'pass')">Pass</button>
+                        <button type="button" class="chk-toggle-btn fail" onclick="setCheckItem('chk_no_water_mold', 'fail', 'Damaged / Incomplete / Unscannable')">Fail</button>
+                    </div>
+                </div>
+
+                <!-- Section 3: Final Disposition (9 Official SOP Statuses) -->
+                <div style="margin-top:14px;">
+                    <label for="issueType" style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:900;text-transform:uppercase;color:#0f172a;margin-bottom:6px;">
+                        <span>3. Final Disposition (Select One) <span style="color:#ef4444;">*</span></span>
+                        <span id="dispositionBadge" style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:6px;background:#ecfdf5;color:#059669;">Verified OK</span>
+                    </label>
+                    <select id="issueType" onchange="onFinalDispositionChanged(this.value)" style="width:100%;height:44px;border-radius:10px;border:2px solid #cbd5e1;padding:0 12px;font-weight:800;font-size:13px;background:#ffffff;color:#0f172a;">
+                        <option value="OK for Scanning">✅ OK for Scanning</option>
+                        <option value="Hold - Wrong Print ISSN">🏷️ Hold - Wrong Print ISSN</option>
+                        <option value="Hold - Wrong Year">📅 Hold - Wrong Year</option>
+                        <option value="Hold - Wrong Volume">📚 Hold - Wrong Volume</option>
+                        <option value="Hold - Wrong Issue">📑 Hold - Wrong Issue</option>
+                        <option value="Hold - Wrong Publisher">🏢 Hold - Wrong Publisher</option>
+                        <option value="Hold - No part indicator in packing list but physical book has part">⚠️ Hold - No Part Indicator (Physical book has part)</option>
+                        <option value="Hold - Part not complete">🧩 Hold - Part Not Complete</option>
+                        <option value="Hold - No Copyright">©️ Hold - No Copyright</option>
+                        <option value="Hold - Mismatch Title">📝 Hold - Mismatch Title</option>
+                        <option value="Counterfeit / Authenticity or Provenance Unverified">🚨 Counterfeit / Authenticity or Provenance Unverified</option>
+                        <option value="Duplicate">📋 Duplicate</option>
+                        <option value="Damaged / Incomplete / Unscannable">⚠️ Damaged / Incomplete / Unscannable</option>
+                        <option value="Incorrect / Not an Approved Title">❌ Incorrect / Not an Approved Title</option>
+                        <option value="On Hold — For Review">⏸️ On Hold — For Review</option>
+                        <option value="Incomplete Part Set – No part number listed in the packing list but with part number in the physical copy">🧩 Incomplete Part Set</option>
+                        <option value="Excess – Physical copy received but not listed in the packing list and ILMS.">📦 Excess</option>
+                        <option value="Others – Physical copy received but not found in ILMS.">🔍 Others (Not in ILMS)</option>
+                    </select>
+                </div>
+
+                <!-- Section 4: PH Remarks with Quick Suggestion Chips -->
+                <div style="margin-top:12px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+                        <label for="issueRemarks" style="font-size:11px;font-weight:900;text-transform:uppercase;color:#0f172a;">
+                            4. PH Remarks &amp; Defect Notes
+                        </label>
+                        <span style="font-size:10px;color:#64748b;font-weight:600;">Recorded in Manifest Audit Trail</span>
+                    </div>
+
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;">
+                        <span class="remark-chip" onclick="appendIssueRemarkChip('Not in ILMS')">+ Not in ILMS</span>
+                        <span class="remark-chip" onclick="appendIssueRemarkChip('Excess physical copy')">+ Excess</span>
+                        <span class="remark-chip" onclick="appendIssueRemarkChip('Incomplete Part Set')">+ Incomplete Part</span>
+                        <span class="remark-chip" onclick="appendIssueRemarkChip('Water / mold damage')">+ Water / Mold</span>
+                        <span class="remark-chip" onclick="appendIssueRemarkChip('Missing pages')">+ Missing pages</span>
+                        <span class="remark-chip" onclick="appendIssueRemarkChip('Torn / folded / stuck pages')">+ Torn/Stuck pages</span>
+                        <span class="remark-chip" onclick="appendIssueRemarkChip('Duplicate title / volume / issue')">+ Duplicate</span>
+                        <span class="remark-chip" onclick="appendIssueRemarkChip('Unverified authenticity / provenance')">+ Unverified provenance</span>
+                        <span class="remark-chip" onclick="appendIssueRemarkChip('Unapproved title')">+ Unapproved title</span>
+                    </div>
+
+                    <textarea id="issueRemarks" rows="3" placeholder="Enter remarks, escalation notes, or supporting evidence here..." style="width:100%;border-radius:10px;border:1.5px solid #cbd5e1;padding:10px;font-size:12px;font-family:inherit;resize:vertical;"></textarea>
+                </div>
+
+                <!-- Section 5: SOP Inspection Rules Box -->
+                <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:11px;color:#065f46;line-height:1.45;">
+                    <strong style="display:flex;align-items:center;gap:4px;color:#047857;margin-bottom:3px;">
+                        <span>🛡️</span> SOP Inspection Rules:
+                    </strong>
+                    <ul style="margin:0;padding-left:16px;">
+                        <li>Hardcopy journals must be inspected <strong>before cutting, dismantling, or scanning</strong>.</li>
+                        <li>If authenticity, duplication, completeness, or approval cannot be confirmed, <strong>place on hold and escalate</strong>.</li>
+                        <li>Record reason and supporting evidence for every rejected or held journal.</li>
+                        <li><strong>Only journals marked “OK for Scanning” may proceed to scanning.</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="modal-actions" style="padding:14px 20px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;">
+                <button type="button" class="cancel" onclick="closeIssueModal()" style="padding:8px 16px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#475569;font-weight:700;font-size:12px;cursor:pointer;">
+                    Cancel
+                </button>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" onclick="markModalAsQuickOk()" style="padding:8px 16px;border-radius:10px;border:none;background:#10b981;color:#ffffff;font-weight:800;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                        <span>⚡</span> Pass All &amp; Save OK
+                    </button>
+                    <button type="button" class="save" onclick="saveIssue()" style="padding:8px 18px;border-radius:10px;border:none;background:#059669;color:#ffffff;font-weight:800;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                        <span>💾</span> Save Inspection Record
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         JOURNAL PHYSICAL INSPECTION GUIDELINES REFERENCE MODAL
+         ========================================================= -->
+    <div id="inspectionGuidelinesModal" class="modal-overlay hidden" style="display:none;" onclick="closeInspectionGuidelinesModal()">
+        <div class="modal inspection-modal-dialog" onclick="event.stopPropagation()" style="max-width:720px;max-height:88vh;overflow-y:auto;border-radius:20px;box-shadow:0 25px 50px rgba(0,0,0,0.25);">
+            <div class="modal-header" style="background:#064e3b;color:#ffffff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="font-size:22px;">📖</span>
+                    <div>
+                        <h2 style="font-size:16px;font-weight:900;margin:0;color:#ffffff;">Journal Physical Inspection Guidelines</h2>
+                        <span style="font-size:11px;color:#a7f3d0;font-weight:700;">Standard Operating Procedure (SOP) Reference</span>
+                    </div>
+                </div>
+                <button type="button" class="modal-close" onclick="closeInspectionGuidelinesModal()" style="color:#ffffff;font-size:22px;background:none;border:none;cursor:pointer;">×</button>
+            </div>
+            <div class="modal-body" style="padding:20px;font-size:12.5px;color:#1e293b;line-height:1.6;">
+                <h3 style="font-size:14px;font-weight:900;color:#047857;margin-top:0;">1. Purpose</h3>
+                <p>Ensure that all hardcopy journals received for scanning are systematically inspected and validated before digitization to PDF. The inspection verifies authenticity, prevents duplicate digitizations, checks physical condition, and confirms proper approvals.</p>
+
+                <h3 style="font-size:14px;font-weight:900;color:#047857;margin-top:16px;">2. Inspection Guidelines &amp; Criteria</h3>
+                <table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:11.5px;">
+                    <thead>
+                        <tr style="background:#f1f5f9;text-align:left;">
+                            <th style="padding:6px 10px;border:1px solid #cbd5e1;width:28%;">Defect / Status</th>
+                            <th style="padding:6px 10px;border:1px solid #cbd5e1;">Inspection Criteria &amp; Verification Rules</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;font-weight:800;color:#dc2626;">Counterfeit</td>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;">Hardcopy authenticity or provenance cannot be verified. Check cover, title page, publisher, ISBN/ISSN, reproduction/printing.</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;font-weight:800;color:#d97706;">Duplicate</td>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;">Hardcopy with the same title, volume, and issue has already been sourced and digitized.</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;font-weight:800;color:#dc2626;">Damaged / Unscannable</td>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;">Missing, torn, loose, folded, stuck, or illegible pages; water damage, mold, dirt, or foreign matter affecting scan quality.</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;font-weight:800;color:#dc2626;">Incorrect</td>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;">Hardcopy is not an approved title against approved title list / ILMS database.</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;font-weight:800;color:#4338ca;">Incomplete Part Set</td>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;">Verify part number against physical copy; no part number listed in packing list but with part number in physical copy.</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;font-weight:800;color:#4338ca;">Excess</td>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;">Physical copy received but not listed in packing list and ILMS.</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;font-weight:800;color:#4338ca;">Others</td>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;">Physical copy received but not found in ILMS.</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;font-weight:800;color:#059669;">OK for Scanning</td>
+                            <td style="padding:6px 10px;border:1px solid #cbd5e1;">Verified authentic, not a duplicate, complete pages/parts, acceptable physical condition, matches approved title records.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 style="font-size:14px;font-weight:900;color:#047857;margin-top:16px;">3. Inspection Rules &amp; Escalation</h3>
+                <ul style="padding-left:20px;margin:6px 0;">
+                    <li>Hardcopy journals must be inspected <strong>before cutting, dismantling, or scanning</strong>.</li>
+                    <li>If authenticity, duplication, completeness, or approval cannot be confirmed, <strong>place on hold and escalate to supervisor</strong>.</li>
+                    <li>Record reason and supporting evidence for every rejected or held journal.</li>
+                    <li><strong>Only journals marked “OK for Scanning” may proceed to scanning.</strong></li>
+                </ul>
+            </div>
+            <div class="modal-actions" style="padding:12px 20px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:right;">
+                <button type="button" class="cancel" onclick="closeInspectionGuidelinesModal()" style="padding:8px 18px;border-radius:10px;background:#059669;color:#ffffff;border:none;font-weight:800;cursor:pointer;">
+                    Close Guidelines
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- =========================================================
+         JOURNAL REBOXING INSPECTION PROMPT (QA-STYLE, COLUMNS O–S)
+         Matches Journal QA Inspection: OK / Fail (with notes) for O–S
+         ========================================================= -->
+    <div id="boxConfirmModal" class="modal-overlay hidden" style="display:none;" onclick="closeBoxConfirmModal(false)">
+        <div class="modal qa-card bg-white rounded-3xl shadow-2xl max-w-3xl w-[95%] max-h-[94vh] flex flex-col border border-slate-200 overflow-hidden" onclick="event.stopPropagation()" style="max-width:760px;width:95%;max-height:94vh;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;">
+            <!-- Header (QA Style) -->
+            <div class="px-5 py-4 bg-gradient-to-r from-emerald-700 to-teal-700 text-white flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">✅</div>
+                    <div class="min-w-0">
+                        <h3 class="font-black text-base sm:text-lg leading-tight m-0 text-white">Journal Reboxing Inspection</h3>
+                        <p class="text-[11px] text-emerald-100 font-semibold mt-0.5 mb-0">
+                            Project: <strong id="invQaModalProject">—</strong> •
+                            Lot: <strong id="invQaModalLot" class="font-mono">—</strong> •
+                            Box: <strong id="invQaModalBox" class="font-mono">—</strong> •
+                            ISBN: <strong id="boxConfirmIsbn" class="font-mono bg-white/20 px-1.5 py-0.5 rounded">—</strong>
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeBoxConfirmModal(false)" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-base flex items-center justify-center transition shrink-0" title="Close (Esc)">✕</button>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="p-5 overflow-y-auto space-y-4 flex-1" style="overscroll-behavior:contain;">
+
+                <!-- Journal Manifest Summary (Matches QA Inspection) -->
+                <div class="p-4 rounded-2xl bg-slate-50 qa-subtle border border-slate-200 space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="space-y-2 flex-1 min-w-[220px]">
+                            <div>
+                                <span class="text-[10px] font-black uppercase text-slate-400 block">Journal Name (Title)</span>
+                                <span id="boxConfirmTitle" class="important-yellow-highlight text-sm mt-0.5">—</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-black uppercase text-slate-400 block">Publisher</span>
+                                <span id="verifyModalPublisher" class="important-yellow-highlight text-sm mt-0.5">—</span>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-[10px] font-black uppercase text-slate-400 block">Order / Status</span>
+                            <span id="verifyModalOrder" class="text-xs font-extrabold text-slate-700 qa-text-main">—</span>
+                            <span id="invQaModalCurrentStatus" class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">Pending</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 text-xs">
+                        <div class="p-2 rounded-xl bg-white qa-card border border-slate-200">
+                            <span class="text-[9.5px] font-black uppercase text-slate-400 block">Print ISSN</span>
+                            <strong id="verifyModalIssn" class="important-yellow-highlight font-mono text-xs mt-0.5">—</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white qa-card border border-slate-200">
+                            <span class="text-[9.5px] font-black uppercase text-slate-400 block">Year</span>
+                            <strong id="verifyModalYear" class="important-yellow-highlight font-mono text-xs mt-0.5">—</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white qa-card border border-slate-200">
+                            <span class="text-[9.5px] font-black uppercase text-slate-400 block">Volume</span>
+                            <strong id="verifyModalVolume" class="important-yellow-highlight font-mono text-xs mt-0.5">—</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white qa-card border border-slate-200">
+                            <span class="text-[9.5px] font-black uppercase text-slate-400 block">Issues</span>
+                            <strong id="verifyModalIssue" class="important-yellow-highlight font-mono text-xs mt-0.5">—</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white qa-card border border-slate-200">
+                            <span class="text-[9.5px] font-black uppercase text-slate-400 block">Parts</span>
+                            <strong id="verifyModalParts" class="font-mono font-black text-slate-800 qa-text-main text-xs mt-0.5 block">—</strong>
+                            <span id="boxConfirmMultiPartBadge" style="display:none; font-size:9px; font-weight:800; background:#fef3c7; color:#92400e; border:1px solid #fde68a; padding:1px 6px; border-radius:9999px; margin-top:2px;">Multi-Part</span>
+                        </div>
+                    </div>
+
+                    <!-- Copy ISBN Quick Bar -->
+                    <div class="p-2.5 rounded-xl bg-emerald-50/70 qa-card border border-emerald-200 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="text-[9.5px] font-black uppercase text-emerald-700 block">Journal ISBN</span>
+                            <code id="invQaModalIsbnCopyText" class="font-mono text-sm font-black text-slate-900 qa-text-main select-all">—</code>
+                        </div>
+                        <button type="button" onclick="copyInvQaIsbn()" id="btnCopyInvQaIsbn" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-black shrink-0 transition active:scale-95">
+                            📋 Copy ISBN
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 5 INSPECTION CHECKLIST ITEMS (COLUMNS O TO S) -->
+                <div class="p-4 rounded-2xl bg-white qa-card border-2 border-emerald-200 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                        <div>
+                            <h4 class="text-xs font-black uppercase tracking-wider text-emerald-900 qa-text-main m-0">
+                                📸 Journal Inspection Checklist (Columns O – S)
+                            </h4>
+                            <p class="text-[11px] text-slate-500 qa-text-muted font-medium m-0 mt-0.5">
+                                Select <strong>OK</strong> or <strong>Hold</strong> (with reason &amp; physical value) for every column below
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="boxConfirmYesBtn" onclick="setAllInvQaChecks('OK')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-black shadow-xs transition">
+                                ✅ Set All OK (OK for Scanning)
+                            </button>
+                            <button type="button" onclick="clearAllInvQaChecks()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition">
+                                🔄 Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="invQaChecklistRows" class="divide-y divide-slate-100">
+                        <!-- Rendered dynamically for O, P, Q, R, S -->
+                    </div>
+                </div>
+
+                <!-- LIVE AUTO-CALCULATED STATUS BANNER -->
+                <div id="invQaAutoStatusBanner" class="p-3.5 rounded-2xl border-2 text-center font-black text-sm transition">
+                    ⏳ PENDING — Select OK or Hold for all 5 checks (Columns O–S)
+                </div>
+
+                <!-- Optional Inventory Remarks -->
+                <div>
+                    <label for="invQaModalRemarks" class="block text-[10.5px] font-black uppercase text-slate-600 qa-text-muted mb-1">
+                        Additional Remarks (Optional — User Comments)
+                    </label>
+                    <input type="text" id="invQaModalRemarks" placeholder="Enter your additional comments or remarks here (optional)..." class="qa-input w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <!-- Target Rebox Carton Banner -->
+                <div style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border: 1.5px solid #3b82f6; border-radius: 14px; padding: 12px 16px; display:flex; align-items:center; justify-content:space-between;">
+                    <div>
+                        <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.6px; color:#1e40af;">
+                            Target Destination Carton
+                        </div>
+                        <div id="boxConfirmTargetBox" style="font-size:20px; font-weight:900; color:#1e3a8a; font-family:'JetBrains Mono',monospace;">
+                            Box —
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <span id="boxConfirmSwitchNotice" style="display:none; font-size:11px; font-weight:800; color:#2563eb; background:#ffffff; border:1px solid #bfdbfe; padding:4px 10px; border-radius:8px;">
+                            🔄 Different Carton
+                        </span>
+                    </div>
+                </div>
+
+                <div id="invQaModalError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-bold"></div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3.5 bg-slate-50 qa-subtle border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeBoxConfirmModal(false)" class="px-4 py-2 bg-white qa-card hover:bg-slate-100 text-slate-700 qa-text-main border border-slate-300 rounded-xl text-xs font-bold transition">
+                        ✕ Cancel (Esc)
+                    </button>
+                    <button type="button" onclick="openFullSopFromVerifyModal()" class="text-[11px] font-extrabold text-emerald-700 hover:underline bg-transparent border-0 cursor-pointer">
+                        📋 Full SOP Checklist
+                    </button>
+                </div>
+                <button type="button" id="btnSaveInvQa" onclick="saveInvQaInspectionResult()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs sm:text-sm font-black shadow-md transition flex items-center gap-2">
+                    <span>💾</span> <span id="btnSaveInvQaLabel">Save Inspection Result</span>
+                    <span class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded hidden sm:inline">Ctrl+Enter</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         RB BOX LOOKUP MODAL DIALOG
+         ========================================================= -->
+    <div id="rbBoxLookupModal" class="modal-overlay" onclick="closeRbBoxLookupModal(event)">
+        <div class="modal-dialog-card max-w-3xl w-full p-6 sm:p-7 shadow-2xl max-h-[88vh] flex flex-col relative" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-2xl">
+                        📰
+                    </div>
+                    <div>
+                        <h3 id="lookupModalTitle" class="font-extrabold text-slate-900 text-lg">Journal RB Box Inspection</h3>
+                        <p id="lookupModalSubtitle" class="text-xs text-slate-400 font-semibold">Project / Lot</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRbBoxLookupModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-sm transition">
+                    ✕
+                </button>
+            </div>
+
+            <div id="lookupModalBody" class="flex-1 overflow-y-auto custom-scrollbar pr-1 space-y-3">
+                <div class="p-6 text-center text-slate-400 text-xs">Loading box contents...</div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="printCurrentLookupJournalBox('box')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="Print Carton Routing Barcode Slip">
+                        <span>📦</span> <span>Box Slip</span>
+                    </button>
+                    <button type="button" onclick="printCurrentLookupJournalBox('single_slip')" class="px-3 py-2 bg-amber-100 hover:bg-amber-200 border border-amber-300 active:scale-95 text-amber-900 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="Print Single Journal Slip on A5 Paper">
+                        <span>🏷️</span> <span>Single Slip (A5)</span>
+                    </button>
+                    <button type="button" onclick="printCurrentLookupJournalBox('book_slips')" class="px-3 py-2 bg-emerald-950 hover:bg-emerald-900 border border-emerald-700 active:scale-95 text-emerald-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="Print All Journal Slips on A5 Paper">
+                        <span>📚</span> <span>All Slips (A5)</span>
+                    </button>
+                    <button type="button" onclick="extractCurrentJournalLookupIsbns()" class="px-3.5 py-2.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="Extract and copy all ISBNs in this RB box">
+                        <span>⚡</span> <span>Extract All ISBN</span>
+                    </button>
+                    <button type="button" id="lookupModalResetBtn" onclick="confirmResetCurrentLookupJournalBox()" class="px-3.5 py-2.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                        <span>🔄</span> <span>Reset RB Box</span>
+                    </button>
+                </div>
+                <button type="button" onclick="closeRbBoxLookupModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-5 py-2.5 rounded-xl transition cursor-pointer">
+                    Close Inspector
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         EXTRACT ALL ISBN SHORTCUT MODAL
+         ========================================================= -->
+    <div id="extractIsbnModal" class="modal-overlay" onclick="closeExtractIsbnModal(event)" style="display:none; z-index:99999;">
+        <div class="modal-dialog-card max-w-md w-full p-6 shadow-2xl relative" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
+                        ⚡
+                    </div>
+                    <div>
+                        <h3 id="extractIsbnModalTitle" class="font-extrabold text-slate-900 text-base">Extract All ISBN</h3>
+                        <p id="extractIsbnModalSubtitle" class="text-xs text-slate-400 font-semibold">Clean single-column list (ready for Excel)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeExtractIsbnModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-sm transition">✕</button>
+            </div>
+
+            <div class="mb-2 flex items-center justify-between text-xs font-bold text-slate-600">
+                <span>Output (<strong id="extractIsbnCount" class="text-emerald-700">0</strong> ISBNs)</span>
+                <span class="text-slate-400 font-medium">1 ISBN per line</span>
+            </div>
+
+            <textarea id="extractedIsbnTextarea" readonly onclick="this.select()" class="w-full h-56 font-mono font-bold text-xs p-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-emerald-600 transition resize-y"></textarea>
+
+            <div id="extractIsbnCopyFeedback" style="display:none;" class="mt-2 p-2 bg-emerald-50 border border-emerald-200 rounded-lg text-xs font-bold text-emerald-800 text-center">
+                ✅ Copied to clipboard! Ready to paste into Excel.
+            </div>
+
+            <div class="flex items-center gap-2 mt-4">
+                <button type="button" id="btnCopyExtractedIsbn" onclick="copyExtractedIsbnTextarea()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-1.5">
+                    <span id="btnCopyIcon">📋</span> <span id="btnCopyText">Copy All to Clipboard</span>
+                </button>
+                <button type="button" onclick="downloadExtractedIsbnTxt()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition">
+                    .TXT
+                </button>
+                <button type="button" onclick="downloadExtractedIsbnCsv()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition">
+                    .CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         SQL SETUP MODAL DIALOG (For Supabase table creation)
+         ========================================================= -->
+    <div id="journalReboxSqlModal" class="modal-overlay hidden" style="display:none;" onclick="closeJournalReboxSqlModal()">
+        <div class="modal-dialog-card max-w-2xl w-full p-6 sm:p-7 shadow-2xl relative" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
+                        ⚡
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-base">Dedicated Journal Reboxing SQL Setup</h3>
+                        <p class="text-xs text-emerald-700 font-mono font-bold">Target: journal_rebox_packing_list (Separate from Books)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeJournalReboxSqlModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-sm transition">
+                    ✕
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+                To keep <strong>Journal Reboxing</strong> isolated from <strong>Book Reboxing</strong> (so they never mix), copy and run this SQL script in your <strong>Supabase Dashboard → SQL Editor</strong>:
+            </p>
+
+            <textarea id="journalReboxSqlScriptText" readonly rows="11" class="w-full font-mono text-[11px] p-3 rounded-xl border border-slate-800 bg-slate-950 text-emerald-400 resize-none leading-relaxed select-all">CREATE TABLE IF NOT EXISTS public.journal_rebox_packing_list (
+    id BIGSERIAL PRIMARY KEY,
+    lotno TEXT NOT NULL,
+    order_num TEXT,
+    boxno TEXT,
+    isbn TEXT NOT NULL,
+    issn TEXT,
+    title TEXT NOT NULL,
+    publisher TEXT,
+    publication_year TEXT,
+    volume TEXT,
+    issues TEXT,
+    parts TEXT DEFAULT '0',
+    quantity_part INTEGER DEFAULT 1,
+    project TEXT NOT NULL,
+    status TEXT DEFAULT 'Pending',
+    inventory_status TEXT,
+    issue_type TEXT,
+    issue_reason TEXT,
+    physical_title TEXT,
+    physical_author TEXT,
+    scanned_by TEXT,
+    scanned_at TIMESTAMPTZ,
+    session_id TEXT,
+    remarks TEXT,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_journal_rebox_project_lot_box ON public.journal_rebox_packing_list (project, lotno, boxno);
+CREATE INDEX IF NOT EXISTS idx_journal_rebox_isbn ON public.journal_rebox_packing_list (isbn);
+CREATE INDEX IF NOT EXISTS idx_journal_rebox_issn ON public.journal_rebox_packing_list (issn);
+CREATE INDEX IF NOT EXISTS idx_journal_rebox_boxno ON public.journal_rebox_packing_list (boxno);
+CREATE INDEX IF NOT EXISTS idx_journal_rebox_status ON public.journal_rebox_packing_list (status);
+
+ALTER TABLE public.journal_rebox_packing_list ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow public full access on journal_rebox_packing_list" 
+ON public.journal_rebox_packing_list FOR ALL USING (true) WITH CHECK (true);
+
+NOTIFY pgrst, 'reload schema';</textarea>
+
+            <div class="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-100">
+                <button type="button" onclick="copyJournalReboxSqlScript()" id="btnCopyJournalReboxSql" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-5 py-2.5 rounded-xl shadow transition flex items-center gap-2">
+                    <span>📋</span> <span>Copy SQL Script</span>
+                </button>
+                <button type="button" onclick="closeJournalReboxSqlModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         BOX CATEGORY SELECTION MODAL (Ricoh/Canon vs IBML)
+         ========================================================= -->
+    <div id="scannerSelectModalOverlay" class="scanner-modal-backdrop" onclick="closeScannerSelectModal(event)">
+        <div class="scanner-modal-box" onclick="event.stopPropagation()">
+            <div class="p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white flex items-center justify-between border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-xl backdrop-blur-sm">
+                        📦
+                    </div>
+                    <div>
+                        <h2 class="text-base font-black text-white tracking-wide">Select Box Category (Send To)</h2>
+                        <p class="text-xs text-emerald-200 font-medium">Where will you send this journal box?</p>
+                    </div>
+                </div>
+                <button type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold text-sm transition cursor-pointer" onclick="closeScannerSelectModal(null)" title="Close">✕</button>
+            </div>
+
+            <div class="p-6">
+                <p class="text-xs sm:text-sm text-slate-600 font-semibold mb-4 text-center">
+                    Where will you send this box? Choose category:
+                </p>
+
+                <div class="grid grid-cols-2 gap-3.5">
+                    <!-- Option 1: Ricoh/Canon -->
+                    <button type="button" id="scannerCardRicoh" onclick="selectScannerHardware('Ricoh/Canon')" class="scanner-choice-card">
+                        <span class="absolute top-2 right-2.5 text-[9.5px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2 py-0.5 uppercase">Category 1</span>
+                        <div class="text-4xl mb-2.5">🖨️</div>
+                        <div class="text-sm sm:text-base font-black text-slate-900 mb-1">Ricoh / Canon</div>
+                        <div class="text-[11px] text-slate-500 font-semibold leading-tight">Send box to Ricoh / Canon line</div>
+                        <div class="mt-3 text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg py-1 px-2.5 w-full">
+                            Select [1]
+                        </div>
+                    </button>
+
+                    <!-- Option 2: IBML -->
+                    <button type="button" id="scannerCardIbml" onclick="selectScannerHardware('IBML')" class="scanner-choice-card">
+                        <span class="absolute top-2 right-2.5 text-[9.5px] font-extrabold bg-purple-50 text-purple-700 border border-purple-200 rounded-full px-2 py-0.5 uppercase">Category 2</span>
+                        <div class="text-4xl mb-2.5">⚡</div>
+                        <div class="text-sm sm:text-base font-black text-slate-900 mb-1">IBML</div>
+                        <div class="text-[11px] text-slate-500 font-semibold leading-tight">Send box to IBML line</div>
+                        <div class="mt-3 text-[11px] font-extrabold text-purple-700 bg-purple-50 border border-purple-200 rounded-lg py-1 px-2.5 w-full">
+                            Select [2]
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs">
+                <span class="text-slate-500 font-semibold">⌨️ Tip: Press <strong>1</strong> (Ricoh/Canon) or <strong>2</strong> (IBML)</span>
+                <button type="button" onclick="closeScannerSelectModal(null)" class="text-slate-500 hover:text-slate-800 font-bold cursor-pointer">Skip</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/camera-scanner.js"></script>
+    <script src="js/journal-reboxing.js?v=20261217-hold-reasons-issue-title"></script>
+    <script src="js/chat.js?v=20261127-fixreply"></script>
+    <script>
+        // Global Keyboard Ergonomics: Ctrl+Enter saves O–S inspection, Escape closes modals, barcode typing autofocuses scanner input
+        window.addEventListener("keydown", (e) => {
+            // Priority 1: Handle Ctrl+Enter and Escape in Journal Reboxing QA-Style Inspection Modal
+            const confirmModal = document.getElementById("boxConfirmModal");
+            if (confirmModal && !confirmModal.classList.contains("hidden") && confirmModal.style.display !== "none") {
+                if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                    e.preventDefault();
+                    if (typeof saveInvQaInspectionResult === "function") {
+                        saveInvQaInspectionResult();
+                    }
+                    return;
+                } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    if (typeof closeBoxConfirmModal === "function") closeBoxConfirmModal(false);
+                    setTimeout(() => { document.getElementById("isbnInput")?.focus({ preventScroll: true }); }, 50);
+                    return;
+                }
+            }
+
+            if (e.key === "Escape") {
+                const issueModal = document.getElementById("issueModal");
+                if (issueModal && !issueModal.classList.contains("hidden") && issueModal.style.display !== "none") {
+                    closeIssueModal();
+                }
+                const guidelinesModal = document.getElementById("inspectionGuidelinesModal");
+                if (guidelinesModal && !guidelinesModal.classList.contains("hidden") && guidelinesModal.style.display !== "none") {
+                    closeInspectionGuidelinesModal();
+                }
+                setTimeout(() => { document.getElementById("isbnInput")?.focus({ preventScroll: true }); }, 50);
+                return;
+            }
+
+            // Hands-Free Scanner Auto-Focus: Any barcode gun or operator typing outside form inputs refocuses scanner
+            const active = document.activeElement;
+            const isInput = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT");
+            const modalOpen = document.querySelector(".modal-backdrop.active, .modal-backdrop.show, #scannerSelectModalOverlay.show, .modal-overlay.active, .modal-overlay.show, #issueModal:not([style*='display: none']), #inspectionGuidelinesModal:not([style*='display: none'])");
+            if (!isInput && !modalOpen && !e.ctrlKey && !e.altKey && !e.metaKey && e.key && e.key.length === 1) {
+                const isbnInput = document.getElementById("isbnInput");
+                if (isbnInput) {
+                    isbnInput.focus({ preventScroll: true });
+                }
+            }
+        });
+    </script>
+</body>
+</html>

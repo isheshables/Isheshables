@@ -1,0 +1,1486 @@
+/* =========================================================
+   WAREHOUSE / INVENTORY DASHBOARD
+   MODERN PROFESSIONAL UI
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+:root {
+    --primary: #1976d2;
+    --primary-dark: #125ca3;
+    --primary-light: #eaf3ff;
+
+    --success: #16a34a;
+    --success-light: #dcfce7;
+
+    --warning: #d97706;
+    --warning-light: #fef3c7;
+
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+
+    --text: #1e293b;
+    --muted: #64748b;
+
+    --background: #f4f7fb;
+    --card: #ffffff;
+    --border: #e2e8f0;
+
+    --shadow:
+        0 4px 15px rgba(15, 23, 42, 0.08);
+
+    --shadow-hover:
+        0 8px 25px rgba(15, 23, 42, 0.13);
+}
+
+/* =========================================================
+   BODY
+========================================================= */
+
+body {
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+header {
+    min-height: 72px;
+
+    background: linear-gradient(
+        135deg,
+        #1976d2,
+        #1565c0
+    );
+
+    color: white;
+
+    padding: 16px 32px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    box-shadow:
+        0 3px 12px rgba(0, 0, 0, 0.12);
+
+    position: sticky;
+    top: 0;
+
+    z-index: 500;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+header .user-name {
+    font-size: 14px;
+    opacity: 0.95;
+}
+
+/* =========================================================
+   MAIN CONTAINER
+========================================================= */
+
+.container {
+    width: 100%;
+    max-width: 1600px;
+
+    margin: 0 auto;
+
+    padding: 25px;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(280px, 1fr)
+        minmax(280px, 1fr)
+        minmax(320px, 1.2fr);
+
+    gap: 20px;
+
+    align-items: start;
+}
+
+/* =========================================================
+   CARDS
+========================================================= */
+
+.card {
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    border-radius: 14px;
+
+    padding: 22px;
+
+    box-shadow: var(--shadow);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.card:hover {
+    box-shadow: var(--shadow-hover);
+}
+
+.card h2,
+.card h3 {
+    color: var(--text);
+    margin-bottom: 15px;
+}
+
+.card h2 {
+    font-size: 20px;
+}
+
+.card h3 {
+    font-size: 17px;
+}
+
+/* =========================================================
+   STATS
+========================================================= */
+
+.stats {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.stat {
+    background: white;
+
+    border: 1px solid var(--border);
+
+    border-radius: 12px;
+
+    padding: 22px 15px;
+
+    text-align: center;
+
+    transition: 0.2s ease;
+}
+
+.stat:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+}
+
+.stat h1 {
+    color: var(--primary);
+
+    margin-top: 8px;
+
+    font-size: 40px;
+
+    line-height: 1;
+}
+
+.stat p {
+    color: var(--muted);
+
+    font-size: 13px;
+
+    margin-top: 8px;
+}
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.start,
+.logout {
+    width: 100%;
+
+    height: 52px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    font-size: 16px;
+
+    font-weight: 600;
+
+    color: white;
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        background 0.15s ease;
+}
+
+.start {
+    background: var(--primary);
+}
+
+.start:hover {
+    background: var(--primary-dark);
+
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 5px 12px rgba(25, 118, 210, 0.25);
+}
+
+.logout {
+    background: var(--danger);
+}
+
+.logout:hover {
+    background: #b91c1c;
+
+    transform: translateY(-1px);
+}
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+table {
+    width: 100%;
+
+    border-collapse: separate;
+
+    border-spacing: 0;
+
+    margin-top: 15px;
+
+    overflow: hidden;
+
+    background: white;
+
+    border: 1px solid var(--border);
+
+    border-radius: 10px;
+}
+
+th,
+td {
+    padding: 12px 14px;
+
+    text-align: center;
+
+    border-bottom: 1px solid var(--border);
+
+    font-size: 14px;
+}
+
+th {
+    background: #f1f5f9;
+
+    color: #334155;
+
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr {
+    transition: background 0.15s ease;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* =========================================================
+   LEFT HOVER MENU
+========================================================= */
+
+.side-trigger {
+    position: fixed;
+
+    left: 0;
+    top: 0;
+
+    width: 18px;
+    height: 100vh;
+
+    z-index: 10000;
+}
+
+/* =========================================================
+   SIDE MENU
+========================================================= */
+
+.side-menu {
+    position: fixed;
+
+    left: -260px;
+    top: 0;
+
+    width: 260px;
+    height: 100vh;
+
+    background: white;
+
+    padding: 22px 16px;
+
+    box-shadow:
+        5px 0 25px rgba(15, 23, 42, 0.15);
+
+    transition:
+        left 0.25s ease;
+
+    z-index: 9999;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+}
+
+.side-trigger:hover + .side-menu,
+.side-menu:hover {
+    left: 0;
+}
+
+/* =========================================================
+   SIDE MENU TITLE
+========================================================= */
+
+.side-title {
+    font-size: 19px;
+
+    font-weight: 700;
+
+    color: var(--text);
+
+    padding:
+        14px 12px
+        20px;
+
+    border-bottom:
+        1px solid var(--border);
+
+    margin-bottom: 8px;
+}
+
+/* =========================================================
+   SIDE MENU BUTTONS
+========================================================= */
+
+.side-menu button {
+    width: 100%;
+
+    padding: 13px 15px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    background: transparent;
+
+    color: #334155;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.side-menu button:hover {
+    background: var(--primary-light);
+
+    color: var(--primary);
+
+    transform: translateX(4px);
+}
+
+/* =========================================================
+   SIDE MENU LOGOUT
+========================================================= */
+
+.side-menu .logout {
+    margin-top: auto;
+
+    background: var(--danger);
+
+    color: white;
+
+    text-align: center;
+}
+
+.side-menu .logout:hover {
+    background: #b91c1c;
+
+    color: white;
+
+    transform: none;
+}
+
+/* =========================================================
+   TOP 10 COLUMN
+========================================================= */
+
+.left {
+    width: 100%;
+}
+
+/* =========================================================
+   SEARCH STATISTICS
+========================================================= */
+
+.right {
+    width: 100%;
+}
+
+/* =========================================================
+   MY PROCESSED BOXES
+========================================================= */
+
+.user-box-section {
+    grid-column: 3;
+
+    width: 100%;
+}
+
+.user-box-section h2 {
+    margin-bottom: 15px;
+}
+
+/* =========================================================
+   PROJECT SECTION
+========================================================= */
+
+.project-section {
+    margin-bottom: 20px;
+}
+
+.project-header {
+    background: #f8fafc;
+
+    border: 1px solid var(--border);
+
+    padding: 13px 16px;
+
+    border-radius: 10px;
+
+    margin-bottom: 8px;
+
+    font-weight: 600;
+}
+
+/* =========================================================
+   LOT ROW
+========================================================= */
+
+.lot-row {
+    margin-bottom: 10px;
+}
+
+/* =========================================================
+   CLICKABLE LOT HEADER
+========================================================= */
+
+.lot-header {
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 15px;
+
+    background: white;
+
+    border: 1px solid var(--border);
+
+    padding: 14px 16px;
+
+    cursor: pointer;
+
+    border-radius: 10px;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.15s ease;
+}
+
+.lot-header:hover {
+    background: #f8fbff;
+
+    border-color: #bfdbfe;
+
+    box-shadow:
+        0 3px 10px rgba(25, 118, 210, 0.08);
+
+    transform: translateY(-1px);
+}
+
+/* =========================================================
+   LOT NAME
+========================================================= */
+
+.lot-name {
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+    min-width: 0;
+}
+
+.lot-name strong {
+    color: var(--text);
+
+    font-size: 15px;
+}
+
+.lot-name span {
+    color: var(--muted);
+
+    font-size: 14px;
+}
+
+/* =========================================================
+   ARROW
+========================================================= */
+
+.arrow {
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 22px;
+
+    color: var(--primary);
+
+    font-size: 12px;
+
+    transition:
+        transform 0.2s ease;
+}
+
+/* =========================================================
+   LOT SUMMARY
+========================================================= */
+
+.lot-summary {
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    font-size: 13px;
+
+    color: var(--muted);
+
+    white-space: nowrap;
+}
+
+/* =========================================================
+   LOT STATUS
+========================================================= */
+
+.lot-summary .completed {
+    color: var(--success);
+
+    background: var(--success-light);
+
+    padding: 4px 9px;
+
+    border-radius: 20px;
+
+    font-weight: 600;
+}
+
+.lot-summary .ongoing {
+    color: var(--warning);
+
+    background: var(--warning-light);
+
+    padding: 4px 9px;
+
+    border-radius: 20px;
+
+    font-weight: 600;
+}
+
+/* =========================================================
+   BOX AREA
+========================================================= */
+
+.box-area {
+    display: none;
+
+    margin-top: 7px;
+
+    padding: 12px;
+
+    background: #f8fafc;
+
+    border: 1px solid var(--border);
+
+    border-radius: 10px;
+
+    overflow-x: auto;
+}
+
+/* =========================================================
+   BOX TABLE
+========================================================= */
+
+.box-table {
+    width: 100%;
+
+    min-width: 900px;
+
+    border-collapse: separate;
+
+    border-spacing: 0;
+
+    background: white;
+
+    border: 1px solid var(--border);
+
+    border-radius: 9px;
+
+    overflow: hidden;
+}
+
+.box-table th,
+.box-table td {
+    padding: 11px 12px;
+
+    border-bottom: 1px solid var(--border);
+
+    text-align: left;
+
+    vertical-align: middle;
+}
+
+.box-table th {
+    background: #f1f5f9;
+
+    color: #475569;
+
+    font-size: 12px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.3px;
+}
+
+.box-table td {
+    font-size: 13px;
+
+    color: #334155;
+}
+
+.box-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.box-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* =========================================================
+   PROGRESS
+========================================================= */
+
+.progress-container {
+    min-width: 160px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+}
+
+.progress-container span {
+    white-space: nowrap;
+
+    font-size: 12px;
+
+    color: var(--muted);
+}
+
+.progress-bar {
+    width: 100%;
+
+    height: 8px;
+
+    background: #e2e8f0;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        #22c55e,
+        #16a34a
+    );
+
+    border-radius: 20px;
+
+    transition:
+        width 0.4s ease;
+}
+
+/* =========================================================
+   STATUS BADGES
+========================================================= */
+
+.status {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 5px 10px;
+
+    border-radius: 20px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.status.completed {
+    background: var(--success-light);
+
+    color: var(--success);
+}
+
+.status.ongoing {
+    background: var(--warning-light);
+
+    color: var(--warning);
+}
+
+.status.unassigned {
+    background: #f1f5f9;
+
+    color: #64748b;
+}
+
+/* =========================================================
+   RESET BUTTON
+========================================================= */
+
+.reset-box-btn {
+    border: none;
+
+    background: #fff7ed;
+
+    color: #c2410c;
+
+    border: 1px solid #fed7aa;
+
+    padding: 7px 11px;
+
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    transition: 0.2s ease;
+}
+
+.reset-box-btn:hover {
+    background: #ffedd5;
+
+    border-color: #fdba74;
+
+    transform: translateY(-1px);
+}
+
+/* =========================================================
+   SEARCH INPUT
+========================================================= */
+
+input,
+select {
+    width: 100%;
+
+    height: 44px;
+
+    padding: 0 12px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 8px;
+
+    background: white;
+
+    color: var(--text);
+
+    outline: none;
+
+    font-size: 14px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--primary);
+
+    box-shadow:
+        0 0 0 3px rgba(25, 118, 210, 0.12);
+}
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* =========================================================
+   MOBILE / TABLET
+========================================================= */
+
+@media (max-width: 1200px) {
+
+    .container {
+        grid-template-columns:
+            1fr
+            1fr;
+    }
+
+    .user-box-section {
+        grid-column: 1 / -1;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    header {
+        padding: 14px 18px;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+
+    .container {
+        grid-template-columns: 1fr;
+
+        padding: 15px;
+
+        gap: 15px;
+    }
+
+    .user-box-section {
+        grid-column: auto;
+    }
+
+    .lot-header {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .lot-summary {
+        width: 100%;
+
+        flex-wrap: wrap;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    header {
+        min-height: 60px;
+    }
+
+    .logo {
+        font-size: 17px;
+    }
+
+    .container {
+        padding: 10px;
+    }
+
+    .stat h1 {
+        font-size: 32px;
+    }
+
+    .lot-name {
+        flex-wrap: wrap;
+    }
+
+    .side-menu {
+        width: 230px;
+
+        left: -230px;
+    }
+
+}
+
+.box-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.lot-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.08);
+}
+
+.lot-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #1976d2;
+    margin-bottom: 15px;
+}
+
+.box-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.box-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.box-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,.10);
+}
+
+.box-number {
+    font-size: 18px;
+    font-weight: bold;
+    color: #1f2937;
+    margin-bottom: 8px;
+}
+
+.box-count {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.box-status {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.status-complete {
+    color: #16a34a;
+}
+
+.status-missing {
+    color: #dc2626;
+}
+
+.status-pending {
+    color: #d97706;
+}
+/* ==========================================
+   USER BOX TABLE
+========================================== */
+
+.box-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 10px;
+}
+
+.user-box-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+.user-box-table th {
+    background: #1976d2;
+    color: white;
+    padding: 11px;
+    text-align: left;
+}
+
+.user-box-table td {
+    padding: 11px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.user-box-table tr:hover {
+    background: #f8fafc;
+}
+
+
+/* ==========================================
+   BOX STATUS
+========================================== */
+
+.box-status-pending {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: bold;
+}
+
+.box-status-complete {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #dcfce7;
+    color: #166534;
+    font-weight: bold;
+}
+
+
+/* ==========================================
+   BOX PROGRESS
+========================================== */
+
+.box-progress {
+    min-width: 150px;
+}
+
+.box-progress-bg {
+    width: 100%;
+    height: 9px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+
+.box-progress-bar {
+    height: 100%;
+    background: #1976d2;
+    border-radius: 20px;
+}
+
+
+/* ==========================================
+   VIEW BOOKS BUTTON
+========================================== */
+
+.view-box-btn {
+    border: none;
+    background: #1976d2;
+    color: white;
+    padding: 8px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.view-box-btn:hover {
+    background: #1565c0;
+}
+
+/* ==========================================
+   VIEW BOX BOOKS MODAL
+========================================== */
+
+#boxBooksModal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+}
+
+.box-books-overlay {
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,.55);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+}
+
+.box-books-window {
+    width: 95%;
+    max-width: 1100px;
+    max-height: 90vh;
+
+    background: white;
+
+    border-radius: 14px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 20px 60px
+        rgba(0,0,0,.25);
+
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* HEADER */
+
+.box-books-header {
+
+    background: #1976d2;
+
+    color: white;
+
+    padding: 18px 22px;
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+}
+
+.box-books-header h2 {
+
+    margin: 0 0 5px 0;
+
+}
+
+.box-books-info {
+
+    font-size: 13px;
+
+    opacity: .9;
+}
+
+
+.box-books-close {
+
+    border: none;
+
+    background:
+        rgba(255,255,255,.2);
+
+    color: white;
+
+    font-size: 20px;
+
+    border-radius: 7px;
+
+    padding: 7px 12px;
+
+    cursor: pointer;
+}
+
+
+/* SUMMARY */
+
+.box-books-summary {
+
+    background: #f8fafc;
+
+    padding: 15px 20px;
+
+    border-bottom:
+        1px solid #e2e8f0;
+
+    font-size: 14px;
+}
+
+
+/* CONTENT */
+
+.box-books-content {
+
+    overflow: auto;
+
+    max-height: 65vh;
+}
+
+
+/* TABLE */
+
+.box-books-table {
+
+    width: 100%;
+
+    border-collapse:
+        collapse;
+}
+
+
+.box-books-table th {
+
+    position: sticky;
+
+    top: 0;
+
+    background: #1976d2;
+
+    color: white;
+
+    padding: 12px;
+
+    text-align: left;
+
+}
+
+
+.box-books-table td {
+
+    padding: 11px;
+
+    border-bottom:
+        1px solid #e2e8f0;
+
+}
+
+
+/* PROCESSABLE */
+
+.book-processable {
+
+    background: #f0fdf4;
+
+}
+
+
+/* MISSING */
+
+.book-missing {
+
+    background: #fee2e2 !important;
+
+    color: #991b1b;
+
+    font-weight: bold;
+}
+
+
+/* PENDING */
+
+.book-pending {
+
+    background: white;
+
+}
+
+
+/* EMPTY */
+
+.box-empty {
+
+    padding: 50px;
+
+    text-align: center;
+
+    color: #64748b;
+
+}
+
+
+/* ERROR */
+
+.box-error {
+
+    padding: 30px;
+
+    text-align: center;
+
+    color: #991b1b;
+
+    background: #fee2e2;
+}
+
+
+/* LOADING */
+
+.box-loading {
+
+    padding: 40px;
+
+    text-align: center;
+
+}
+.box-table {
+    width: 100%;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.box-header,
+.box-row {
+    display: grid;
+    grid-template-columns:
+        100px
+        130px
+        1fr
+        150px;
+
+    align-items: center;
+    gap: 20px;
+    padding: 12px 16px;
+}
+
+.box-header {
+    background: #1976d2;
+    color: white;
+    font-weight: bold;
+}
+
+.box-row {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.box-row:last-child {
+    border-bottom: none;
+}
+
+.box-number {
+    font-weight: bold;
+}
+
+.status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+.status.completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status.in-progress {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.box-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.progress-bg {
+    flex: 1;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #1976d2;
+    border-radius: 10px;
+    transition: width .3s ease;
+}
+
+.view-box-btn {
+    background: #1976d2;
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.view-box-btn:hover {
+    background: #1565c0;
+}
+
+
+@media (max-width: 700px) {
+
+    .box-header {
+        display: none;
+    }
+
+    .box-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .box-progress {
+        width: 100%;
+    }
+
+}

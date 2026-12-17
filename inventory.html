@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Receiving — iSheShables WMS</title>
+    <link rel="icon" type="image/png" href="images/logo-icon.png">
+
+    <!-- Supabase Clients -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js?v=20261125-v5"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/inventory.css?v=20261125-v5">
+    <link rel="stylesheet" href="css/wms-theme.css?v=20261125-v5">
+    <link rel="stylesheet" href="css/camera-scanner.css">
+    <link rel="stylesheet" href="css/chat.css?v=20261126-reactions">
+    <script src="js/theme.js"></script>
+</head>
+<body>
+
+    <!-- =========================================================
+         TOP NAVIGATION HEADER
+         ========================================================= -->
+    <header class="wms-global-header" style="position:sticky;">
+        <!-- Left: Brand Lockup -->
+        <a href="dashboard.html" class="wms-header-brand-wrap" title="Return to Dashboard">
+            <div class="wms-header-logo-badge">
+                <img src="images/logo-icon.png" alt="iSheShables" class="wms-header-logo-img">
+            </div>
+            <div class="wms-header-titles">
+                <div class="wms-header-title-row">
+                    <span class="wms-header-brand-name">iSheShables</span>
+                    <span class="wms-header-badge">Inventory</span>
+                </div>
+                <span class="wms-header-sub">📦 Inventory Receiving & Quality Station</span>
+            </div>
+        </a>
+
+        <!-- Center: Station Quick Navigation Pills -->
+        <nav class="wms-station-nav">
+            <a href="dashboard.html" class="wms-nav-pill" title="Operations Dashboard">
+                <span>🏠</span> <span>Dashboard</span>
+            </a>
+            <a href="inventory.html" class="wms-nav-pill active" title="Standard Book Inventory Receiving">
+                <span>📦</span> <span>Book Inventory</span>
+            </a>
+            <a href="journal-inventory.html" class="wms-nav-pill" title="Journal Inventory Receiving">
+                <span>📰</span> <span>Journal Inventory</span>
+            </a>
+            <a href="reboxing.html" class="wms-nav-pill" title="Book Reboxing Station">
+                <span>📚</span> <span>Book Reboxing</span>
+            </a>
+            <a href="journal-reboxing.html" class="wms-nav-pill" title="Journal Reboxing Station">
+                <span>📰</span> <span>Journal Reboxing</span>
+            </a>
+            <a href="tracking.html" class="wms-nav-pill" title="Item Tracking">
+                <span>🔎</span> <span>Tracking</span>
+            </a>
+            <a href="print-station.html" class="wms-nav-pill" title="Print Station">
+                <span>🖨️</span> <span>Print Station</span>
+            </a>
+        </nav>
+
+        <div class="header-right">
+            <!-- Active Box Category Badge (Shown only when box is loaded) -->
+            <button type="button" id="scannerLineHeaderBadge" onclick="openScannerSelectModal()" style="display:none; font-size:11px; font-weight:800; color:#4338ca; background:#eef2ff; padding:4px 12px; border-radius:20px; border:1px solid #c7d2fe; cursor:pointer; align-items:center; gap:5px; transition:all 0.15s ease;" title="Click to change Category (Where to send box: Ricoh/Canon vs IBML)">
+                <span id="scannerLineHeaderIcon">🖨️</span>
+                <span>Category:</span>
+                <strong id="scannerLineHeaderText">—</strong>
+                <span style="font-size:9.5px; opacity:0.75; margin-left:2px;">✏️</span>
+            </button>
+
+            <!-- Workstation Settings Dropdown Menu -->
+            <div class="relative inline-block text-left" id="headerSettingsWrapper">
+                <button type="button" id="headerSettingsBtn" onclick="toggleHeaderSettings(event)"
+                    class="header-settings-btn" title="Workstation Settings (Theme & Sound)">
+                    <span class="text-sm">⚙️</span>
+                    <span class="hidden sm:inline">Settings</span>
+                </button>
+
+                <!-- Dropdown Menu Panel -->
+                <div id="headerSettingsDropdown" class="header-settings-dropdown hidden" hidden style="display:none;">
+                    <div class="settings-dropdown-header">
+                        <span class="settings-title">⚙️ Station Preferences</span>
+                        <span class="settings-badge">Options</span>
+                    </div>
+
+                    <div class="settings-dropdown-body">
+                        <!-- Theme Toggle Row -->
+                        <div class="settings-item">
+                            <div class="settings-item-info">
+                                <span class="settings-item-title">🌓 Dark Mode</span>
+                                <span class="settings-item-desc">Workstation theme</span>
+                            </div>
+                            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="theme-toggle-header-btn settings-control-btn" title="Toggle Dark / Light Mode">
+                                <span id="themeToggleIcon">🌙</span> <span id="themeToggleText">Dark Mode</span>
+                            </button>
+                        </div>
+
+                        <!-- Scanner Audio Toggle Row -->
+                        <div class="settings-item">
+                            <div class="settings-item-info">
+                                <span class="settings-item-title">🔊 Scanner Sound</span>
+                                <span class="settings-item-desc">Beep on barcode scan</span>
+                            </div>
+                            <button type="button" id="audioBeepToggle" onclick="toggleAudioBeep()" class="beep-toggle-btn active settings-control-btn" title="Toggle scanner audio feedback">
+                                <span>🔊</span> Sound: ON
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Operator Pill -->
+            <div class="operator-pill">
+                <span class="operator-live-dot"></span>
+                <span style="font-size:10.5px;color:#c7d2fe;font-weight:800;text-transform:uppercase;">Operator:</span>
+                <span id="userName">Staff</span>
+            </div>
+
+            <!-- Dashboard Return Button -->
+            <button type="button" onclick="location.href='dashboard.html'" class="header-shortcut-btn" title="Return to Dashboard">
+                <span>←</span> <span>Dashboard</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Quick Navigation Bar Strip -->
+    <div class="wms-mobile-quickbar">
+        <a href="dashboard.html" class="wms-nav-pill"><span>🏠</span> Dashboard</a>
+        <a href="inventory.html" class="wms-nav-pill active"><span>📦</span> Books</a>
+        <a href="journal-inventory.html" class="wms-nav-pill"><span>📰</span> Journals</a>
+        <a href="reboxing.html" class="wms-nav-pill"><span>🔄</span> Reboxing</a>
+        <a href="tracking.html" class="wms-nav-pill"><span>🔎</span> Tracking</a>
+        <a href="print-station.html" class="wms-nav-pill"><span>🖨️</span> Print</a>
+    </div>
+
+    <!-- =========================================================
+         MAIN 3-ZONE WORKSPACE
+         ========================================================= -->
+    <main class="inventory-container">
+
+        <!-- =====================================================
+             ZONE 1: BOX SETUP & PROGRESS (COLUMN 1)
+             ===================================================== -->
+        <section class="inventory-column">
+            <div class="card">
+                <div class="card-header">
+                    <h2>
+                        <span class="step-badge">1</span>
+                        <span>📦 Box Setup & Status</span>
+                    </h2>
+                </div>
+
+                <div class="card-body">
+                    <!-- Project Selector -->
+                    <label for="projectSelect">Project</label>
+                    <select id="projectSelect">
+                        <option value="">Select Project</option>
+                    </select>
+
+                    <!-- Lot Selector -->
+                    <label for="lotSelect">Lot</label>
+                    <select id="lotSelect" disabled>
+                        <option value="">Select Lot</option>
+                    </select>
+
+                    <!-- Box Selector -->
+                    <label for="boxSelect">Box Number</label>
+                    <select id="boxSelect" disabled>
+                        <option value="">Select Box</option>
+                    </select>
+
+                    <!-- Category Selector (Where to send box) -->
+                    <div class="box-category-section">
+                        <div class="box-category-label">
+                            <span>Category (Send To)</span>
+                            <span style="font-size:10px; font-weight:600; text-transform:none; color:#64748b;">Where box goes</span>
+                        </div>
+                        <div class="box-category-grid">
+                            <button type="button" id="catBtnRicoh" onclick="selectBoxCategory('Ricoh/Canon')" class="box-category-btn" title="Send to Ricoh/Canon">
+                                <span>🖨️</span> <span>Ricoh/Canon</span>
+                            </button>
+                            <button type="button" id="catBtnIbml" onclick="selectBoxCategory('IBML')" class="box-category-btn" title="Send to IBML">
+                                <span>⚡</span> <span>IBML</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Load Box Action Button -->
+                    <button type="button" id="loadBoxBtn" disabled>
+                        📥 LOAD SELECTED BOX
+                    </button>
+
+                    <!-- Box Statistics Cards -->
+                    <div class="box-details">
+                        <div class="stat">
+                            <span>Expected</span>
+                            <strong id="expected">0</strong>
+                        </div>
+                        <div class="stat">
+                            <span>Scanned</span>
+                            <strong id="scanned">0</strong>
+                        </div>
+                        <div class="stat">
+                            <span>Remaining</span>
+                            <strong id="remaining">0</strong>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar Section -->
+                    <div class="progress-section">
+                        <div class="progress-label">
+                            <span>Verification Progress</span>
+                            <span id="percent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="progressBar"></div>
+                        </div>
+                    </div>
+
+                    <!-- Notice Pill Banner -->
+                    <div class="notice" id="notice">
+                        Select Project, Lot and Box to begin.
+                    </div>
+
+                    <!-- Complete Box Action Button -->
+                    <button type="button" id="closeBoxBtn" disabled>
+                        ✅ COMPLETE BOX
+                    </button>
+
+                    <!-- Print Carton & Book Slips Action Buttons -->
+                    <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;margin-top:8px;">
+                        <button type="button" id="printBoxSlipBtn" onclick="printCurrentInventoryBox('box')" disabled style="height:38px;border-radius:10px;font-size:11px;font-weight:800;background:#4f46e5;color:#ffffff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;transition:all 0.15s ease;box-shadow:0 2px 6px rgba(79,70,229,0.25);" title="Print Carton Routing Slip">
+                            <span>📦</span> <span>Box Slip</span>
+                        </button>
+                        <button type="button" id="printSingleSlipBtn" onclick="printCurrentInventoryBox('single_slip')" disabled style="height:38px;border-radius:10px;font-size:11px;font-weight:800;background:#fffbeb;color:#92400e;border:1.5px solid #fde68a;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;transition:all 0.15s ease;" title="Print Single Book Slip on A5 Paper">
+                            <span>🏷️</span> <span>Single Slip</span>
+                        </button>
+                        <button type="button" id="printAllBookSlipsBtn" onclick="printCurrentInventoryBox('book_slips')" disabled style="height:38px;border-radius:10px;font-size:11px;font-weight:800;background:#eef2ff;color:#3730a3;border:1.5px solid #c7d2fe;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;transition:all 0.15s ease;" title="Print All Book Slips on A5 Paper">
+                            <span>📚</span> <span>All Slips</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             ZONE 2: SCANNER TERMINAL & LAST SCAN (COLUMN 2)
+             ===================================================== -->
+        <section class="inventory-column scan-column">
+            <div class="card">
+                <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+                    <h2>
+                        <span class="step-badge">2</span>
+                        <span>🔎 Scanner Terminal</span>
+                    </h2>
+                    <button type="button" id="scannerQuickBeepBtn" onclick="toggleAudioBeep()" class="beep-toggle-btn active" style="font-size:10.5px;padding:3px 9px;" title="Toggle scanner audio feedback">
+                        <span>🔊</span> Sound: ON
+                    </button>
+                </div>
+
+                <div class="card-body">
+                    <!-- Live Scanner Notice Pill -->
+                    <div id="scanNotice" class="scan-notice">
+                        READY TO SCAN
+                    </div>
+
+                    <label for="isbnInput">Scan or Enter ISBN</label>
+
+                    <!-- Scanner Terminal Box with Laser Guide Beam -->
+                    <div class="scanner-terminal-wrap">
+                        <input type="text" id="isbnInput" autocomplete="off" placeholder="Scan barcode or type ISBN...">
+                        <div class="scanner-laser-line"></div>
+                    </div>
+
+                    <!-- Primary Manual Scan Button -->
+                    <button type="button" id="scanBtn">
+                        ⚡ SCAN ISBN (ENTER)
+                    </button>
+
+                    <!-- Mobile Camera Barcode Scanner Trigger Button -->
+                    <button type="button" id="openCameraBtn" onclick="openCameraScanner()" class="camera-scan-trigger-btn">
+                        <span>📷</span> <span>Scan with Mobile Camera</span>
+                    </button>
+
+                    <!-- Last Scanned Inspection Ticket Card -->
+                    <div class="last-scan">
+                        <h3>
+                            <span>📋</span> LAST SCANNED ITEM
+                        </h3>
+
+                        <div class="last-item">
+                            <span>ISBN:</span>
+                            <strong id="lastIsbn">-</strong>
+                        </div>
+
+                        <div class="last-item">
+                            <span>Title:</span>
+                            <strong id="lastTitle">-</strong>
+                        </div>
+
+                        <div class="last-item">
+                            <span>Assigned Box:</span>
+                            <strong id="lastBox">-</strong>
+                        </div>
+
+                        <div class="last-item">
+                            <span>Status:</span>
+                            <strong id="lastStatus">-</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             ZONE 3: BOOKS IN BOX AUDIT TABLE (COLUMN 3)
+             ===================================================== -->
+        <section class="inventory-column books-column">
+            <div class="card">
+                <div class="card-header books-header">
+                    <h2>
+                        <span class="step-badge">3</span>
+                        <span>📚 Books in Box Audit</span>
+                    </h2>
+                    <span id="booksCount">0</span>
+                </div>
+
+                <div class="books-table-wrapper">
+                    <table class="books-table">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>ISBN</th>
+                                <th>Title</th>
+                                <th>Box No.</th>
+                                <th>Issue</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookList">
+                            <tr>
+                                <td colspan="5" style="text-align:center;padding:40px;color:#94a3b8;font-weight:600;">
+                                    <div style="font-size:36px;margin-bottom:8px;">📦</div>
+                                    Select and load a box from Zone 1 to review items.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         ISSUE REPORT MODAL DIALOG
+         ========================================================= -->
+    <div id="issueModal" hidden>
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>⚠️ Report Book Discrepancy / Issue</h2>
+                <button type="button" class="modal-close" onclick="closeIssueModal()" title="Close">×</button>
+            </div>
+
+            <div class="modal-body">
+                <div id="issueBookInfo">
+                    Select a book.
+                </div>
+
+                <label for="issueCategory">Issue Type <span style="color:#ef4444;">*</span></label>
+                <select id="issueCategory">
+                    <option value="">Select Issue Type...</option>
+                    <option value="Mismatch Title">Mismatch Title</option>
+                    <option value="Reject">Reject</option>
+                    <option value="Missing Book">Missing Book</option>
+                    <option value="Hold / Volume Incomplete">Hold / Volume Incomplete</option>
+                </select>
+
+                <!-- Conditional Mismatch Fields -->
+                <div id="mismatchFields" hidden>
+                    <label for="physicalTitle">Physical Title</label>
+                    <input type="text" id="physicalTitle" placeholder="Actual title on book">
+
+                    <label for="physicalAuthor">Physical Author (Optional)</label>
+                    <input type="text" id="physicalAuthor" placeholder="Actual author">
+                </div>
+
+                <!-- Conditional Reject Fields -->
+                <div id="rejectFields" hidden>
+                    <label for="rejectReason">Reject Reason</label>
+                    <select id="rejectReason">
+                        <option value="">Select Reject Reason...</option>
+                        <option value="Cardboard Pages">Cardboard Pages</option>
+                        <option value="Over size books">Over size books</option>
+                        <option value="Pop up book">Pop up book</option>
+                        <option value="Cd Only">Cd Only</option>
+                        <option value="Notebook or Diary">Notebook or Diary</option>
+                    </select>
+                </div>
+
+                <!-- Conditional Missing Fields -->
+                <div id="missingFields" hidden>
+                    <label>Missing Book Note</label>
+                    <div style="padding:12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:12px;font-weight:600;line-height:1.5;">
+                        This book was expected in the packing list for this box, but is physically missing from the package.
+                    </div>
+                </div>
+
+                <!-- Conditional Hold Fields -->
+                <div id="holdFields" hidden>
+                    <label for="holdReason">Hold Reason</label>
+                    <input type="text" id="holdReason" placeholder="e.g. Volume incomplete / Missing series part">
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="cancel" onclick="closeIssueModal()">
+                    Cancel
+                </button>
+                <button type="button" class="save" onclick="saveIssue()">
+                    Save Issue Record
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         BOX ASSIGNMENT & MULTI-PART CONFIRMATION MODAL
+         ========================================================= -->
+    <div id="boxConfirmModal" hidden onclick="closeBoxConfirmModal(false)">
+        <div class="modal" onclick="event.stopPropagation()" style="max-width: 520px;">
+            <div class="modal-header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span id="boxConfirmModalIcon" style="font-size: 24px;">📦</span>
+                    <div>
+                        <h2 id="boxConfirmModalTitle" style="font-size: 16px; font-weight: 900; margin: 0; color: #0f172a;">Confirm Box Placement</h2>
+                        <span id="boxConfirmModalSubtitle" style="font-size: 11px; color: #64748b; font-weight: 600;">Assigned Box Verification</span>
+                    </div>
+                </div>
+                <button type="button" class="modal-close" onclick="closeBoxConfirmModal(false)" title="Close">×</button>
+            </div>
+
+            <div class="modal-body" style="padding: 20px;">
+                <!-- Target Box Callout Banner -->
+                <div style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border: 2px solid #3b82f6; border-radius: 16px; padding: 16px; margin-bottom: 16px; text-align: center;">
+                    <div id="boxConfirmTargetBoxLabel" style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #1e40af; margin-bottom: 4px;">
+                        Target Box Identified
+                    </div>
+                    <div id="boxConfirmTargetBox" style="font-size: 28px; font-weight: 900; color: #1e3a8a; letter-spacing: -0.5px;">
+                        Box —
+                    </div>
+                    <div id="boxConfirmSwitchNotice" style="font-size: 11.5px; font-weight: 700; color: #2563eb; margin-top: 4px; display: none;">
+                        🔄 (Switching active workstation view to this box)
+                    </div>
+                </div>
+
+                <!-- Book Information Pill -->
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 16px; font-size: 12px; line-height: 1.5;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span style="color: #64748b; font-weight: 800; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;">ISBN</span>
+                        <span id="boxConfirmIsbn" style="font-family: 'JetBrains Mono', monospace; font-weight: 800; color: #4338ca; background: #eef2ff; padding: 2px 8px; border-radius: 6px; border: 1px solid #c7d2fe;">—</span>
+                    </div>
+                    <div id="boxConfirmTitle" style="font-weight: 800; color: #0f172a; font-size: 13px; margin-bottom: 8px;">
+                        —
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #64748b; font-weight: 700;">
+                        <span>Project: <strong id="boxConfirmProject" style="color: #0f172a;">—</strong></span>
+                        <span>Lot: <strong id="boxConfirmLot" style="color: #0f172a;">—</strong></span>
+                    </div>
+                </div>
+
+                <!-- Multi-Part / Quantity Warning Banner (Conditional) -->
+                <div id="boxConfirmMultiPartWrap" style="display: none; background: #fffbeb; border: 2px solid #f59e0b; border-radius: 14px; padding: 14px; margin-bottom: 16px; text-align: center;">
+                    <div style="font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.8px; color: #b45309; margin-bottom: 4px;">
+                        ⚠️ Multi-Part / Quantity Notification
+                    </div>
+                    <div style="font-size: 14px; font-weight: 900; color: #78350f; line-height: 1.4;">
+                        This title contains <span id="boxConfirmQtyPartNum" style="text-decoration: underline; font-size: 16px; color: #b45309;">2</span> books / parts.
+                    </div>
+                    <p style="font-size: 12px; font-weight: 700; color: #92400e; margin: 4px 0 0;">
+                        Did we receive the <span style="text-decoration: underline; font-weight: 900;">COMPLETE</span> <span id="boxConfirmQtyPartNum2">2</span> parts?
+                    </p>
+                </div>
+
+                <!-- Question Prompt -->
+                <div id="boxConfirmQuestionPrompt" style="font-size: 13.5px; font-weight: 800; color: #0f172a; text-align: center; margin-bottom: 12px;">
+                    Do you want to put this book in <span id="boxConfirmQuestionBox" style="color: #2563eb; font-weight: 900;">that box</span>?
+                </div>
+            </div>
+
+            <div class="modal-actions" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; background: #f8fafc; border-top: 1px solid #e2e8f0;">
+                <button type="button" id="boxConfirmYesBtn" onclick="confirmPutInBox(true)" style="height: 44px; width: 100%; border: none; border-radius: 12px; background: #10b981; color: #ffffff; font-size: 13.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);">
+                    <span>✅</span> <span id="boxConfirmYesText">Yes, Put Book in That Box</span>
+                </button>
+
+                <!-- Multi-part incomplete option (hidden by default) -->
+                <button type="button" id="boxConfirmHoldBtn" onclick="flagIncompleteFromBoxConfirm()" style="display: none; height: 38px; width: 100%; border: 1px solid #fde68a; border-radius: 10px; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 800; cursor: pointer; align-items: center; justify-content: center; gap: 6px;">
+                    <span>⚠️</span> <span>Incomplete Set — Report Hold Issue</span>
+                </button>
+
+                <button type="button" onclick="closeBoxConfirmModal(false)" style="height: 38px; width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; background: #ffffff; color: #475569; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    <span>❌</span> <span>No, Cancel &amp; Ignore</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         BOX CATEGORY SELECTION MODAL (Ricoh/Canon vs IBML)
+         ========================================================= -->
+    <div id="scannerSelectModalOverlay" class="scanner-modal-backdrop" onclick="closeScannerSelectModal(event)">
+        <div class="scanner-modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header" style="padding:20px 24px; background:linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); color:#ffffff; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.1);">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div style="width:40px; height:40px; border-radius:12px; background:rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; font-size:22px; backdrop-filter:blur(4px);">
+                        📦
+                    </div>
+                    <div>
+                        <h2 style="font-size:16px; font-weight:900; margin:0; color:#ffffff; letter-spacing:0.3px;">Select Box Category (Send To)</h2>
+                        <p style="font-size:11.5px; color:#c7d2fe; margin:2px 0 0 0; font-weight:500;">Where will you send this box?</p>
+                    </div>
+                </div>
+                <button type="button" class="modal-close" onclick="closeScannerSelectModal(null)" style="background:rgba(255,255,255,0.1); border:none; color:#ffffff; font-size:18px; width:32px; height:32px; border-radius:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.2s;" title="Close">✕</button>
+            </div>
+
+            <div class="modal-body" style="padding:24px;">
+                <p style="font-size:13px; color:#475569; font-weight:600; margin:0 0 18px 0; text-align:center;">
+                    Where will you send this box? Choose category:
+                </p>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                    <!-- Option 1: Ricoh/Canon -->
+                    <button type="button" id="scannerCardRicoh" onclick="selectScannerHardware('Ricoh/Canon')" class="scanner-choice-card">
+                        <span style="position:absolute; top:8px; right:10px; font-size:9.5px; font-weight:800; background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; border-radius:12px; padding:2px 7px; text-transform:uppercase;">Category 1</span>
+                        <div style="font-size:38px; margin-bottom:10px;">🖨️</div>
+                        <div style="font-size:16px; font-weight:900; color:#0f172a; margin-bottom:4px;">Ricoh / Canon</div>
+                        <div style="font-size:11px; color:#64748b; font-weight:600; line-height:1.3;">Send box to Ricoh / Canon line</div>
+                        <div style="margin-top:14px; font-size:11px; font-weight:800; color:#4f46e5; background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; padding:4px 10px; width:100%;">
+                            Select [1]
+                        </div>
+                    </button>
+
+                    <!-- Option 2: IBML -->
+                    <button type="button" id="scannerCardIbml" onclick="selectScannerHardware('IBML')" class="scanner-choice-card">
+                        <span style="position:absolute; top:8px; right:10px; font-size:9.5px; font-weight:800; background:#f5f3ff; color:#6d28d9; border:1px solid #ddd6fe; border-radius:12px; padding:2px 7px; text-transform:uppercase;">Category 2</span>
+                        <div style="font-size:38px; margin-bottom:10px;">⚡</div>
+                        <div style="font-size:16px; font-weight:900; color:#0f172a; margin-bottom:4px;">IBML</div>
+                        <div style="font-size:11px; color:#64748b; font-weight:600; line-height:1.3;">Send box to IBML line</div>
+                        <div style="margin-top:14px; font-size:11px; font-weight:800; color:#4f46e5; background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; padding:4px 10px; width:100%;">
+                            Select [2]
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal-actions" style="padding:14px 24px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between;">
+                <span style="font-size:11px; color:#64748b; font-weight:600;">⌨️ Tip: Press <strong>1</strong> (Ricoh/Canon) or <strong>2</strong> (IBML)</span>
+                <button type="button" onclick="closeScannerSelectModal(null)" style="background:transparent; border:none; color:#64748b; font-size:12px; font-weight:700; cursor:pointer; padding:6px 10px;">Skip</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         SCRIPTS & CLIENT INTEGRATIONS
+         ========================================================= -->
+    <script>
+        /* =====================================================
+           AUDIO BEEP SCANNER FEEDBACK (WEB AUDIO API)
+           ===================================================== */
+        let audioBeepEnabled = localStorage.getItem("sheeshables_inventory_audio_beep") !== "false";
+
+        function playInventoryBeep(success = true) {
+            if (!audioBeepEnabled) return;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                const ctx = new AudioContextClass();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (success) {
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(880, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.12);
+                } else {
+                    osc.type = "sawtooth";
+                    osc.frequency.setValueAtTime(220, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.22);
+                }
+            } catch (e) {}
+        }
+
+        function toggleAudioBeep() {
+            audioBeepEnabled = !audioBeepEnabled;
+            localStorage.setItem("sheeshables_inventory_audio_beep", audioBeepEnabled.toString());
+            updateAudioBeepButton();
+            if (audioBeepEnabled) playInventoryBeep(true);
+        }
+
+        function updateAudioBeepButton() {
+            const btn = document.getElementById("audioBeepToggle");
+            if (btn) {
+                if (audioBeepEnabled) {
+                    btn.classList.add("active");
+                    btn.innerHTML = `<span>🔊</span> Sound: ON`;
+                    btn.title = "Scanner Audio Feedback is ON (Click to Mute)";
+                } else {
+                    btn.classList.remove("active");
+                    btn.innerHTML = `<span>🔇</span> Sound: OFF`;
+                    btn.title = "Scanner Audio Feedback is OFF (Click to Enable)";
+                }
+            }
+            const quickBtn = document.getElementById("scannerQuickBeepBtn");
+            if (quickBtn) {
+                if (audioBeepEnabled) {
+                    quickBtn.classList.add("active");
+                    quickBtn.innerHTML = `<span>🔊</span> Sound: ON`;
+                    quickBtn.title = "Scanner Audio Feedback: ON (Click to mute)";
+                } else {
+                    quickBtn.classList.remove("active");
+                    quickBtn.innerHTML = `<span>🔇</span> Sound: OFF`;
+                    quickBtn.title = "Scanner Audio Feedback: OFF (Click to unmute)";
+                }
+            }
+        }
+
+        /* Auto-focus ISBN & Initialize Audio Button */
+        document.addEventListener("DOMContentLoaded", function() {
+            const userNameEl = document.getElementById("userName");
+            if (userNameEl) {
+                userNameEl.textContent = localStorage.getItem("userName") || localStorage.getItem("username") || "Staff";
+            }
+            updateAudioBeepButton();
+            const isbn = document.getElementById("isbnInput");
+            if (isbn) {
+                setTimeout(function() { isbn.focus(); }, 350);
+            }
+        });
+
+        /* Close Issue Modal on Outside Click */
+        document.addEventListener("click", function(event) {
+            const modal = document.getElementById("issueModal");
+            if (modal && !modal.hidden && event.target === modal) {
+                if (typeof closeIssueModal === "function") {
+                    closeIssueModal();
+                }
+            }
+        });
+
+        /* Close Issue Modal on Escape Key & Hands-Free Scanner Auto-Focus */
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape") {
+                const modal = document.getElementById("issueModal");
+                if (modal && !modal.hidden && typeof closeIssueModal === "function") {
+                    closeIssueModal();
+                }
+                const scannerModal = document.getElementById("scannerSelectModalOverlay");
+                if (scannerModal && scannerModal.classList.contains("show")) {
+                    closeScannerSelectModal();
+                }
+                setTimeout(() => { document.getElementById("isbnInput")?.focus(); }, 50);
+                return;
+            }
+
+            // Hands-Free Scanner Auto-Focus: Any barcode gun or operator typing outside form inputs refocuses scanner
+            const active = document.activeElement;
+            const isInput = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT");
+            const modalOpen = document.querySelector(".modal-backdrop.active, .modal-backdrop.show, #scannerSelectModalOverlay.show, #issueModal:not([hidden])");
+            if (!isInput && !modalOpen && !event.ctrlKey && !event.altKey && !event.metaKey && event.key && event.key.length === 1) {
+                const isbnInput = document.getElementById("isbnInput");
+                if (isbnInput) {
+                    isbnInput.focus();
+                }
+            }
+        });
+    </script>
+
+    <!-- Mobile Camera Barcode Scanner Integration -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="js/camera-scanner.js"></script>
+
+    <!-- Inventory Business Logic & Team Chat -->
+    <script src="js/inventory.js?v=20261215-first-scan-print"></script>
+    <script src="js/chat.js?v=20261127-fixreply"></script>
+
+</body>
+</html>

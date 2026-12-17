@@ -1,0 +1,12 @@
+# Data exports (may contain sensitive packing list records)
+*.csv
+
+# Local scratch & environment files
+scratch/
+.env
+.env.*
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

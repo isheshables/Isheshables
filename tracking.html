@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item Tracking — iSheShables WMS</title>
+    <link rel="icon" type="image/png" href="images/logo-icon.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Supabase Clients -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js?v=20261125-v5"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        @keyframes scanGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(59, 130, 246, 0.1); }
+        }
+        .scanner-active {
+            animation: scanGlow 2.5s infinite;
+        }
+        body.dark-theme .scanner-active {
+            animation: scanGlowElectric 2.5s infinite !important;
+        }
+        @keyframes scanGlowElectric {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 210, 255, 0.6); }
+            50% { box-shadow: 0 0 0 10px rgba(0, 210, 255, 0.2); }
+        }
+    </style>
+    <link rel="stylesheet" href="css/chat.css?v=20261126-reactions">
+    <link rel="stylesheet" href="css/wms-theme.css?v=20261125-v5">
+    <script src="js/theme.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- Top Navigation Header -->
+    <header class="wms-global-header">
+        <!-- Left: Brand Lockup -->
+        <a href="dashboard.html" class="wms-header-brand-wrap" title="Return to Dashboard">
+            <div class="wms-header-logo-badge">
+                <img src="images/logo-icon.png" alt="iSheShables" class="wms-header-logo-img">
+            </div>
+            <div class="wms-header-titles">
+                <div class="wms-header-title-row">
+                    <span class="wms-header-brand-name">iSheShables</span>
+                    <span class="wms-header-badge">Stage 3</span>
+                </div>
+                <span class="wms-header-sub">🔎 Live Master Tracking, Inventory & Reboxing Locator</span>
+            </div>
+        </a>
+
+        <!-- Center: Station Quick Navigation Pills -->
+        <nav class="wms-station-nav">
+            <a href="dashboard.html" class="wms-nav-pill" title="Operations Dashboard">
+                <span>🏠</span> <span>Dashboard</span>
+            </a>
+            <a href="inventory.html" class="wms-nav-pill" title="Book Inventory Receiving">
+                <span>📦</span> <span>Book Inventory</span>
+            </a>
+            <a href="journal-inventory.html" class="wms-nav-pill" title="Journal Inventory Receiving">
+                <span>📰</span> <span>Journal Inventory</span>
+            </a>
+            <a href="reboxing.html" class="wms-nav-pill" title="Reboxing Station">
+                <span>🔄</span> <span>Reboxing</span>
+            </a>
+            <a href="tracking.html" class="wms-nav-pill active" title="Item Tracking">
+                <span>🔎</span> <span>Tracking</span>
+            </a>
+            <a href="print-station.html" class="wms-nav-pill" title="Print Station">
+                <span>🖨️</span> <span>Print Station</span>
+            </a>
+        </nav>
+
+        <!-- Right Header Actions -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <!-- Workstation Settings Dropdown Menu -->
+            <div class="relative inline-block text-left" id="headerSettingsWrapper">
+                <button type="button" id="headerSettingsBtn" onclick="toggleHeaderSettings(event)"
+                    class="header-settings-btn" title="Workstation Settings (Theme & Sound)">
+                    <span class="text-sm">⚙️</span>
+                    <span class="hidden sm:inline">Settings</span>
+                </button>
+
+                <!-- Dropdown Menu Panel -->
+                <div id="headerSettingsDropdown" class="header-settings-dropdown hidden" hidden style="display:none;">
+                    <div class="settings-dropdown-header">
+                        <span class="settings-title">⚙️ Station Preferences</span>
+                        <span class="settings-badge">Options</span>
+                    </div>
+
+                    <div class="settings-dropdown-body">
+                        <!-- Theme Toggle Row -->
+                        <div class="settings-item">
+                            <div class="settings-item-info">
+                                <span class="settings-item-title">🌓 Dark Mode</span>
+                                <span class="settings-item-desc">Workstation theme</span>
+                            </div>
+                            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="theme-toggle-header-btn settings-control-btn" title="Toggle Dark / Light Mode">
+                                <span id="themeToggleIcon">🌙</span> <span id="themeToggleText">Dark Mode</span>
+                            </button>
+                        </div>
+
+                        <!-- Scanner Audio Toggle Row -->
+                        <div class="settings-item">
+                            <div class="settings-item-info">
+                                <span class="settings-item-title">🔊 Scanner Sound</span>
+                                <span class="settings-item-desc">Beep on barcode scan</span>
+                            </div>
+                            <button type="button" id="audioBeepToggle" onclick="toggleAudioBeep()" class="beep-toggle-btn active settings-control-btn" title="Toggle scanner audio feedback">
+                                <span>🔊</span> Sound: ON
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Welcome Pill -->
+            <div class="flex items-center gap-2.5 bg-white/10 hover:bg-white/15 px-3.5 py-1.5 rounded-full border border-white/20 text-xs font-semibold text-white transition backdrop-blur-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse"></span>
+                <span class="text-blue-200 text-[11px] font-bold uppercase tracking-wider hidden sm:inline">Operator:</span>
+                <strong id="userName" class="text-white font-extrabold tracking-tight">Staff</strong>
+            </div>
+
+            <!-- Quick Dashboard Shortcut -->
+            <button type="button" onclick="goToDashboard()" class="inline-flex items-center gap-1.5 bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700 transition active:scale-95" title="Go to Dashboard">
+                <span>←</span> <span class="hidden sm:inline">Dashboard</span>
+            </button>
+
+            <!-- Logout Button -->
+            <button type="button" onclick="logout()" class="inline-flex items-center gap-1.5 bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow transition border border-rose-400/40" title="Logout">
+                <span>🚪</span> <span class="hidden sm:inline">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Quick Navigation Bar Strip -->
+    <div class="wms-mobile-quickbar">
+        <a href="dashboard.html" class="wms-nav-pill"><span>🏠</span> Dashboard</a>
+        <a href="inventory.html" class="wms-nav-pill"><span>📦</span> Inventory</a>
+        <a href="reboxing.html" class="wms-nav-pill"><span>🔄</span> Reboxing</a>
+        <a href="tracking.html" class="wms-nav-pill active"><span>🔎</span> Tracking</a>
+        <a href="print-station.html" class="wms-nav-pill"><span>🖨️</span> Print</a>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-[1500px] w-full mx-auto px-4 sm:px-6 pt-24 pb-12">
+
+        <!-- Dynamic Live Scan Status Banner -->
+        <div id="scanBanner" class="w-full py-3.5 px-6 rounded-2xl mb-6 shadow-sm border font-black text-center text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-300 bg-blue-50 border-blue-200 text-blue-700">
+            <span>⚡</span> <span id="bannerText">SCANNER READY — Scan or enter ISBN/Barcode below</span>
+        </div>
+
+        <!-- Shift KPI Statistics Bar -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mb-6">
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 font-black flex items-center justify-center text-xl flex-shrink-0">
+                    📊
+                </div>
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Today's Scans</span>
+                    <div id="sessionCount" class="text-xl sm:text-2xl font-black text-slate-900">0</div>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 font-black flex items-center justify-center text-xl flex-shrink-0">
+                    🟢
+                </div>
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-emerald-600 block">Located Books</span>
+                    <div id="foundCountDisplay" class="text-xl sm:text-2xl font-black text-emerald-700">0</div>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 font-black flex items-center justify-center text-xl flex-shrink-0">
+                    ❌
+                </div>
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-rose-600 block">Not Found</span>
+                    <div id="notFoundCountDisplay" class="text-xl sm:text-2xl font-black text-rose-700">0</div>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 font-black flex items-center justify-center text-xl flex-shrink-0">
+                    🎯
+                </div>
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-purple-600 block">Success Rate</span>
+                    <div id="successRateDisplay" class="text-xl sm:text-2xl font-black text-purple-700">100%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace (2-Column Grid) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+
+            <!-- LEFT COLUMN: Search & Input Panel (5 cols) -->
+            <div class="lg:col-span-5 flex flex-col gap-5">
+                <div class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-black uppercase tracking-wider">
+                            <span>📷</span> Barcode & ISBN Scanner
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-400">Press Enter ↵</span>
+                    </div>
+
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight mb-1">Lookup Warehouse Item</h2>
+                    <p class="text-xs text-slate-500 mb-4">Direct scan or enter barcode/ISBN. Searches Tracking Master Table, Inventory Receiving, and Reboxing stations automatically.</p>
+
+                    <!-- Large Input Box with Scanner Ring -->
+                    <div class="relative scanner-active rounded-2xl">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">🔎</span>
+                        <input
+                            id="isbnInput"
+                            type="text"
+                            placeholder="Scan or enter ISBN / Barcode..."
+                            autocomplete="off"
+                            class="w-full h-14 pl-12 pr-12 bg-slate-50 hover:bg-white focus:bg-white border-2 border-blue-500 rounded-2xl text-base font-extrabold text-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-100 transition"
+                            autofocus
+                        >
+                        <button type="button" onclick="clearSearchInput()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 w-7 h-7 rounded-full hover:bg-slate-200 flex items-center justify-center text-sm font-bold transition" title="Clear input">
+                            ✕
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 mt-3">
+                        <button type="button" onclick="searchBook()" class="flex-1 h-11 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                            <span>🔍 Search Item</span>
+                        </button>
+                        <button type="button" onclick="resetScanner()" class="px-4 h-11 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs rounded-xl transition" title="Reset for next scan">
+                            <span>Reset</span>
+                        </button>
+                    </div>
+
+                    <!-- Multi-Station Search Coverage Info -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-500 space-y-1.5">
+                        <div class="font-bold text-slate-700 flex items-center justify-between">
+                            <span class="flex items-center gap-1.5"><span>🌐</span> Connected Databases:</span>
+                            <span id="trackingRecordCount" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">🎯 Tracking Connected</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center text-[10px] font-bold mt-2">
+                            <div class="bg-emerald-50 text-emerald-700 border border-emerald-200/80 p-2.5 rounded-xl flex flex-col items-center justify-center">
+                                <span>🎯 Tracking</span>
+                                <span class="text-[9px] font-semibold text-emerald-600/80 mt-0.5">Master Table</span>
+                            </div>
+                            <div class="bg-blue-50 text-blue-700 border border-blue-200/80 p-2.5 rounded-xl flex flex-col items-center justify-center">
+                                <span>📦 Inventory</span>
+                                <span class="text-[9px] font-semibold text-blue-600/80 mt-0.5">Receiving</span>
+                            </div>
+                            <div class="bg-purple-50 text-purple-700 border border-purple-200/80 p-2.5 rounded-xl flex flex-col items-center justify-center">
+                                <span>🔄 Reboxing</span>
+                                <span class="text-[9px] font-semibold text-purple-600/80 mt-0.5">Cartons</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Live Book Details Card (7 cols) -->
+            <div class="lg:col-span-7">
+                <div class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-sm h-full flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+                            <div>
+                                <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Verified Item Profile</span>
+                                <h3 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                                    <span>📖</span> Book Details & Physical Location
+                                </h3>
+                            </div>
+                            <div id="stationPillContainer">
+                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black bg-slate-100 text-slate-600 border border-slate-200">
+                                    Awaiting Scan
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Empty State (Shown when no search performed yet) -->
+                        <div id="detailsEmptyState" class="py-16 text-center text-slate-400">
+                            <div class="text-4xl mb-2">📚</div>
+                            <h4 class="text-base font-extrabold text-slate-700">No Item Selected</h4>
+                            <p class="text-xs text-slate-400 max-w-sm mx-auto mt-1">Scan a physical barcode or enter an ISBN on the left to immediately inspect its box, lot, project, and status.</p>
+                        </div>
+
+                        <!-- Detailed Table & Spec Sheet (Revealed on search) -->
+                        <div id="detailsFilledState" class="hidden space-y-4">
+                            <!-- Multi-Project Switcher Container (Clean selector if in multiple projects) -->
+                            <div id="multiProjectSwitcherContainer" class="hidden"></div>
+
+                            <!-- Title & Identifier Header -->
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+                                <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">Title</span>
+                                <h4 id="title" class="text-lg sm:text-xl font-black text-slate-900 leading-snug break-words">—</h4>
+                                
+                                <div class="flex flex-wrap items-center gap-2 mt-2.5">
+                                    <div class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-mono font-bold text-slate-800">
+                                        <span class="text-slate-400 text-[10px]">ISBN:</span>
+                                        <span id="isbn">—</span>
+                                    </div>
+                                    <button type="button" onclick="copyIsbnToClipboard()" class="text-[11px] text-blue-600 hover:text-blue-700 font-bold px-2 py-0.5 rounded hover:bg-blue-50 transition">
+                                        📋 Copy
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Spec Grid -->
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <!-- Station -->
+                                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Warehouse Station</span>
+                                    <span id="stationName" class="text-xs sm:text-sm font-black text-slate-800 block mt-0.5">—</span>
+                                </div>
+
+                                <!-- Box No -->
+                                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Box / Carton #</span>
+                                    <span id="boxno" class="text-xs sm:text-sm font-black text-blue-700 block mt-0.5 font-mono">—</span>
+                                </div>
+
+                                <!-- Status -->
+                                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Processing Status</span>
+                                    <span id="status" class="text-xs sm:text-sm font-black block mt-0.5">—</span>
+                                </div>
+
+                                <!-- Project -->
+                                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Project</span>
+                                    <span id="project" class="text-xs sm:text-sm font-bold text-slate-800 block mt-0.5 truncate">—</span>
+                                </div>
+
+                                <!-- Lot -->
+                                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Lot Number</span>
+                                    <span id="lotno" class="text-xs sm:text-sm font-bold text-slate-800 block mt-0.5">—</span>
+                                </div>
+
+                                <!-- Operator / Scanner -->
+                                <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Processed By</span>
+                                    <span id="operatorName" class="text-xs sm:text-sm font-bold text-slate-800 block mt-0.5 truncate">—</span>
+                                </div>
+                            </div>
+
+                            <!-- Issues Banner (Shown only if flagged) -->
+                            <div id="itemIssueBox" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+                                <strong>⚠️ Flagged Issue:</strong>
+                                <span id="itemIssueText" class="ml-1 font-semibold">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Action Bar -->
+                    <div id="detailsActionsBar" class="hidden pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <button type="button" onclick="copyFullLocationInfo()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl transition active:scale-95">
+                            <span>📋</span> <span>Copy Full Location Details</span>
+                        </button>
+                        <span id="lastLookupTime" class="text-[11px] text-slate-400 font-medium">Synced</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- BOTTOM SECTION: Recent Search Activity & History Table -->
+        <section class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 mb-4">
+                <div>
+                    <h3 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span>📋</span> Recent Search Activity Log
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Live log of your recent barcode verifications across all stations.</p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="exportHistoryCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition active:scale-95" title="Export recent history as CSV">
+                        <span>⬇️</span> <span>Export CSV</span>
+                    </button>
+                    <button type="button" onclick="loadHistory()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition" title="Refresh search log">
+                        <span>🔄</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search History Table -->
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl bg-white shadow-sm">
+                <table class="w-full text-left text-xs text-slate-700">
+                    <thead class="bg-slate-50/90 text-[10px] font-black uppercase text-slate-500 tracking-wider border-b border-slate-200">
+                        <tr>
+                            <th class="py-3 px-3.5 text-center w-12">#</th>
+                            <th class="py-3 px-3.5">ISBN / Barcode</th>
+                            <th class="py-3 px-3.5">Book Title</th>
+                            <th class="py-3 px-3.5">Project / Lot</th>
+                            <th class="py-3 px-3.5">Status</th>
+                            <th class="py-3 px-3.5 text-center">Result</th>
+                            <th class="py-3 px-3.5 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history" class="divide-y divide-slate-100">
+                        <tr>
+                            <td colspan="7" class="text-center py-8 text-slate-400 font-semibold">
+                                Loading recent scan history...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Found Modal Popup (Smooth celebration) -->
+    <div id="foundModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-opacity hidden">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl border border-slate-200 transform scale-100 transition-transform">
+            <img src="images/cheers.gif" alt="Cheers" class="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-2xl object-cover shadow border border-slate-200 mb-4">
+            <h2 class="text-2xl font-black text-slate-900 mb-1">🎉 Item Located!</h2>
+            <p id="modalFoundMsg" class="text-xs text-slate-600 mb-5 leading-relaxed">Book successfully matched in warehouse records.</p>
+            <button type="button" onclick="closeFoundModal()" class="w-full h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm rounded-xl shadow-md transition active:scale-95">
+                Continue Scanning
+            </button>
+        </div>
+    </div>
+
+    <!-- Script Connectors -->
+    <script src="js/tracking.js?v=20261125-v5"></script>
+    <script src="js/chat.js?v=20261127-fixreply"></script>
+</body>
+</html>

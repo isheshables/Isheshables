@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Others Book &amp; Journal Checking — iSheShables WMS</title>
+    <link rel="icon" type="image/png" href="images/logo-icon.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Supabase Client -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js?v=20261202-others1"></script>
+
+    <!-- SheetJS for Direct Excel/CSV Manifest Import & Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Shared WMS Styles -->
+    <link rel="stylesheet" href="css/wms-theme.css?v=20261125-v11">
+    <link rel="stylesheet" href="css/camera-scanner.css">
+    <link rel="stylesheet" href="css/chat.css?v=20261126-reactions">
+    <script src="js/theme.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .hidden, [hidden] {
+            display: none !important;
+        }
+
+        /* High-visibility yellow highlight for important manifest fields */
+        .important-yellow-highlight {
+            background: #fef08a !important;
+            color: #0f172a !important;
+            padding: 3px 10px !important;
+            border-radius: 7px !important;
+            font-weight: 900 !important;
+            display: inline-block !important;
+            border: 1.5px solid #eab308 !important;
+            box-shadow: 0 1px 3px rgba(234, 179, 8, 0.25) !important;
+            word-break: break-word;
+        }
+        body.dark-theme .important-yellow-highlight {
+            background: #fde047 !important;
+            color: #0f172a !important;
+            border-color: #ca8a04 !important;
+        }
+
+        /* Blank / Required Warning Pill */
+        .blank-required-pill {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1.5px solid #fca5a5;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        body.dark-theme .blank-required-pill {
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+            border-color: #ef4444;
+        }
+
+        /* Dark-theme surface polish for Tailwind cards */
+        body.dark-theme {
+            background-color: #0b1220 !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-theme .oc-card {
+            background-color: #111c2e !important;
+            border-color: #24344d !important;
+        }
+        body.dark-theme .oc-subtle {
+            background-color: #0f172a !important;
+            border-color: #24344d !important;
+        }
+        body.dark-theme .oc-input,
+        body.dark-theme .oc-select {
+            background-color: #0b1220 !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        body.dark-theme .oc-table-row:hover {
+            background-color: #17253d !important;
+        }
+        body.dark-theme .oc-modal-box {
+            background-color: #111c2e !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-theme .oc-text-main {
+            color: #f8fafc !important;
+        }
+        body.dark-theme .oc-text-muted {
+            color: #94a3b8 !important;
+        }
+
+        @keyframes pulseHighlight {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.35); }
+            50% { box-shadow: 0 0 0 6px rgba(234, 179, 8, 0); }
+        }
+        .pulse-required {
+            animation: pulseHighlight 1.8s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- =========================================================
+         TOP NAVIGATION HEADER
+         ========================================================= -->
+    <header id="stationHeader" class="h-[68px] bg-slate-900 border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between text-white sticky top-0 z-40 shadow-md select-none">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="goBackDashboard()" title="Return to Dashboard">
+            <div class="w-10 h-10 rounded-xl bg-white p-1 border border-slate-700 flex items-center justify-center shadow-inner shrink-0">
+                <img src="images/logo-icon.png" alt="iSheShables" class="w-full h-full object-contain">
+            </div>
+            <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h1 id="headerStationTitle" class="font-black text-base sm:text-lg tracking-tight text-white leading-tight">Others Journal Checking</h1>
+                    <span id="headerStationBadge" class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                        Physical Checking
+                    </span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-semibold hidden sm:block">
+                    Fill blank Order / Print ISSN / Title &amp; record Physical Year, Volume, Issue, and Parts
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-2.5">
+            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="theme-toggle-header-btn" title="Toggle Dark / Light Mode">
+                <span id="themeToggleIcon">🌙</span> <span id="themeToggleText" class="hidden md:inline">Dark</span>
+            </button>
+
+            <button type="button" id="btnSqlSetup" onclick="openSqlModal()" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-xl text-xs font-bold border border-slate-700 transition active:scale-95" title="View Supabase SQL Table Setup">
+                <span>⚡</span> <span class="hidden lg:inline">SQL Setup</span>
+            </button>
+
+            <button type="button" onclick="goBackDashboard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold border border-slate-700 transition active:scale-95">
+                <span>←</span> <span class="hidden sm:inline">Dashboard</span>
+            </button>
+
+            <div class="hidden sm:flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <strong id="operatorNameBadge" class="text-white font-black">Operator</strong>
+            </div>
+
+            <button type="button" onclick="logout()" class="inline-flex items-center gap-1 bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-bold text-xs px-2.5 py-1.5 rounded-xl shadow transition">
+                <span>🚪</span> <span class="hidden md:inline">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         STATION MODE SWITCHER BAR (OTHERS BOOK vs OTHERS JOURNAL)
+         ========================================================= -->
+    <div class="bg-white oc-card border-b border-slate-200 sticky top-[68px] z-30 shadow-xs">
+        <div class="max-w-[1560px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex items-center gap-2 bg-slate-100 oc-subtle p-1 rounded-2xl border border-slate-200">
+                <button type="button" id="modeBtnBook" onclick="switchCheckingMode('book')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-2">
+                    <span>📚</span>
+                    <span>Others Book Checking</span>
+                </button>
+                <button type="button" id="modeBtnJournal" onclick="switchCheckingMode('journal')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-2">
+                    <span>📰</span>
+                    <span>Others Journal Checking</span>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnImportManifest" onclick="openImportModal()" class="hidden px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white rounded-xl text-xs font-black shadow-xs transition flex items-center gap-1.5">
+                    <span>📤</span> <span>Import Manifest (.xlsx/.csv)</span>
+                </button>
+                <button type="button" onclick="openUnlistedModal()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white rounded-xl text-xs font-black shadow-xs transition flex items-center gap-1.5">
+                    <span>➕</span> <span>Add Physical Copy</span>
+                </button>
+                <button type="button" id="btnExportExcel" onclick="exportCheckingReport('xlsx')" class="hidden px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-black shadow-xs transition flex items-center gap-1.5">
+                    <span>📥</span> <span>Export Excel</span>
+                </button>
+                <button type="button" id="btnExportCsv" onclick="exportCheckingReport('csv')" class="hidden px-3 py-2 bg-white oc-subtle hover:bg-slate-100 text-slate-700 oc-text-main border border-slate-300 rounded-xl text-xs font-bold transition flex items-center gap-1">
+                    <span>📄</span> <span>CSV</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MAIN WORKSPACE
+         ========================================================= -->
+    <main class="flex-1 max-w-[1560px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+        <!-- SETUP WARNING BANNER (Shown automatically if table doesn't exist yet) -->
+        <div id="tableMissingBanner" class="hidden p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-950 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-start gap-3">
+                <span class="text-2xl">⚠️</span>
+                <div>
+                    <h3 class="font-black text-sm">Supabase Table <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-rose-200">others_checking_list</code> Not Created Yet</h3>
+                    <p class="text-xs font-medium text-rose-800 mt-0.5">
+                        Click <strong>SQL Setup</strong> to copy and run the 1-time SQL script in your Supabase Dashboard → SQL Editor, then click Refresh.
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openSqlModal()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-black shadow transition">
+                    ⚡ Open SQL Setup
+                </button>
+                <button type="button" onclick="initStationData()" class="px-3.5 py-2 bg-white hover:bg-rose-100 text-rose-800 border border-rose-300 rounded-xl text-xs font-bold transition">
+                    🔄 Retry
+                </button>
+            </div>
+        </div>
+
+        <!-- ZONE 1: FILTERS & LIVE PROGRESS KPIs -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <!-- Left: Project / Lot / Order Filter Card -->
+            <div class="xl:col-span-5 bg-white oc-card border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-black uppercase tracking-wider text-slate-500 oc-text-muted flex items-center gap-1.5">
+                        <span>🎯</span> Active Manifest Scope
+                    </h2>
+                    <button type="button" onclick="reloadActiveScope()" id="btnSyncScope" class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 oc-subtle hover:bg-blue-50 hover:text-blue-700 text-slate-700 oc-text-main rounded-lg text-[11px] font-bold border border-slate-200 transition active:scale-95">
+                        <span id="syncIcon">🔄</span> <span>Sync</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                        <label for="projectSelect" class="block text-[10px] font-black uppercase text-slate-500 mb-1">Project</label>
+                        <select id="projectSelect" onchange="onProjectChange()" class="oc-select w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="__ALL__">All Projects</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="lotSelect" class="block text-[10px] font-black uppercase text-slate-500 mb-1">Lot No.</label>
+                        <select id="lotSelect" onchange="onLotChange()" class="oc-select w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="__ALL__">All Lots</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="orderSelect" class="block text-[10px] font-black uppercase text-slate-500 mb-1">Order Filter</label>
+                        <select id="orderSelect" onchange="applyTableFilters()" class="oc-select w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="__ALL__">All Orders</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="scopeNoticeBar" class="text-[11px] font-semibold text-slate-500 oc-text-muted flex items-center justify-between pt-1">
+                    <span id="scopeSummaryText">Loading manifest records...</span>
+                    <span id="duplicateIsbnSummary" class="font-mono text-[10px] font-bold text-indigo-600 hidden"></span>
+                </div>
+            </div>
+
+            <!-- Right: 4-KPI Progress Grid + Progress Bar -->
+            <div class="xl:col-span-7 bg-white oc-card border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="p-3 rounded-xl bg-slate-50 oc-subtle border border-slate-200">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 block">Total Manifest</span>
+                        <strong id="kpiTotal" class="text-xl sm:text-2xl font-black text-slate-900 oc-text-main font-mono">0</strong>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700 block">✅ Checked</span>
+                        <strong id="kpiChecked" class="text-xl sm:text-2xl font-black text-emerald-900 font-mono">0</strong>
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-amber-800 block">✏️ Corrected / Filled</span>
+                        <strong id="kpiCorrected" class="text-xl sm:text-2xl font-black text-amber-950 font-mono">0</strong>
+                    </div>
+                    <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-blue-700 block">⏳ Remaining</span>
+                        <strong id="kpiPending" class="text-xl sm:text-2xl font-black text-blue-900 font-mono">0</strong>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between text-[11px] font-extrabold mb-1.5">
+                        <span class="text-slate-600 oc-text-muted">Checking Completion Progress</span>
+                        <span id="kpiProgressPct" class="font-mono text-emerald-700 font-black">0.0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="kpiProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ZONE 2: BARCODE SCANNER TERMINAL + LAST CHECKED SUMMARY -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Scanner Box -->
+            <div id="scannerCard" class="lg:col-span-7 bg-white oc-card border-2 border-emerald-400 rounded-2xl p-4 sm:p-5 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <span id="scannerModeIcon" class="text-xl">📰</span>
+                        <div>
+                            <h3 id="scannerTitle" class="text-sm font-black text-slate-900 oc-text-main leading-tight">Scan Physical Barcode / ISBN</h3>
+                            <p class="text-[11px] text-slate-500 oc-text-muted font-medium">Scan ISBN (or ISSN) to open physical Year, Volume, Issue, Parts &amp; Manifest Correction modal</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="beepToggleBtn" onclick="toggleAudioBeep()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 transition active:scale-95">
+                            🔊 Beep ON
+                        </button>
+                        <button type="button" onclick="openCameraBarcodeScanner()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-900 hover:bg-slate-800 text-white transition active:scale-95">
+                            📷 Camera
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <div class="relative flex-1">
+                        <input
+                            type="text"
+                            id="isbnInput"
+                            autocomplete="off"
+                            placeholder="Scan or type ISBN / Print ISSN and press Enter..."
+                            class="oc-input w-full h-12 pl-4 pr-10 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 font-mono text-base font-bold text-slate-900 transition"
+                        >
+                        <button type="button" onclick="clearScannerInput()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 font-black text-sm" title="Clear input">✕</button>
+                    </div>
+                    <button type="button" id="scanSubmitBtn" onclick="handleBarcodeScan()" class="h-12 px-6 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-sm rounded-xl shadow transition flex items-center justify-center gap-2 shrink-0">
+                        <span>🔍</span> <span>Check Copy</span>
+                    </button>
+                </div>
+
+                <div id="scanFeedbackBox" class="hidden mt-3 p-3 rounded-xl text-xs font-bold"></div>
+            </div>
+
+            <!-- Last Checked Copy & Quick Guide -->
+            <div class="lg:col-span-5 bg-white oc-card border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-slate-500 oc-text-muted">⚡ Last Checked Copy</span>
+                    <button type="button" id="btnReEditLast" onclick="reEditLastChecked()" class="hidden text-[11px] font-black text-blue-600 hover:underline">
+                        ✏️ Re-Edit Last
+                    </button>
+                </div>
+                <div id="lastCheckedBody" class="flex-1 flex items-center justify-center text-center py-3 text-xs text-slate-400 font-semibold border border-dashed border-slate-200 rounded-xl bg-slate-50/70 oc-subtle px-3">
+                    No item checked in this session yet. Scan an ISBN or click any row in the manifest table below.
+                </div>
+                <div class="mt-2.5 flex flex-wrap items-center gap-2 text-[10.5px] font-bold text-slate-500 oc-text-muted">
+                    <span class="px-2 py-0.5 rounded bg-yellow-100 text-slate-900 border border-yellow-300">Yellow = Key Manifest Field</span>
+                    <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200">Blank/#N/A = Required Fill</span>
+                    <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">Mismatch = Correctable</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ZONE 3: MANIFEST CHECKING TABLE (PAGINATED FOR 8,000+ ROWS) -->
+        <section class="bg-white oc-card border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+            <!-- Table Toolbar -->
+            <div class="p-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Filter Pills -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" id="pillAll" onclick="setStatusFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-black bg-slate-900 text-white transition">
+                        All (<span id="cntAll">0</span>)
+                    </button>
+                    <button type="button" id="pillPending" onclick="setStatusFilter('pending')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        ⏳ Pending (<span id="cntPending">0</span>)
+                    </button>
+                    <button type="button" id="pillOk" onclick="setStatusFilter('ok')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition">
+                        ✅ Checked OK (<span id="cntOk">0</span>)
+                    </button>
+                    <button type="button" id="pillCorrected" onclick="setStatusFilter('corrected')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 hover:bg-amber-100 transition">
+                        ✏️ Corrected (<span id="cntCorrected">0</span>)
+                    </button>
+                    <button type="button" id="pillBlank" onclick="setStatusFilter('blank')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 hover:bg-rose-100 transition" title="Rows where Order, Print ISSN, or Title is blank or #N/A">
+                        ⚠️ Blank Fields (<span id="cntBlank">0</span>)
+                    </button>
+                    <button type="button" id="pillHold" onclick="setStatusFilter('hold')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-50 text-purple-800 hover:bg-purple-100 transition">
+                        🚫 Hold (<span id="cntHold">0</span>)
+                    </button>
+                </div>
+
+                <!-- Search Box -->
+                <div class="relative w-full lg:w-80">
+                    <input
+                        type="text"
+                        id="tableSearchInput"
+                        oninput="onTableSearchInput()"
+                        placeholder="Search ISBN, ISSN, Title, Order, Year..."
+                        class="oc-input w-full h-9 pl-9 pr-8 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔎</span>
+                    <button type="button" onclick="clearTableSearch()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-black">✕</button>
+                </div>
+            </div>
+
+            <!-- Table Body -->
+            <div class="overflow-x-auto max-h-[560px] overflow-y-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead class="bg-slate-900 text-white sticky top-0 z-10 text-[11px] font-extrabold uppercase tracking-wider">
+                        <tr>
+                            <th class="py-3 px-3 w-12">#</th>
+                            <th class="py-3 px-3 whitespace-nowrap">Status</th>
+                            <th class="py-3 px-3 whitespace-nowrap">Lot No.</th>
+                            <th class="py-3 px-3 whitespace-nowrap">ISBN</th>
+                            <th class="py-3 px-3 whitespace-nowrap">Order</th>
+                            <th class="py-3 px-3 whitespace-nowrap" id="thIssnCol">Print ISSN</th>
+                            <th class="py-3 px-3 min-w-[200px]">Title</th>
+                            <th class="py-3 px-3 whitespace-nowrap">Publisher</th>
+                            <th class="py-3 px-3 whitespace-nowrap text-center">Pub. Year</th>
+                            <th class="py-3 px-3 whitespace-nowrap text-center">Vol</th>
+                            <th class="py-3 px-3 whitespace-nowrap text-center">Issues</th>
+                            <th class="py-3 px-3 whitespace-nowrap text-center">Parts</th>
+                            <th class="py-3 px-3 whitespace-nowrap">Checked By</th>
+                            <th class="py-3 px-3 text-right whitespace-nowrap">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="manifestTableBody" class="divide-y divide-slate-100 font-medium">
+                        <tr>
+                            <td colspan="14" class="py-10 text-center text-slate-400 font-semibold">Loading manifest...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Footer -->
+            <div class="p-3.5 bg-slate-50 oc-subtle border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <div id="tablePageInfo" class="font-bold text-slate-600 oc-text-muted">Showing 0 records</div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btnPrevPage" onclick="changeTablePage(-1)" class="px-3 py-1.5 bg-white oc-card hover:bg-slate-100 disabled:opacity-40 border border-slate-300 rounded-xl font-bold text-xs transition">
+                        ← Prev
+                    </button>
+                    <span id="pageIndicator" class="font-mono font-black text-slate-700 oc-text-main px-2">Page 1 / 1</span>
+                    <button type="button" id="btnNextPage" onclick="changeTablePage(1)" class="px-3 py-1.5 bg-white oc-card hover:bg-slate-100 disabled:opacity-40 border border-slate-300 rounded-xl font-bold text-xs transition">
+                        Next →
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================================
+         MODAL 1: PHYSICAL COPY CHECKING & MANIFEST CORRECTION MODAL
+         ========================================================= -->
+    <div id="othersCheckModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-xs" onclick="closeCheckModal()">
+        <div class="oc-modal-box bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[94vh] flex flex-col border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+            <!-- Modal Header -->
+            <div id="checkModalHeader" class="px-5 py-4 border-b border-slate-200 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="checkModalIcon" class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0 shadow-inner">📰</div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 id="checkModalHeading" class="font-black text-base sm:text-lg leading-tight">Physical Journal Checking</h3>
+                            <span id="checkModalCopyBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-yellow-300 text-slate-950"></span>
+                        </div>
+                        <p class="text-[11px] text-white/90 font-semibold mt-0.5">
+                            Lot: <strong id="checkModalLot" class="font-mono">—</strong> •
+                            Project: <strong id="checkModalProject">—</strong> •
+                            ISBN: <strong id="checkModalIsbn" class="font-mono bg-white/20 px-1.5 py-0.5 rounded">—</strong>
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCheckModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-base flex items-center justify-center transition shrink-0">✕</button>
+            </div>
+
+            <!-- Modal Scrollable Body -->
+            <div class="p-5 overflow-y-auto space-y-5 flex-1">
+
+                <!-- SECTION A: ORDER / PRINT ISSN / TITLE (YELLOW HIGHLIGHTS + REQUIRED IF BLANK + CORRECTABLE IF MISMATCHED) -->
+                <div class="p-4 rounded-2xl bg-slate-50 oc-subtle border border-slate-200 space-y-3.5">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <h4 class="text-xs font-black uppercase tracking-wider text-slate-800 oc-text-main flex items-center gap-1.5">
+                            <span>🏷️</span> Manifest Core Details (Order / Print ISSN / Title)
+                        </h4>
+                        <span class="text-[10.5px] font-bold text-slate-500 oc-text-muted">
+                            Blank fields must be filled • Click <strong>Correct Physical</strong> if not matching physical copy
+                        </span>
+                    </div>
+
+                    <!-- 1. ORDER -->
+                    <div id="orderFieldCard" class="p-3 rounded-xl bg-white oc-card border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-slate-500">1. Order</span>
+                            <div id="orderStatusRight" class="flex items-center gap-2"></div>
+                        </div>
+                        <div id="orderManifestDisplayWrap" class="flex items-center justify-between gap-2 flex-wrap">
+                            <span id="orderManifestDisplay" class="important-yellow-highlight text-sm">—</span>
+                        </div>
+                        <div id="orderEditWrap" class="hidden pt-1">
+                            <label id="orderEditLabel" for="chkOrderInput" class="block text-[10.5px] font-black uppercase text-amber-800 mb-1">Corrected Physical Order</label>
+                            <input type="text" id="chkOrderInput" placeholder="Enter Order from physical copy..." class="oc-input w-full h-10 px-3 rounded-xl border-2 border-amber-400 bg-amber-50/40 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                    </div>
+
+                    <!-- 2. PRINT ISSN -->
+                    <div id="issnFieldCard" class="p-3 rounded-xl bg-white oc-card border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span id="issnFieldTitleLabel" class="text-[10px] font-black uppercase tracking-wider text-slate-500">2. Print ISSN</span>
+                            <div id="issnStatusRight" class="flex items-center gap-2"></div>
+                        </div>
+                        <div id="issnManifestDisplayWrap" class="flex items-center justify-between gap-2 flex-wrap">
+                            <span id="issnManifestDisplay" class="important-yellow-highlight font-mono text-sm">—</span>
+                        </div>
+                        <div id="issnEditWrap" class="hidden pt-1">
+                            <label id="issnEditLabel" for="chkIssnInput" class="block text-[10.5px] font-black uppercase text-amber-800 mb-1">Corrected Physical Print ISSN</label>
+                            <input type="text" id="chkIssnInput" placeholder="e.g. 0001-6489 (from physical copy)..." class="oc-input w-full h-10 px-3 rounded-xl border-2 border-amber-400 bg-amber-50/40 font-mono text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                    </div>
+
+                    <!-- 3. TITLE -->
+                    <div id="titleFieldCard" class="p-3 rounded-xl bg-white oc-card border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span id="titleFieldTitleLabel" class="text-[10px] font-black uppercase tracking-wider text-slate-500">3. Title</span>
+                            <div id="titleStatusRight" class="flex items-center gap-2"></div>
+                        </div>
+                        <div id="titleManifestDisplayWrap" class="flex items-center justify-between gap-2 flex-wrap">
+                            <span id="titleManifestDisplay" class="important-yellow-highlight text-sm">—</span>
+                        </div>
+                        <div id="titleEditWrap" class="hidden pt-1">
+                            <label id="titleEditLabel" for="chkTitleInput" class="block text-[10.5px] font-black uppercase text-amber-800 mb-1">Corrected Physical Title</label>
+                            <input type="text" id="chkTitleInput" placeholder="Enter exact Title from physical copy..." class="oc-input w-full h-10 px-3 rounded-xl border-2 border-amber-400 bg-amber-50/40 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION B: PHYSICAL COPY DETAILS (PUBLICATION YEAR, VOLUME, ISSUES, PARTS, PUBLISHER) -->
+                <div class="p-4 rounded-2xl bg-blue-50/60 oc-subtle border-2 border-blue-200 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-xs font-black uppercase tracking-wider text-blue-900 oc-text-main flex items-center gap-1.5">
+                                <span>📋</span> <span id="physDetailsHeading">Physical Copy Details (From Physical Copy Marked)</span>
+                            </h4>
+                            <p class="text-[11px] font-semibold text-blue-700 oc-text-muted mt-0.5">
+                                Please provide the Publication Year, Volume, Issue, and Part details from the physical copy.
+                            </p>
+                        </div>
+                        <button type="button" id="btnCopyFromCopy1" onclick="copyFromFirstCopy()" class="hidden px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border border-indigo-300 text-[11px] font-black transition">
+                            📋 Copy from Copy 1
+                        </button>
+                    </div>
+
+                    <!-- Multi-Copy Switcher Tabs (Shown when Received Qty >= 2) -->
+                    <div id="multiCopyTabsBar" class="hidden p-2.5 rounded-xl bg-white oc-card border-2 border-indigo-300 space-y-2">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span id="multiCopyBannerText" class="text-[11px] font-black text-indigo-900">
+                                📚 Multi-Copy Mode: Fill separate details for each received copy below
+                            </span>
+                            <button type="button" onclick="reopenQtyPromptFromModal()" class="text-[10.5px] font-extrabold text-blue-600 hover:underline">
+                                ✏️ Change Qty
+                            </button>
+                        </div>
+                        <div id="multiCopyTabsList" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label for="chkPubYear" class="block text-[10.5px] font-black uppercase text-slate-700 oc-text-muted mb-1">
+                                Publication Year <span class="text-rose-600">*</span>
+                            </label>
+                            <input type="text" id="chkPubYear" placeholder="e.g. 2017" class="oc-input w-full h-10 px-3 rounded-xl border-2 border-blue-300 bg-white font-mono text-sm font-extrabold text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
+                        </div>
+                        <div>
+                            <label for="chkVolume" class="block text-[10.5px] font-black uppercase text-slate-700 oc-text-muted mb-1">
+                                Volume
+                            </label>
+                            <input type="text" id="chkVolume" placeholder="e.g. 91" class="oc-input w-full h-10 px-3 rounded-xl border-2 border-blue-300 bg-white font-mono text-sm font-extrabold text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
+                        </div>
+                        <div>
+                            <label for="chkIssues" class="block text-[10.5px] font-black uppercase text-slate-700 oc-text-muted mb-1">
+                                Issues
+                            </label>
+                            <input type="text" id="chkIssues" placeholder="e.g. 2" class="oc-input w-full h-10 px-3 rounded-xl border-2 border-blue-300 bg-white font-mono text-sm font-extrabold text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
+                        </div>
+                        <div>
+                            <label for="chkParts" class="block text-[10.5px] font-black uppercase text-slate-700 oc-text-muted mb-1">
+                                Parts
+                            </label>
+                            <input type="text" id="chkParts" placeholder="e.g. 1 or 0" class="oc-input w-full h-10 px-3 rounded-xl border-2 border-blue-300 bg-white font-mono text-sm font-extrabold text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label for="chkPublisher" class="block text-[10.5px] font-black uppercase text-slate-700 oc-text-muted mb-1">
+                                Publisher (Optional / From Physical Copy)
+                            </label>
+                            <input type="text" id="chkPublisher" placeholder="e.g. Springer Nature, Taylor &amp; Francis, ACM..." class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
+                        </div>
+                        <div>
+                            <label for="chkBoxNo" class="block text-[10.5px] font-black uppercase text-slate-700 oc-text-muted mb-1">
+                                Box No. (Optional)
+                            </label>
+                            <input type="text" id="chkBoxNo" placeholder="e.g. Box 12" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 bg-white font-mono text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="chkRemarks" class="block text-[10.5px] font-black uppercase text-slate-700 oc-text-muted mb-1">
+                            Remarks / Physical Notes (Optional)
+                        </label>
+                        <input type="text" id="chkRemarks" placeholder="Any notes on cover, missing issue, physical mismatch details..." class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600">
+                    </div>
+                </div>
+
+                <!-- Validation Error Banner inside Modal -->
+                <div id="checkModalError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-bold"></div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-4 bg-slate-50 oc-subtle border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeCheckModal()" class="px-4 py-2.5 bg-white oc-card hover:bg-slate-100 text-slate-700 oc-text-main border border-slate-300 rounded-xl text-xs font-bold transition">
+                        ✕ Cancel (Esc)
+                    </button>
+                    <button type="button" id="btnHoldModal" onclick="saveCheckingRecord('Hold / Issue')" class="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-xl text-xs font-black transition">
+                        🚫 Hold / Issue
+                    </button>
+                </div>
+
+                <button type="button" id="btnSaveChecking" onclick="saveCheckingRecord('auto')" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs sm:text-sm font-black shadow-md transition flex items-center gap-2">
+                    <span>✅</span> <span>Save Checked Details</span>
+                    <span class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded hidden sm:inline">Ctrl+Enter</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 1B: QUANTITY CONFIRMATION POP-UP (MULTI-COPY ISBN)
+         ========================================================= -->
+    <div id="othersQtyModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-xs" onclick="closeQtyPromptModal()">
+        <div class="oc-modal-box bg-white rounded-3xl shadow-2xl max-w-md w-full border-2 border-indigo-300 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-5 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">📦</span>
+                    <div>
+                        <h3 class="font-black text-base leading-tight">Confirm Physical Quantity</h3>
+                        <p class="text-[11px] text-indigo-100 font-semibold">Multiple copies consolidated under this ISBN</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeQtyPromptModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-sm flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div class="p-3.5 rounded-2xl bg-slate-50 oc-subtle border border-slate-200 space-y-1">
+                    <div class="text-[10.5px] font-black uppercase text-slate-400">ISBN • Lot • Project</div>
+                    <div class="font-mono font-black text-sm text-slate-900 oc-text-main">
+                        <span id="qtyModalIsbn">—</span> • <span id="qtyModalLot">—</span> • <span id="qtyModalProject">—</span>
+                    </div>
+                    <div id="qtyModalTitle" class="text-xs font-bold text-slate-600 oc-text-muted truncate">—</div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-center space-y-2">
+                    <div class="text-xs font-black uppercase tracking-wider text-indigo-700">Expected Manifest Quantity</div>
+                    <div id="qtyModalExpectedDisplay" class="text-3xl font-black font-mono text-indigo-950">2</div>
+                    <p id="qtyModalQuestionText" class="text-xs font-bold text-indigo-900">
+                        Did you physically receive 2 copies? Each copy will have its own details form.
+                    </p>
+                </div>
+
+                <div class="space-y-2">
+                    <label for="qtyModalReceivedInput" class="block text-xs font-black text-slate-700 oc-text-main text-center">
+                        Actual Physical Quantity Received
+                    </label>
+                    <div class="flex items-center justify-center gap-3">
+                        <button type="button" onclick="adjustQtyPromptInput(-1)" class="w-11 h-11 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-black text-lg transition active:scale-95">−</button>
+                        <input type="number" id="qtyModalReceivedInput" min="1" max="50" value="2" class="oc-input w-24 h-11 text-center font-mono font-black text-xl rounded-xl border-2 border-indigo-400 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="button" onclick="adjustQtyPromptInput(1)" class="w-11 h-11 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-black text-lg transition active:scale-95">+</button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2 pt-1">
+                    <button type="button" id="btnQtyConfirmAll" onclick="confirmQtyAndProceed(true)" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-sm font-black shadow-md transition">
+                        ✅ Yes, Received All 2 Copies — Enter Details
+                    </button>
+                    <button type="button" onclick="confirmQtyAndProceed(false)" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white rounded-xl text-xs font-black transition">
+                        Proceed with Entered Quantity →
+                    </button>
+                    <button type="button" onclick="closeQtyPromptModal()" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 2: DIRECT MANIFEST IMPORT (.xlsx / .csv)
+         ========================================================= -->
+    <div id="importManifestModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs" onclick="closeImportModal()">
+        <div class="oc-modal-box bg-white rounded-3xl shadow-2xl max-w-xl w-full border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">📤</span>
+                    <div>
+                        <h3 id="importModalTitle" class="font-black text-base">Import Manifest into Others Checking</h3>
+                        <p class="text-[11px] text-slate-300 font-medium">Supports exact 11-column Excel (.xlsx/.xls) or CSV (.csv)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeImportModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-sm flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-900 leading-relaxed">
+                    <strong>Expected Columns:</strong><br>
+                    <code class="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded inline-block mt-1">Lot No., ISBN, Order, Print ISSN, Title, Publisher, Publication Year, Volume, Issues, Parts, Project</code>
+                    <ul class="mt-2 space-y-0.5 text-[11px] list-disc list-inside text-blue-800">
+                        <li>Automatically cleans <code class="font-mono">#N/A</code> and <code class="font-mono">NaN</code> into blank fields so operators fill them during checking.</li>
+                        <li><strong>Auto-consolidates duplicate ISBNs into Quantity</strong> (no duplicate rows — opens Quantity pop-up during checking so each copy has its own details).</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <label for="directImportFile" class="block text-xs font-black text-slate-700 oc-text-main mb-1.5">Choose Excel (.xlsx/.xls) or CSV (.csv) File</label>
+                    <input type="file" id="directImportFile" accept=".xlsx,.xls,.csv" onchange="previewDirectImportFile(event)" class="oc-input w-full p-2.5 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold cursor-pointer">
+                </div>
+
+                <div id="directImportPreview" class="hidden p-3.5 rounded-xl bg-slate-50 oc-subtle border border-slate-200 text-xs space-y-1"></div>
+
+                <div id="directImportProgressWrap" class="hidden space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span id="directImportProgressText">Uploading...</span>
+                        <span id="directImportProgressPct" class="font-mono font-black">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="directImportProgressBar" class="h-full bg-indigo-600 rounded-full transition-all" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-slate-50 oc-subtle border-t border-slate-200 flex items-center justify-between gap-2">
+                <button type="button" onclick="downloadOthersTemplate()" class="px-3.5 py-2 bg-white oc-card hover:bg-slate-100 text-slate-700 oc-text-main border border-slate-300 rounded-xl text-xs font-bold transition">
+                    📊 Download Template
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeImportModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold transition">
+                        Cancel
+                    </button>
+                    <button type="button" id="btnStartDirectImport" disabled onclick="executeDirectImport()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl text-xs font-black shadow transition">
+                        ⬆️ Import Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: ADD UNLISTED PHYSICAL COPY
+         ========================================================= -->
+    <div id="unlistedCopyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs" onclick="closeUnlistedModal()">
+        <div class="oc-modal-box bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-5 py-4 bg-amber-500 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">➕</span>
+                    <div>
+                        <h3 id="unlistedModalTitle" class="font-black text-base">Add Unlisted Physical Copy</h3>
+                        <p class="text-[11px] text-amber-50 font-medium">Log a physical copy not yet in the manifest</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeUnlistedModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white font-black text-sm flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-3.5 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Project *</label>
+                        <input type="text" id="newProject" value="Others" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Lot No. *</label>
+                        <input type="text" id="newLotNo" placeholder="e.g. Lot-160J" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">ISBN *</label>
+                        <input type="text" id="newIsbn" placeholder="Scan or type ISBN" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 font-mono font-bold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Order *</label>
+                        <input type="text" id="newOrder" placeholder="e.g. Jaguar order 1" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Print ISSN</label>
+                        <input type="text" id="newIssn" placeholder="e.g. 0001-6489" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 font-mono font-bold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Title *</label>
+                    <input type="text" id="newTitle" placeholder="Exact physical Title" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 font-bold">
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Publication Year *</label>
+                        <input type="text" id="newPubYear" placeholder="e.g. 2017" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Volume</label>
+                        <input type="text" id="newVolume" placeholder="e.g. 91" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Issues</label>
+                        <input type="text" id="newIssues" placeholder="e.g. 2" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Parts</label>
+                        <input type="text" id="newParts" placeholder="e.g. 1" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 font-mono font-bold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Publisher</label>
+                        <input type="text" id="newPublisher" placeholder="Publisher name" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black uppercase text-slate-500 mb-1">Remarks</label>
+                        <input type="text" id="newRemarks" placeholder="Optional remarks" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 font-semibold">
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-slate-50 oc-subtle border-t border-slate-200 flex justify-end gap-2">
+                <button type="button" onclick="closeUnlistedModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold">Cancel</button>
+                <button type="button" onclick="saveUnlistedCopy()" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-black shadow">✅ Save Physical Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 4: SQL SETUP MODAL (others_checking_list)
+         ========================================================= -->
+    <div id="othersSqlModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs" onclick="closeSqlModal()">
+        <div class="oc-modal-box bg-white rounded-3xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">⚡</span>
+                    <div>
+                        <h3 class="font-black text-base">Supabase SQL Setup — Others Checking</h3>
+                        <p class="text-[11px] text-emerald-300 font-mono">Table: public.others_checking_list</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSqlModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-sm flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="p-5 space-y-3">
+                <p class="text-xs text-slate-600 oc-text-muted leading-relaxed">
+                    Run this script once in <strong>Supabase Dashboard → SQL Editor</strong> to create the dedicated <strong>Others Book Checking</strong> &amp; <strong>Others Journal Checking</strong> table:
+                </p>
+                <textarea id="othersSqlText" readonly rows="13" class="w-full font-mono text-[11px] p-3 rounded-xl border border-slate-700 bg-slate-950 text-emerald-400 resize-none leading-relaxed select-all">CREATE TABLE IF NOT EXISTS public.others_checking_list (
+    id BIGSERIAL PRIMARY KEY,
+    item_type TEXT NOT NULL DEFAULT 'journal',
+    lotno TEXT NOT NULL,
+    isbn TEXT NOT NULL,
+    order_num TEXT,
+    issn TEXT,
+    title TEXT,
+    publisher TEXT,
+    publication_year TEXT,
+    volume TEXT,
+    issues TEXT,
+    parts TEXT,
+    project TEXT NOT NULL DEFAULT 'Others',
+    boxno TEXT,
+    orig_order_num TEXT,
+    orig_issn TEXT,
+    orig_title TEXT,
+    corrected_order_num TEXT,
+    corrected_issn TEXT,
+    corrected_title TEXT,
+    order_mismatch BOOLEAN DEFAULT FALSE,
+    issn_mismatch BOOLEAN DEFAULT FALSE,
+    title_mismatch BOOLEAN DEFAULT FALSE,
+    was_blank_filled BOOLEAN DEFAULT FALSE,
+    status TEXT DEFAULT 'Pending',
+    remarks TEXT,
+    checked_by TEXT,
+    checked_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_others_chk_type_proj_lot ON public.others_checking_list (item_type, project, lotno);
+CREATE INDEX IF NOT EXISTS idx_others_chk_type_isbn ON public.others_checking_list (item_type, isbn);
+CREATE INDEX IF NOT EXISTS idx_others_chk_issn ON public.others_checking_list (issn);
+CREATE INDEX IF NOT EXISTS idx_others_chk_status ON public.others_checking_list (status);
+
+ALTER TABLE public.others_checking_list ENABLE ROW LEVEL SECURITY;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE tablename = 'others_checking_list'
+          AND policyname = 'Allow public full access on others_checking_list'
+    ) THEN
+        CREATE POLICY "Allow public full access on others_checking_list"
+        ON public.others_checking_list FOR ALL USING (true) WITH CHECK (true);
+    END IF;
+END $$;
+
+NOTIFY pgrst, 'reload schema';</textarea>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button type="button" onclick="copyOthersSql()" id="btnCopyOthersSql" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5">
+                        <span id="copyOthersSqlIcon">📋</span> <span id="copyOthersSqlLabel">Copy SQL to Clipboard</span>
+                    </button>
+                    <a href="https://supabase.com/dashboard" target="_blank" rel="noopener" class="text-xs font-bold text-blue-600 hover:underline">
+                        Open Supabase Dashboard ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-50 oc-subtle border-t border-slate-200 flex justify-end">
+                <button type="button" onclick="closeSqlModal()" class="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/camera-scanner.js"></script>
+    <script src="js/others-checking.js?v=20261208-others-qty"></script>
+    <script src="js/chat.js?v=20261127-fixreply"></script>
+</body>
+</html>

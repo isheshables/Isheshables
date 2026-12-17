@@ -1,0 +1,4150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Console — iSheShables WMS</title>
+<link rel="icon" type="image/png" href="images/logo-icon.png">
+<script>
+    (function(){
+        try {
+            var savedTheme = localStorage.getItem("adminTheme");
+            var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add("dark-theme");
+                document.addEventListener("DOMContentLoaded", function() {
+                    document.body.classList.add("dark-theme");
+                });
+            }
+        } catch(e) {}
+    })();
+</script>
+<link rel="stylesheet" href="css/chat.css?v=20261126-reactions">
+<link rel="stylesheet" href="css/wms-theme.css?v=20261125-v5">
+<script src="js/theme.js"></script>
+<style>
+*{box-sizing:border-box}
+@keyframes reboxSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+.rebox-spinning {
+    display: inline-block !important;
+    animation: reboxSpin 0.75s linear infinite !important;
+}
+body{margin:0;font-family:Arial,sans-serif;background:#f8fafc;color:#0f172a;overflow-x:hidden}
+header{cursor:pointer;background:#1d4ed8;color:#fff;padding:18px 35px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.admin-logo{font-weight:800;font-size:20px;cursor:pointer}.user-area{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;white-space:nowrap}
+.user-avatar{font-size:20px}.container{width:95%;max-width:1250px;margin:35px auto}
+h1{margin-bottom:6px}.subtitle{color:#64748b}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin:25px 0}
+.status-card{background:#fff;border-radius:13px;padding:18px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.06);border:1px solid #e2e8f0}
+.status-card:hover{transform:translateY(-2px);border-color:#2563eb}.status-icon{font-size:27px}.status-number{font-size:30px;font-weight:800;margin-top:12px}.status-label{font-weight:700;margin-top:4px}.status-hint{font-size:12px;color:#64748b;margin-top:7px}
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.card{background:#fff;border-radius:14px;padding:25px;box-shadow:0 5px 18px rgba(0,0,0,.06);border:1px solid #e2e8f0}
+.card-header{display:flex;gap:12px;align-items:center;margin-bottom:20px}.card-icon{font-size:30px}.card-header h2{margin:0}.card-header p{margin:5px 0;color:#64748b}
+.form-group{margin-bottom:15px}.form-group label{display:block;font-weight:700;margin-bottom:7px}
+select,input[type="text"]{width:100%;height:46px;border:1px solid #cbd5e1;border-radius:8px;padding:0 12px;background:#fff;font-size:14px}
+select:disabled,input:disabled{background:#f1f5f9;color:#94a3b8}
+input[type="text"]:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.view-button,.action-button{width:100%;border:0;border-radius:8px;padding:13px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;transition:all .15s ease}
+.view-button:hover{background:#1d4ed8;box-shadow:0 4px 14px rgba(37,99,235,.35)}
+.action-button{margin-top:10px}.secondary{background:#475569}.danger{background:#b91c1c}
+.empty-state{text-align:center;padding:30px;color:#64748b}.empty-icon{font-size:40px}
+.box-title{display:flex;justify-content:space-between;align-items:center}.box-title h2{margin:0}
+.status-badge{padding:6px 10px;border-radius:20px;background:#e2e8f0;font-size:12px;font-weight:700}
+.location{margin:18px 0;background:#f8fafc;border-radius:10px;padding:15px}.location-row{display:flex;justify-content:space-between;padding:6px 0}.location-label{color:#64748b}.location-value{font-weight:700}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f8fafc;padding:14px;border-radius:10px;text-align:center}.stat-label{font-size:12px;color:#64748b}.stat-value{font-size:23px;font-weight:800;margin-top:4px}
+.progress-section{margin-top:20px}.progress-top{display:flex;justify-content:space-between}.progress-track{height:12px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:8px}.progress-fill{height:100%;background:#1976d2;width:0}
+.function-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.function-button{border:1px solid #e2e8f0;background:#fff;border-radius:12px;padding:18px;text-align:left;cursor:pointer}.function-button:hover{border-color:#1976d2}.function-icon{font-size:25px}.function-title{display:block;font-weight:700;margin-top:8px}.function-description{display:block;color:#64748b;font-size:13px;margin-top:4px}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:1200}
+.modal{background:#fff;width:min(800px,100%);max-height:85vh;border-radius:14px;overflow:hidden}
+.modal.modal-expanded{width:min(950px,96vw);max-height:88vh;display:flex;flex-direction:column}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid #e2e8f0}
+.modal-header h2{margin:0}.modal-close{border:0;background:none;font-size:20px;cursor:pointer}
+.modal-body{padding:20px;overflow:auto}.modal-summary{margin-bottom:15px;color:#475569}
+.box-list{display:grid;gap:8px}.box-row{display:flex;justify-content:space-between;gap:12px;padding:12px;background:#f8fafc;border-radius:8px}
+.box-row strong{min-width:120px}.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.top-btn{border:0;border-radius:8px;padding:9px 12px;background:#fff;color:#1976d2;font-weight:700;cursor:pointer}
+.top-btn.dark{background:#0f172a;color:#fff}
+.modal-export-btn{background:#10b981;color:#fff;border:0;padding:8px 16px;border-radius:8px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:background .15s ease}
+.modal-export-btn:hover{background:#059669}
+.modal-toolbar{padding:12px 20px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.modal-search-wrap{flex:1;min-width:260px;position:relative}
+.modal-search-wrap input{width:100%;height:38px;border:1px solid #cbd5e1;border-radius:8px;padding:0 34px 0 12px;font-size:13px}
+.modal-search-wrap button{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:#94a3b8;cursor:pointer;font-size:14px}
+.modal-toolbar-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.auto-export-label{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#475569;background:#f1f5f9;border:1px solid #e2e8f0;padding:6px 12px;border-radius:6px;cursor:pointer;user-select:none}
+.modal-load-all-btn{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s ease}
+.modal-load-all-btn:hover{background:#1e40af;color:#fff}
+.modal-status-bar{padding:8px 20px;background:#f8fafc;border-bottom:1px solid #f1f5f9;font-size:12px;color:#475569;display:flex;justify-content:space-between;align-items:center}
+.modal-summary-text{font-weight:600}
+.modal-filter-pill{background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700}
+.quick-export-badge{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all .15s ease;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.quick-export-badge:hover{background:#16a34a;color:#fff;border-color:#16a34a;transform:translateY(-1px);box-shadow:0 2px 5px rgba(22,163,74,.25)}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:750px){.card-grid{grid-template-columns:1fr}.function-grid{grid-template-columns:1fr 1fr}.cards{grid-template-columns:repeat(2,1fr)}header{padding:15px}.container{width:92%}}
+@media(max-width:500px){.function-grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
+
+.report-filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:end;margin-bottom:18px}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap}
+.report-actions button{width:auto;flex:1;min-width:150px;margin-top:0}
+.report-summary{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:12px;margin-bottom:18px;font-weight:700;color:#475569}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.report-box{border:1px solid #e2e8f0;border-radius:12px;padding:16px;background:#fff}
+.report-box h3{margin:0 0 12px;color:#1976d2}
+.report-table-wrap{max-height:300px;overflow:auto;border:1px solid #e2e8f0;border-radius:8px}
+.report-table{width:100%;border-collapse:collapse}
+.report-table th{background:#f1f5f9;color:#334155;padding:9px;text-align:left;position:sticky;top:0}
+.report-table td{padding:9px;border-bottom:1px solid #e2e8f0}
+.report-table tr:last-child td{border-bottom:0}
+@media(max-width:750px){.report-filters,.report-grid{grid-template-columns:1fr}.report-actions{grid-column:auto}}
+
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin:28px 0 14px;padding-bottom:8px;border-bottom:1px solid #e2e8f0}
+.section-heading h2{margin:0;font-size:18px;color:#0f172a;display:flex;align-items:center;gap:8px}
+.section-heading .badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:#e0f2fe;color:#0369a1}
+
+.dashboard-tabs{display:flex;gap:12px;margin:24px 0 20px;border-bottom:2px solid #e2e8f0;padding-bottom:0}
+.tab-btn{background:#fff;border:1px solid #e2e8f0;border-bottom:3px solid transparent;padding:12px 22px;font-size:15px;font-weight:700;color:#64748b;cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin-bottom:-2px;border-radius:10px 10px 0 0;transition:all .2s ease}
+.tab-btn:hover{color:#2563eb;background:#f8fafc}
+.tab-btn.active{color:#2563eb;background:#fff;border-color:#cbd5e1 #cbd5e1 transparent;border-bottom:3px solid #2563eb;box-shadow:0 -2px 8px rgba(0,0,0,.04)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* =========================================================
+   LOT STATUS & PROGRESS TRACKER STYLES
+   ========================================================= */
+.lot-tracker-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px;margin-bottom:14px}
+.lot-tracker-filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex:1}
+.lot-tracker-table-wrap{max-height:550px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
+.lot-tracker-table{width:100%;border-collapse:collapse;font-size:13px}
+.lot-tracker-table th{background:#f8fafc;color:#475569;font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;padding:12px 14px;border-bottom:2px solid #e2e8f0;text-align:left;position:sticky;top:0;z-index:10;white-space:nowrap}
+.lot-tracker-table td{padding:12px 14px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.lot-tracker-table tr:hover td{background:#f8fafc}
+.lot-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;transition:all .15s ease;border:1px solid transparent;background:none;font-family:inherit}
+.lot-pill:hover{transform:translateY(-1px);box-shadow:0 2px 5px rgba(0,0,0,.08)}
+.lot-pill-processable{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.lot-pill-pending{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.lot-pill-issue{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.lot-pill-boxes{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}
+.lot-progress-bar{width:100%;min-width:90px;max-width:140px;height:9px;background:#e2e8f0;border-radius:10px;overflow:hidden;display:flex}
+.lot-progress-fill-processable{background:#10b981;height:100%}
+.lot-progress-fill-pending{background:#f59e0b;height:100%}
+.lot-progress-fill-issue{background:#ef4444;height:100%}
+
+/* =========================================================
+   ADMIN FUNCTIONS LEFT HOVER SIDEBAR DRAWER
+   ========================================================= */
+.admin-sidebar-wrapper{
+    position:fixed;
+    top:0;
+    left:0;
+    bottom:0;
+    width:330px;
+    transform:translateX(-330px);
+    transition:transform 0.28s cubic-bezier(0.16,1,0.3,1);
+    z-index:1050;
+    display:flex;
+}
+.admin-sidebar-wrapper:hover,
+.admin-sidebar-wrapper.is-open{
+    transform:translateX(0);
+}
+.admin-sidebar-edge-strip{
+    position:absolute;
+    top:0;
+    left:330px;
+    width:35px;
+    height:100%;
+    cursor:pointer;
+    z-index:1;
+}
+.admin-sidebar-drawer{
+    width:330px;
+    height:100%;
+    background:#ffffff;
+    border-right:1px solid #cbd5e1;
+    box-shadow:8px 0 32px rgba(15,42,64,.18);
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    z-index:2;
+}
+.admin-sidebar-handle{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    left:330px;
+    background:#1976d2;
+    color:#ffffff;
+    padding:16px 9px;
+    border-radius:0 12px 12px 0;
+    box-shadow:4px 2px 14px rgba(25,118,210,.35);
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1.2px;
+    writing-mode:vertical-rl;
+    text-orientation:mixed;
+    transition:background .2s,box-shadow .2s,padding .2s;
+    user-select:none;
+    z-index:1;
+}
+.admin-sidebar-handle .handle-icon{
+    writing-mode:horizontal-tb;
+    font-size:16px;
+    display:inline-block;
+    transition:transform .3s ease;
+}
+.admin-sidebar-handle:hover{
+    background:#1565c0;
+    padding-right:13px;
+    box-shadow:6px 2px 18px rgba(21,101,192,.45);
+}
+.admin-sidebar-wrapper:hover .admin-sidebar-handle .handle-icon,
+.admin-sidebar-wrapper.is-open .admin-sidebar-handle .handle-icon{
+    transform:rotate(90deg);
+}
+.admin-sidebar-header{
+    padding:20px 18px;
+    border-bottom:1px solid #e2e8f0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:linear-gradient(135deg,#f8fafc,#edf2f7);
+}
+.admin-sidebar-close-btn{
+    background:transparent;
+    border:0;
+    font-size:18px;
+    color:#64748b;
+    cursor:pointer;
+    padding:4px 8px;
+    border-radius:6px;
+    line-height:1;
+}
+.admin-sidebar-close-btn:hover{
+    background:#e2e8f0;
+    color:#0f172a;
+}
+.admin-sidebar-content{
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    flex:1;
+    overflow-y:auto;
+    gap:6px;
+}
+.sidebar-user-pill{
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:10px;
+    padding:10px 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:8px;
+}
+.sidebar-section-title{
+    font-size:10px;
+    font-weight:800;
+    color:#64748b;
+    letter-spacing:.8px;
+    margin:10px 0 4px 4px;
+    text-transform:uppercase;
+}
+.sidebar-menu{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+.sidebar-menu-btn{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 12px;
+    background:#ffffff;
+    border:1px solid #e2e8f0;
+    border-radius:10px;
+    text-align:left;
+    cursor:pointer;
+    transition:all .15s ease;
+    width:100%;
+    color:#1e293b;
+}
+.sidebar-menu-btn:hover{
+    background:#eff6ff;
+    border-color:#93c5fd;
+    transform:translateX(3px);
+}
+.sidebar-btn-icon{
+    font-size:18px;
+    width:32px;
+    height:32px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#f1f5f9;
+    border-radius:8px;
+    flex-shrink:0;
+}
+.sidebar-btn-text strong{
+    display:block;
+    font-size:13px;
+    color:#0f172a;
+    font-weight:700;
+}
+.sidebar-btn-text span{
+    display:block;
+    font-size:11px;
+    color:#64748b;
+    margin-top:1px;
+}
+.sidebar-tab-switcher{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+.sidebar-tab-btn{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 12px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:8px;
+    font-size:12px;
+    font-weight:700;
+    color:#475569;
+    cursor:pointer;
+    text-align:left;
+    transition:all .15s ease;
+    width:100%;
+}
+.sidebar-tab-btn:hover{
+    background:#e0f2fe;
+    color:#0369a1;
+    border-color:#bae6fd;
+}
+.sidebar-logout-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    padding:11px;
+    background:#fef2f2;
+    border:1px solid #fecaca;
+    border-radius:9px;
+    color:#dc2626;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    transition:all .15s ease;
+}
+.sidebar-logout-btn:hover{
+    background:#fee2e2;
+    border-color:#fca5a5;
+}
+
+/* Staff Activity Roster Styles */
+@keyframes livePulse{
+    0%,100%{transform:scale(1);opacity:1}
+    50%{transform:scale(1.3);opacity:0.6}
+}
+.tab-badge{
+    background:#16a34a;
+    color:#fff;
+    font-size:11px;
+    font-weight:800;
+    padding:2px 7px;
+    border-radius:12px;
+    margin-left:5px;
+}
+.staff-filter-btn{
+    border:1px solid #cbd5e1;
+    background:#f8fafc;
+    color:#475569;
+    padding:7px 14px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+    transition:all .15s ease;
+}
+.staff-filter-btn:hover{
+    background:#e2e8f0;
+    color:#1e293b;
+}
+.staff-filter-btn.active{
+    background:#1976d2;
+    color:#fff;
+    border-color:#1976d2;
+}
+.staff-roster-wrap{
+    overflow-x:auto;
+    border:1px solid #e2e8f0;
+    border-radius:10px;
+}
+.staff-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+}
+.staff-table th{
+    background:#f1f5f9;
+    color:#334155;
+    padding:12px 14px;
+    text-align:left;
+    font-weight:700;
+    border-bottom:2px solid #e2e8f0;
+}
+.staff-table td{
+    padding:13px 14px;
+    border-bottom:1px solid #e2e8f0;
+    vertical-align:middle;
+}
+.staff-table tr:last-child td{border-bottom:0}
+.staff-table tr:hover{background:#f8fafc}
+.staff-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:4px 10px;
+    border-radius:14px;
+    font-size:11px;
+    font-weight:700;
+    white-space:nowrap;
+}
+.staff-badge.online{
+    background:#dcfce7;
+    color:#15803d;
+    border:1px solid #bbf7d0;
+}
+.staff-badge.working{
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #bfdbfe;
+}
+.staff-badge.today{
+    background:#fef3c7;
+    color:#92400e;
+    border:1px solid #fde68a;
+}
+.staff-badge.offline{
+    background:#f1f5f9;
+    color:#64748b;
+    border:1px solid #e2e8f0;
+}
+.staff-pulse-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#22c55e;
+    box-shadow:0 0 6px #22c55e;
+    display:inline-block;
+    animation:livePulse 2s infinite;
+}
+.station-tag{
+    display:inline-block;
+    background:#f8fafc;
+    border:1px solid #cbd5e1;
+    border-radius:6px;
+    padding:3px 8px;
+    font-size:11px;
+    font-weight:600;
+    color:#1e293b;
+    margin-top:3px;
+}
+
+/* User Approvals & Staff Accounts Styling */
+.approvals-card{
+    background:#ffffff;
+    border-radius:12px;
+    border:1px solid #e2e8f0;
+    box-shadow:0 4px 16px rgba(0,0,0,0.06);
+    padding:24px;
+    margin-bottom:24px;
+}
+.pending-alert-banner{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:#fffbeb;
+    border:1px solid #fde68a;
+    border-radius:10px;
+    padding:14px 18px;
+    margin-bottom:20px;
+    color:#92400e;
+    font-size:13px;
+    font-weight:500;
+}
+.pending-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:16px;
+}
+.pending-user-card{
+    background:#ffffff;
+    border:1px solid #fde68a;
+    border-left:5px solid #f59e0b;
+    border-radius:10px;
+    padding:16px 18px;
+    box-shadow:0 2px 10px rgba(245,158,11,0.08);
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    transition:transform .15s ease,box-shadow .15s ease;
+}
+.pending-user-card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 6px 18px rgba(245,158,11,0.15);
+}
+.user-avatar-circle{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#e0f2fe,#bae6fd);
+    color:#0369a1;
+    font-weight:800;
+    font-size:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    border:2px solid #fff;
+    box-shadow:0 2px 6px rgba(0,0,0,0.08);
+}
+.btn-approve{
+    background:#16a34a;
+    color:#fff;
+    border:0;
+    border-radius:8px;
+    padding:8px 14px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    transition:all .15s ease;
+}
+.btn-approve:hover{
+    background:#15803d;
+    box-shadow:0 4px 12px rgba(22,163,74,0.25);
+}
+.btn-reject{
+    background:#fef2f2;
+    color:#dc2626;
+    border:1px solid #fecaca;
+    border-radius:8px;
+    padding:8px 14px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    transition:all .15s ease;
+}
+.btn-reject:hover{
+    background:#fee2e2;
+    border-color:#fca5a5;
+}
+.btn-action-small{
+    padding:6px 12px;
+    font-size:12px;
+    font-weight:700;
+    border-radius:6px;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:all .15s ease;
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+}
+.role-select-input{
+    height:36px;
+    padding:0 10px;
+    border:1px solid #cbd5e1;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:600;
+    background:#fff;
+    color:#0f172a;
+}
+
+/* =========================================================
+   STAFF OUTPUT LEADERBOARD & BEST SCANNERS PODIUM STYLES
+   ========================================================= */
+.staff-leaderboard-card{
+    background:#ffffff;
+    border-radius:14px;
+    border:1px solid #e2e8f0;
+    box-shadow:0 6px 20px rgba(0,0,0,0.06);
+    padding:24px;
+}
+.leaderboard-toggle-group{
+    display:inline-flex;
+    background:#f1f5f9;
+    padding:4px;
+    border-radius:10px;
+    border:1px solid #e2e8f0;
+}
+.leaderboard-toggle-btn{
+    border:0;
+    background:transparent;
+    padding:8px 16px;
+    font-size:12px;
+    font-weight:800;
+    color:#475569;
+    border-radius:8px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    transition:all .18s ease;
+}
+.leaderboard-toggle-btn.active{
+    background:#ffffff;
+    color:#1976d2;
+    box-shadow:0 2px 6px rgba(0,0,0,0.08);
+}
+.leaderboard-station-select{
+    height:38px;
+    padding:0 12px;
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+    font-size:12px;
+    font-weight:700;
+    background:#ffffff;
+    color:#1e293b;
+    cursor:pointer;
+}
+.leaderboard-podium-grid{
+    display:grid;
+    grid-template-columns:1fr 1.18fr 1fr;
+    gap:16px;
+    align-items:end;
+    margin-top:20px;
+}
+@media(max-width:850px){
+    .leaderboard-podium-grid{
+        grid-template-columns:1fr;
+    }
+}
+.podium-card{
+    position:relative;
+    border-radius:16px;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    text-align:center;
+    transition:transform .2s ease, box-shadow .2s ease;
+    border:2px solid transparent;
+}
+.podium-card:hover{
+    transform:translateY(-3px);
+}
+/* 1st Place Gold Champion */
+.podium-card.gold{
+    background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #fde68a 100%);
+    border-color:#f59e0b;
+    box-shadow:0 10px 25px rgba(245,158,11,0.22);
+    order:2;
+    padding:26px 22px;
+}
+@media(max-width:850px){
+    .podium-card.gold{
+        order:1;
+    }
+}
+/* 2nd Place Silver */
+.podium-card.silver{
+    background:linear-gradient(135deg, #f8fafc 0%, #f1f5f9 60%, #e2e8f0 100%);
+    border-color:#94a3b8;
+    box-shadow:0 6px 18px rgba(100,116,139,0.12);
+    order:1;
+}
+@media(max-width:850px){
+    .podium-card.silver{
+        order:2;
+    }
+}
+/* 3rd Place Bronze */
+.podium-card.bronze{
+    background:linear-gradient(135deg, #fff7ed 0%, #ffedd5 60%, #fed7aa 100%);
+    border-color:#ea580c;
+    box-shadow:0 6px 18px rgba(234,88,12,0.12);
+    order:3;
+}
+.podium-trophy-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:4px 14px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    margin:0 auto 12px;
+}
+.podium-card.gold .podium-trophy-badge{
+    background:#78350f;
+    color:#fef3c7;
+    border:1px solid #fde68a;
+    box-shadow:0 2px 8px rgba(120,53,15,0.2);
+}
+.podium-card.silver .podium-trophy-badge{
+    background:#334155;
+    color:#f8fafc;
+    border:1px solid #cbd5e1;
+}
+.podium-card.bronze .podium-trophy-badge{
+    background:#7c2d12;
+    color:#ffedd5;
+    border:1px solid #fed7aa;
+}
+.podium-avatar{
+    width:64px;
+    height:64px;
+    border-radius:50%;
+    margin:0 auto 10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    font-weight:900;
+    border:3px solid #fff;
+    box-shadow:0 4px 12px rgba(0,0,0,0.12);
+    overflow:hidden;
+    flex-shrink:0;
+    background:#e0f2fe;
+    color:#0369a1;
+}
+.podium-card.gold .podium-avatar{
+    width:78px;
+    height:78px;
+    font-size:26px;
+    border-color:#f59e0b;
+    box-shadow:0 0 0 3px #fef3c7, 0 8px 18px rgba(245,158,11,0.3);
+}
+.podium-name{
+    font-size:16px;
+    font-weight:900;
+    color:#0f172a;
+    line-height:1.2;
+}
+.podium-card.gold .podium-name{
+    font-size:19px;
+    color:#78350f;
+}
+.podium-username{
+    font-size:12px;
+    color:#64748b;
+    margin-top:2px;
+}
+.podium-count-wrap{
+    margin:14px 0 10px;
+}
+.podium-count{
+    font-size:32px;
+    font-weight:900;
+    line-height:1;
+}
+.podium-card.gold .podium-count{
+    font-size:42px;
+    color:#92400e;
+    text-shadow:0 1px 2px rgba(255,255,255,0.5);
+}
+.podium-card.silver .podium-count{
+    color:#1e293b;
+}
+.podium-card.bronze .podium-count{
+    color:#9a3412;
+}
+.podium-count-unit{
+    font-size:11px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    margin-top:4px;
+    display:block;
+    color:#64748b;
+}
+.podium-breakdown-row{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:5px;
+    margin-top:10px;
+}
+.podium-chip{
+    font-size:10.5px;
+    font-weight:800;
+    padding:3px 8px;
+    border-radius:6px;
+    background:rgba(255,255,255,0.7);
+    border:1px solid rgba(0,0,0,0.06);
+    color:#334155;
+}
+.podium-share-bar-wrap{
+    margin-top:12px;
+    background:rgba(0,0,0,0.06);
+    border-radius:10px;
+    height:7px;
+    overflow:hidden;
+}
+.podium-share-bar-fill{
+    height:100%;
+    border-radius:10px;
+    background:#f59e0b;
+}
+.podium-empty-notice{
+    text-align:center;
+    padding:35px 20px;
+    background:#f8fafc;
+    border:2px dashed #cbd5e1;
+    border-radius:14px;
+    color:#64748b;
+}
+
+/* Rank badges in Roster Table */
+.rank-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    padding:4px 10px;
+    border-radius:14px;
+    font-size:12px;
+    font-weight:900;
+    white-space:nowrap;
+}
+.rank-badge.rank-1{
+    background:#fef3c7;
+    color:#92400e;
+    border:1.5px solid #f59e0b;
+    box-shadow:0 2px 6px rgba(245,158,11,0.25);
+}
+.rank-badge.rank-2{
+    background:#f1f5f9;
+    color:#334155;
+    border:1.5px solid #94a3b8;
+}
+.rank-badge.rank-3{
+    background:#ffedd5;
+    color:#9a3412;
+    border:1.5px solid #ea580c;
+}
+.rank-badge.rank-other{
+    background:#f8fafc;
+    color:#64748b;
+    border:1px solid #cbd5e1;
+}
+
+/* Station Breakdown Pills */
+.breakdown-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    font-size:10.5px;
+    font-weight:700;
+    padding:2px 7px;
+    border-radius:5px;
+    margin:2px;
+    white-space:nowrap;
+}
+.breakdown-pill.pill-book{
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #bfdbfe;
+}
+.breakdown-pill.pill-journal{
+    background:#ecfdf5;
+    color:#065f46;
+    border:1px solid #a7f3d0;
+}
+.breakdown-pill.pill-rebox{
+    background:#fef3c7;
+    color:#92400e;
+    border:1px solid #fde68a;
+}
+.breakdown-pill.pill-jrebox{
+    background:#f0fdf4;
+    color:#15803d;
+    border:1px solid #bbf7d0;
+}
+
+/* Speed & Performance Badges */
+.speed-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:3px 8px;
+    border-radius:12px;
+    font-size:11px;
+    font-weight:800;
+    white-space:nowrap;
+}
+.speed-badge.fastest{
+    background:#fef3c7;
+    color:#92400e;
+    border:1px solid #f59e0b;
+    box-shadow:0 1px 4px rgba(245,158,11,0.2);
+}
+.speed-badge.high{
+    background:#eff6ff;
+    color:#1d4ed8;
+    border:1px solid #bfdbfe;
+}
+.speed-badge.average{
+    background:#f1f5f9;
+    color:#475569;
+    border:1px solid #cbd5e1;
+}
+.speed-badge.slowest{
+    background:#fff1f2;
+    color:#e11d48;
+    border:1px solid #fecdd3;
+}
+.sortable-th{
+    cursor:pointer;
+    user-select:none;
+    transition:background .15s ease, color .15s ease;
+}
+.sortable-th:hover{
+    background:#e2e8f0 !important;
+    color:#1976d2 !important;
+}
+body.dark-theme .sortable-th:hover{
+    background:#1e293b !important;
+    color:#60a5fa !important;
+}
+body.dark-theme .speed-badge.fastest{
+    background:rgba(245,158,11,0.2) !important;
+    color:#fde047 !important;
+    border-color:#f59e0b !important;
+}
+body.dark-theme .speed-badge.high{
+    background:rgba(59,130,246,0.2) !important;
+    color:#93c5fd !important;
+    border-color:#3b82f6 !important;
+}
+body.dark-theme .speed-badge.average{
+    background:rgba(100,116,139,0.2) !important;
+    color:#cbd5e1 !important;
+    border-color:#475569 !important;
+}
+body.dark-theme .speed-badge.slowest{
+    background:rgba(244,63,94,0.2) !important;
+    color:#fda4af !important;
+    border-color:#f43f5e !important;
+}
+
+/* Time Range & Shift Adjustment Toolbar Styles */
+.time-adjustment-panel{
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:12px;
+    padding:14px 18px;
+    margin-top:14px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+body.dark-theme .time-adjustment-panel{
+    background:#1e293b;
+    border-color:#334155;
+}
+.time-filter-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+.time-input-group{
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+.time-input-group label{
+    font-size:11.5px;
+    font-weight:800;
+    color:#475569;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    white-space:nowrap;
+}
+body.dark-theme .time-input-group label{
+    color:#94a3b8;
+}
+.time-input-group input[type="datetime-local"]{
+    height:36px;
+    padding:0 10px;
+    border:1px solid #cbd5e1;
+    border-radius:8px;
+    font-size:12px;
+    font-weight:600;
+    background:#fff;
+    color:#0f172a;
+    outline:none;
+}
+body.dark-theme .time-input-group input[type="datetime-local"]{
+    background:#0f172a;
+    border-color:#475569;
+    color:#f1f5f9;
+}
+.time-preset-btn{
+    border:1px solid #cbd5e1;
+    background:#fff;
+    color:#334155;
+    padding:6px 12px;
+    border-radius:8px;
+    font-size:11.5px;
+    font-weight:700;
+    cursor:pointer;
+    transition:all .15s ease;
+    white-space:nowrap;
+}
+.time-preset-btn:hover{
+    background:#e0f2fe;
+    color:#0369a1;
+    border-color:#bae6fd;
+}
+.time-preset-btn.active{
+    background:#1976d2;
+    color:#fff;
+    border-color:#1976d2;
+    box-shadow:0 1px 4px rgba(25,118,210,0.3);
+}
+body.dark-theme .time-preset-btn{
+    background:#0f172a;
+    border-color:#475569;
+    color:#cbd5e1;
+}
+body.dark-theme .time-preset-btn:hover{
+    background:#1e3a8a;
+    color:#93c5fd;
+    border-color:#3b82f6;
+}
+body.dark-theme .time-preset-btn.active{
+    background:#2563eb;
+    color:#fff;
+    border-color:#2563eb;
+}
+.time-summary-banner{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#eff6ff;
+    border:1px solid #bfdbfe;
+    border-radius:8px;
+    padding:8px 14px;
+    font-size:12px;
+    font-weight:600;
+    color:#1e40af;
+    flex-wrap:wrap;
+    gap:8px;
+}
+body.dark-theme .time-summary-banner{
+    background:rgba(30,58,138,0.25);
+    border-color:#1e40af;
+    color:#93c5fd;
+}
+.time-meta-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    font-size:11px;
+    font-weight:700;
+    padding:2px 7px;
+    border-radius:6px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    color:#334155;
+    white-space:nowrap;
+}
+body.dark-theme .time-meta-badge{
+    background:#0f172a;
+    border-color:#334155;
+    color:#cbd5e1;
+}
+
+/* =========================================================
+   BOOK SEARCH STATUS WORKSTATION STYLES
+   ========================================================= */
+.book-search-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+@media(max-width:900px){
+    .book-search-grid{
+        grid-template-columns:1fr;
+    }
+}
+.book-journey{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:relative;
+    margin:18px 0;
+    padding:0 8px;
+}
+.book-journey::before{
+    content:"";
+    position:absolute;
+    top:16px;
+    left:24px;
+    right:24px;
+    height:3px;
+    background:#e2e8f0;
+    z-index:1;
+}
+.journey-step{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    position:relative;
+    z-index:2;
+    text-align:center;
+}
+.journey-dot{
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    background:#f1f5f9;
+    border:2px solid #cbd5e1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:13px;
+    font-weight:800;
+    color:#64748b;
+    transition:all .2s ease;
+}
+.journey-step.done .journey-dot{
+    background:#dcfce7;
+    border-color:#16a34a;
+    color:#15803d;
+}
+.journey-step.active .journey-dot{
+    background:#eff6ff;
+    border-color:#1976d2;
+    color:#1976d2;
+    box-shadow:0 0 0 4px rgba(25,118,210,.15);
+}
+.journey-step.issue .journey-dot{
+    background:#fef2f2;
+    border-color:#dc2626;
+    color:#dc2626;
+}
+.journey-label{
+    font-size:11px;
+    font-weight:700;
+    color:#64748b;
+    white-space:nowrap;
+}
+.journey-step.done .journey-label{
+    color:#15803d;
+}
+.journey-step.active .journey-label{
+    color:#1976d2;
+    font-weight:800;
+}
+.journey-step.issue .journey-label{
+    color:#dc2626;
+    font-weight:800;
+}
+.recent-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:3px 10px;
+    background:#f1f5f9;
+    border:1px solid #cbd5e1;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:700;
+    color:#334155;
+    cursor:pointer;
+    transition:all .15s ease;
+}
+.recent-chip:hover{
+    background:#e0f2fe;
+    color:#0369a1;
+    border-color:#bae6fd;
+}
+.quick-action-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 14px;
+    border-radius:8px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:all .15s ease;
+}
+
+/* =========================================================
+   DARK MODE TOGGLE SWITCH & SETTINGS WORKSTATION STYLES
+   ========================================================= */
+.theme-switch{
+    position:relative;
+    display:inline-block;
+    width:50px;
+    height:26px;
+    flex-shrink:0;
+}
+.theme-switch input{
+    opacity:0;
+    width:0;
+    height:0;
+}
+.theme-slider{
+    position:absolute;
+    cursor:pointer;
+    inset:0;
+    background-color:#cbd5e1;
+    transition:.25s cubic-bezier(0.4,0,0.2,1);
+    border-radius:26px;
+}
+.theme-slider:before{
+    position:absolute;
+    content:"";
+    height:20px;
+    width:20px;
+    left:3px;
+    bottom:3px;
+    background-color:#ffffff;
+    transition:.25s cubic-bezier(0.4,0,0.2,1);
+    border-radius:50%;
+    box-shadow:0 2px 5px rgba(0,0,0,.25);
+}
+.theme-switch input:checked + .theme-slider{
+    background-color:#3b82f6;
+}
+.theme-switch input:checked + .theme-slider:before{
+    transform:translateX(24px);
+}
+
+.theme-preview-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+    margin-top:16px;
+}
+@media(max-width:750px){
+    .theme-preview-grid{
+        grid-template-columns:1fr;
+    }
+}
+.theme-card{
+    border:2px solid #e2e8f0;
+    border-radius:12px;
+    padding:18px;
+    cursor:pointer;
+    transition:all .2s ease;
+    background:#ffffff;
+    position:relative;
+}
+.theme-card:hover{
+    border-color:#93c5fd;
+    transform:translateY(-2px);
+    box-shadow:0 6px 18px rgba(0,0,0,.08);
+}
+.theme-card.selected-theme-card{
+    border-color:#3b82f6;
+    box-shadow:0 0 0 3px rgba(59,130,246,.25);
+}
+.theme-card-preview{
+    height:72px;
+    border-radius:8px;
+    margin-bottom:12px;
+    border:1px solid #cbd5e1;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+}
+.theme-card-preview-header{
+    height:20px;
+    display:flex;
+    align-items:center;
+    padding:0 8px;
+    gap:5px;
+}
+.theme-card-preview-body{
+    flex:1;
+    padding:6px;
+    display:flex;
+    gap:6px;
+}
+.theme-card-preview-box{
+    flex:1;
+    border-radius:4px;
+}
+.sidebar-theme-card{
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:10px;
+    padding:12px;
+    margin-bottom:10px;
+    transition:background .2s,border-color .2s;
+}
+
+/* =========================================================
+   DARK THEME STYLES (COMPREHENSIVE WORKSTATION OVERRIDES)
+   ========================================================= */
+body.dark-theme{
+    background:#060b17 !important;
+    color:#f0f6ff !important;
+}
+
+body.dark-theme header{
+    background:linear-gradient(135deg, #050a16 0%, #0a1329 55%, #0f1e3d 100%) !important;
+    border-bottom:1px solid rgba(0, 210, 255, 0.25) !important;
+    box-shadow:0 4px 20px rgba(0,0,0,.65), 0 1px 0 rgba(0, 210, 255, 0.15) !important;
+}
+
+body.dark-theme h1,
+body.dark-theme h2,
+body.dark-theme h3,
+body.dark-theme .section-heading h2{
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .subtitle{
+    color:#8ea4c8 !important;
+}
+
+body.dark-theme .section-heading{
+    border-bottom-color:#1e3360 !important;
+}
+
+body.dark-theme .section-heading .badge{
+    background:rgba(0, 210, 255, 0.15) !important;
+    color:#00e5ff !important;
+    border:1px solid rgba(0, 210, 255, 0.35) !important;
+}
+
+body.dark-theme .top-btn{
+    background:#0d172e !important;
+    color:#00d2ff !important;
+    border:1px solid #1e3360 !important;
+}
+
+body.dark-theme .top-btn:hover{
+    background:#142247 !important;
+    color:#ffffff !important;
+    border-color:#00d2ff !important;
+    box-shadow:0 0 12px rgba(0, 210, 255, 0.3) !important;
+}
+
+body.dark-theme .top-btn.dark{
+    background:#070e1e !important;
+    color:#f0f6ff !important;
+    border:1px solid #1e3360 !important;
+}
+
+body.dark-theme .top-btn.dark:hover{
+    background:#0d172e !important;
+    border-color:#00d2ff !important;
+}
+
+/* Dashboard Navigation Tabs */
+body.dark-theme .dashboard-tabs{
+    border-bottom-color:#1e3360 !important;
+}
+
+body.dark-theme .tab-btn{
+    background:#0a1224 !important;
+    border-color:#1e3360 !important;
+    color:#8ea4c8 !important;
+}
+
+body.dark-theme .tab-btn:hover{
+    background:#111d38 !important;
+    color:#00d2ff !important;
+    border-color:#00d2ff !important;
+}
+
+body.dark-theme .tab-btn.active{
+    background:#0d172e !important;
+    border-color:#1e3360 #1e3360 transparent !important;
+    border-bottom:3px solid #00d2ff !important;
+    color:#00d2ff !important;
+    box-shadow:0 -2px 10px rgba(0, 210, 255, 0.25) !important;
+}
+
+/* Status Cards & Pipeline Workstations */
+body.dark-theme .status-card{
+    background:#0d172e !important;
+    border-color:#1e3360 !important;
+    box-shadow:0 4px 18px rgba(0,0,0,.6) !important;
+}
+
+body.dark-theme .status-card:hover{
+    border-color:#00d2ff !important;
+    transform:translateY(-2px);
+    box-shadow:0 8px 26px rgba(0,0,0,.7), 0 0 16px rgba(0, 210, 255, 0.22) !important;
+}
+
+body.dark-theme .status-number{
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .status-label{
+    color:#cbd8ec !important;
+}
+
+body.dark-theme .status-hint{
+    color:#8ea4c8 !important;
+}
+
+body.dark-theme .card,
+body.dark-theme .approvals-card,
+body.dark-theme .report-box{
+    background:#0d172e !important;
+    border-color:#1e3360 !important;
+    color:#cbd8ec !important;
+    box-shadow:0 5px 20px rgba(0,0,0,.6) !important;
+}
+
+body.dark-theme .card-header p{
+    color:#8ea4c8 !important;
+}
+
+/* Form Controls & Inputs */
+body.dark-theme label,
+body.dark-theme .form-group label{
+    color:#cbd8ec !important;
+}
+
+body.dark-theme select,
+body.dark-theme input[type="text"],
+body.dark-theme textarea{
+    background:#070e1e !important;
+    border-color:#1e3360 !important;
+    color:#f0f6ff !important;
+}
+
+body.dark-theme select:focus,
+body.dark-theme input[type="text"]:focus,
+body.dark-theme textarea:focus{
+    border-color:#00d2ff !important;
+    box-shadow:0 0 0 3px rgba(0,210,255,.25), 0 0 12px rgba(0, 210, 255, 0.2) !important;
+}
+
+body.dark-theme select:disabled,
+body.dark-theme input:disabled{
+    background:#0a1224 !important;
+    color:#5c7399 !important;
+    border-color:#1e3360 !important;
+}
+
+body.dark-theme select option{
+    background:#070e1e !important;
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .location{
+    background:#070e1e !important;
+    border:1px solid #1e3360 !important;
+}
+
+body.dark-theme .location-label{
+    color:#8ea4c8 !important;
+}
+
+body.dark-theme .location-value{
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .stats-grid .stat{
+    background:#070e1e !important;
+    border:1px solid #1e3360 !important;
+}
+
+body.dark-theme .stat-label{
+    color:#8ea4c8 !important;
+}
+
+body.dark-theme .stat-value{
+    color:#00d2ff !important;
+    text-shadow:0 0 12px rgba(0, 210, 255, 0.35);
+}
+
+body.dark-theme .progress-top{
+    color:#cbd8ec !important;
+}
+
+body.dark-theme .progress-track{
+    background:#142247 !important;
+}
+
+body.dark-theme .status-badge{
+    background:#142247 !important;
+    color:#00d2ff !important;
+    border:1px solid #1e3360 !important;
+}
+
+body.dark-theme .empty-state{
+    color:#8ea4c8 !important;
+}
+
+/* Tables Across Dashboards */
+body.dark-theme .report-table-wrap,
+body.dark-theme .staff-roster-wrap{
+    border-color:#1e3360 !important;
+    background:#070e1e !important;
+}
+
+body.dark-theme .report-table,
+body.dark-theme .staff-table{
+    background:#070e1e !important;
+}
+
+body.dark-theme .report-table th,
+body.dark-theme .staff-table th{
+    background:#081124 !important;
+    color:#00d2ff !important;
+    border-bottom:2px solid #1e3360 !important;
+    text-shadow:0 0 8px rgba(0, 210, 255, 0.25);
+}
+
+body.dark-theme .report-table td,
+body.dark-theme .staff-table td{
+    border-bottom:1px solid #142244 !important;
+    color:#cbd8ec !important;
+}
+
+body.dark-theme .report-table tr:hover td,
+body.dark-theme .staff-table tr:hover td,
+body.dark-theme .staff-table tr:hover{
+    background:rgba(0,210,255,.07) !important;
+}
+
+body.dark-theme .lot-tracker-toolbar,
+body.dark-theme .lot-tracker-table-wrap{
+    background:#070e1e !important;
+    border-color:#1e3360 !important;
+}
+body.dark-theme .lot-tracker-table{
+    background:#070e1e !important;
+}
+body.dark-theme .lot-tracker-table th{
+    background:#081124 !important;
+    color:#00d2ff !important;
+    border-bottom:2px solid #1e3360 !important;
+}
+body.dark-theme .lot-tracker-table td{
+    border-bottom:1px solid #142244 !important;
+    color:#cbd8ec !important;
+}
+body.dark-theme .lot-tracker-table tr:hover td{
+    background:rgba(0,210,255,.07) !important;
+}
+body.dark-theme .lot-pill-processable{
+    background:rgba(16,185,129,.18) !important;
+    color:#6ee7b7 !important;
+    border-color:rgba(16,185,129,.4) !important;
+}
+body.dark-theme .lot-pill-pending{
+    background:rgba(245,158,11,.18) !important;
+    color:#fcd34d !important;
+    border-color:rgba(245,158,11,.4) !important;
+}
+body.dark-theme .lot-pill-issue{
+    background:rgba(239,68,68,.18) !important;
+    color:#fca5a5 !important;
+    border-color:rgba(239,68,68,.4) !important;
+}
+body.dark-theme .lot-pill-boxes{
+    background:rgba(0,210,255,.15) !important;
+    color:#00e5ff !important;
+    border-color:rgba(0,210,255,.35) !important;
+}
+
+/* Modals & Popups */
+body.dark-theme .modal{
+    background:#0d172e !important;
+    color:#f0f6ff !important;
+    border:1px solid #1e3360 !important;
+    box-shadow:0 25px 60px rgba(0,0,0,.85), 0 0 24px rgba(0, 210, 255, 0.15) !important;
+}
+
+body.dark-theme .modal-header{
+    background:#070e1e !important;
+    border-bottom:1px solid #1e3360 !important;
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .modal-close{
+    color:#8ea4c8 !important;
+}
+
+body.dark-theme .modal-close:hover{
+    color:#00d2ff !important;
+}
+
+body.dark-theme .modal-toolbar{
+    background:#0a1224 !important;
+    border-bottom:1px solid #1e3360 !important;
+}
+
+body.dark-theme .modal-search-wrap input{
+    background:#070e1e !important;
+    border-color:#1e3360 !important;
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .modal-status-bar{
+    background:#070e1e !important;
+    border-bottom:1px solid #1e3360 !important;
+    color:#8ea4c8 !important;
+}
+
+body.dark-theme .box-row{
+    background:#070e1e !important;
+    border:1px solid #1e3360 !important;
+    color:#cbd8ec !important;
+}
+
+body.dark-theme .box-row strong{
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .auto-export-label{
+    background:#070e1e !important;
+    border-color:#1e3360 !important;
+    color:#cbd8ec !important;
+}
+
+body.dark-theme .modal-load-all-btn{
+    background:rgba(0,210,255,.15) !important;
+    color:#00e5ff !important;
+    border-color:rgba(0,210,255,.4) !important;
+}
+
+body.dark-theme .modal-load-all-btn:hover{
+    background:#0284c7 !important;
+    color:#fff !important;
+}
+
+/* Admin Hover Sidebar Drawer */
+body.dark-theme .admin-sidebar-drawer{
+    background:#0d172e !important;
+    border-right-color:#1e3360 !important;
+    color:#f0f6ff !important;
+    box-shadow:8px 0 35px rgba(0,0,0,.75) !important;
+}
+
+body.dark-theme .admin-sidebar-header{
+    background:linear-gradient(135deg,#070e1e,#0d172e) !important;
+    border-bottom-color:#1e3360 !important;
+}
+
+body.dark-theme .admin-sidebar-header h3{
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .admin-sidebar-close-btn{
+    color:#8ea4c8 !important;
+}
+
+body.dark-theme .admin-sidebar-close-btn:hover{
+    background:#142247 !important;
+    color:#00d2ff !important;
+}
+
+body.dark-theme .sidebar-user-pill{
+    background:#070e1e !important;
+    border-color:#1e3360 !important;
+}
+
+body.dark-theme #sidebarUserName{
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .sidebar-section-title{
+    color:#00d2ff !important;
+    letter-spacing:0.8px;
+}
+
+body.dark-theme .sidebar-menu-btn{
+    background:#070e1e !important;
+    border-color:#1e3360 !important;
+    color:#cbd8ec !important;
+}
+
+body.dark-theme .sidebar-menu-btn:hover{
+    background:#111d38 !important;
+    border-color:#00d2ff !important;
+    color:#00d2ff !important;
+}
+
+body.dark-theme .sidebar-btn-icon{
+    background:#0a1224 !important;
+}
+
+body.dark-theme .sidebar-btn-text strong{
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .sidebar-btn-text span{
+    color:#8ea4c8 !important;
+}
+
+body.dark-theme .sidebar-tab-btn{
+    background:#070e1e !important;
+    border-color:#1e3360 !important;
+    color:#cbd8ec !important;
+}
+
+body.dark-theme .sidebar-tab-btn:hover{
+    background:#111d38 !important;
+    color:#00d2ff !important;
+    border-color:#00d2ff !important;
+}
+
+body.dark-theme .sidebar-theme-card{
+    background:#070e1e !important;
+    border-color:#1e3360 !important;
+}
+
+body.dark-theme .sidebar-theme-card strong{
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .sidebar-theme-card span{
+    color:#8ea4c8 !important;
+}
+
+/* Book Search, Chips, Filters & Approvals */
+body.dark-theme .journey-dot{
+    background:#070e1e !important;
+    border-color:#1e3360 !important;
+    color:#8ea4c8 !important;
+}
+
+body.dark-theme .journey-label{
+    color:#8ea4c8 !important;
+}
+
+body.dark-theme .recent-chip{
+    background:#070e1e !important;
+    border-color:#1e3360 !important;
+    color:#8ea4c8 !important;
+}
+
+body.dark-theme .recent-chip:hover{
+    background:#111d38 !important;
+    color:#00d2ff !important;
+    border-color:#00d2ff !important;
+    box-shadow:0 0 10px rgba(0,210,255,0.25) !important;
+}
+
+body.dark-theme .station-tag{
+    background:#070e1e !important;
+    border-color:#1e3360 !important;
+    color:#cbd8ec !important;
+}
+
+body.dark-theme .staff-filter-btn{
+    background:#070e1e !important;
+    border-color:#1e3360 !important;
+    color:#8ea4c8 !important;
+}
+
+body.dark-theme .staff-filter-btn:hover{
+    background:#142247 !important;
+    color:#00d2ff !important;
+    border-color:#00d2ff !important;
+}
+
+body.dark-theme .staff-filter-btn.active{
+    background:linear-gradient(135deg, #0284c7 0%, #00d2ff 100%) !important;
+    color:#050a16 !important;
+    font-weight:900 !important;
+    border-color:#00d2ff !important;
+    box-shadow:0 2px 10px rgba(0,210,255,0.4) !important;
+}
+
+body.dark-theme .staff-badge.offline{
+    background:#070e1e !important;
+    color:#5c7399 !important;
+    border-color:#1e3360 !important;
+}
+
+body.dark-theme .pending-user-card{
+    background:#0d172e !important;
+    border-color:#92400e !important;
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .pending-alert-banner{
+    background:#422006 !important;
+    border-color:#854d0e !important;
+    color:#fed7aa !important;
+}
+
+body.dark-theme .role-select-input{
+    background:#070e1e !important;
+    border-color:#1e3360 !important;
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .quick-export-badge{
+    background:#064e3b !important;
+    color:#6ee7b7 !important;
+    border-color:#047857 !important;
+}
+
+body.dark-theme .quick-export-badge:hover{
+    background:#059669 !important;
+    color:#ffffff !important;
+}
+
+body.dark-theme .theme-card{
+    background:#0d172e !important;
+    border-color:#1e3360 !important;
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .theme-card:hover{
+    border-color:#00d2ff !important;
+    box-shadow:0 0 14px rgba(0,210,255,0.25) !important;
+}
+
+body.dark-theme .theme-card.selected-theme-card{
+    border-color:#00d2ff !important;
+    box-shadow:0 0 0 3px rgba(0,210,255,.35), 0 0 16px rgba(0,210,255,0.25) !important;
+}
+
+body.dark-theme .function-button{
+    background:#0d172e !important;
+    border-color:#1e3360 !important;
+}
+
+body.dark-theme .function-button:hover{
+    border-color:#00d2ff !important;
+    box-shadow:0 0 14px rgba(0,210,255,0.2) !important;
+}
+
+body.dark-theme .function-title{
+    color:#f0f6ff !important;
+}
+
+body.dark-theme .btn-action-small{
+    background:#0d172e !important;
+    color:#cbd8ec !important;
+    border-color:#1e3360 !important;
+}
+
+body.dark-theme .btn-action-small:hover{
+    background:#142247 !important;
+    color:#00d2ff !important;
+    border-color:#00d2ff !important;
+}
+
+body.dark-theme .top-btn{
+    background:#0d172e !important;
+    color:#00d2ff !important;
+    border-color:#1e3360 !important;
+}
+
+body.dark-theme .top-btn:hover{
+    background:#142247 !important;
+    color:#ffffff !important;
+    border-color:#00d2ff !important;
+    box-shadow:0 0 12px rgba(0,210,255,0.3) !important;
+}
+
+/* =========================================================
+   COMPREHENSIVE HIGH-CONTRAST FONT VISIBILITY OVERRIDES
+   ========================================================= */
+body.dark-theme strong,
+body.dark-theme b,
+body.dark-theme th,
+body.dark-theme h1,
+body.dark-theme h2,
+body.dark-theme h3,
+body.dark-theme h4,
+body.dark-theme label,
+body.dark-theme .location-value,
+body.dark-theme .stat-value,
+body.dark-theme .status-number,
+body.dark-theme .box-row strong,
+body.dark-theme .sidebar-btn-text strong,
+body.dark-theme .admin-sidebar-header h3,
+body.dark-theme #sidebarUserName,
+body.dark-theme #adminBookManifestCardTitle,
+body.dark-theme #adminBookDetailIsbn,
+body.dark-theme #modalTitle,
+body.dark-theme .staff-table strong,
+body.dark-theme .staff-table b,
+body.dark-theme #activeUsersList strong,
+body.dark-theme #pendingUsersList strong{
+    color:#f8fafc !important;
+}
+
+body.dark-theme,
+body.dark-theme p,
+body.dark-theme span,
+body.dark-theme td,
+body.dark-theme div,
+body.dark-theme li{
+    color:#cbd5e1;
+}
+
+/* Override any hardcoded dark text inline styles across all elements */
+body.dark-theme [style*="color:#0f172a"],
+body.dark-theme [style*="color: #0f172a"],
+body.dark-theme [style*="color:#0F172A"],
+body.dark-theme [style*="color: #0F172A"],
+body.dark-theme [style*="color:#1e293b"],
+body.dark-theme [style*="color: #1e293b"],
+body.dark-theme [style*="color:#334155"],
+body.dark-theme [style*="color: #334155"],
+body.dark-theme [style*="color:#1f2937"],
+body.dark-theme [style*="color: #1f2937"],
+body.dark-theme [style*="color:#111827"],
+body.dark-theme [style*="color: #111827"],
+body.dark-theme [style*="color:#000000"],
+body.dark-theme [style*="color:#000"],
+body.dark-theme [style*="color: black"],
+body.dark-theme [style*="color:#475569"]{
+    color:#f8fafc !important;
+}
+
+/* Secondary muted elements */
+body.dark-theme .subtitle,
+body.dark-theme .status-hint,
+body.dark-theme .location-label,
+body.dark-theme .stat-label,
+body.dark-theme .modal-summary,
+body.dark-theme .modal-status-bar,
+body.dark-theme .card-header p,
+body.dark-theme .sidebar-btn-text span,
+body.dark-theme .sidebar-section-title,
+body.dark-theme .function-description{
+    color:#94a3b8 !important;
+}
+
+/* Stage breakdown panels in Book Search station */
+body.dark-theme .search-stage-box,
+body.dark-theme div[style*="background:#f8fafc"],
+body.dark-theme div[style*="background:#fffbeb"]{
+    background:#0f172a !important;
+    border-color:#334155 !important;
+}
+
+body.dark-theme div[style*="background:#fffbeb"] strong,
+body.dark-theme div[style*="background:#f8fafc"] strong{
+    color:#60a5fa !important;
+}
+
+body.dark-theme #adminBookEmptyState{
+    background:#1e293b !important;
+    border-color:#334155 !important;
+    color:#94a3b8 !important;
+}
+
+body.dark-theme #adminBookEmptyState h3{
+    color:#f8fafc !important;
+}
+
+/* Matching books selected row in dark mode */
+body.dark-theme tr[style*="background:#eff6ff"]{
+    background:#1e3a5f !important;
+}
+body.dark-theme tr[style*="background:#eff6ff"] td{
+    color:#f8fafc !important;
+}
+
+/* Quick action pills in search */
+body.dark-theme .quick-action-pill[style*="background:#eff6ff"]{
+    background:#1e3a5f !important;
+    color:#93c5fd !important;
+    border-color:#2563eb !important;
+}
+body.dark-theme .quick-action-pill[style*="background:#fef3c7"]{
+    background:#451a03 !important;
+    color:#fde68a !important;
+    border-color:#92400e !important;
+}
+body.dark-theme .quick-action-pill[style*="background:#f8fafc"]{
+    background:#0f172a !important;
+    color:#cbd5e1 !important;
+    border-color:#334155 !important;
+}
+
+/* Reset Rebox Modal dark styling */
+body.dark-theme #resetReboxModal .modal-header{
+    background:#450a0a !important;
+    border-bottom:1px solid #7f1d1d !important;
+}
+body.dark-theme #resetReboxModal .modal-header h2{
+    color:#fca5a5 !important;
+}
+body.dark-theme #resetReboxModal .modal-header span{
+    color:#fecaca !important;
+}
+body.dark-theme #resetReboxModal div[style*="background:#fff7ed"]{
+    background:#431407 !important;
+    border-color:#9a3412 !important;
+    color:#fdba74 !important;
+}
+body.dark-theme #resetReboxModal div[style*="background:#fff7ed"] strong{
+    color:#ffedd5 !important;
+}
+body.dark-theme #resetReboxModal #resetTargetBoxInput{
+    background:#0f172a !important;
+    border-color:#3b82f6 !important;
+    color:#60a5fa !important;
+}
+
+/* Selected row in multiple matches table */
+.selected-match-row {
+    background: #eff6ff !important;
+}
+body.dark-theme .selected-match-row {
+    background: #1e3a5f !important;
+}
+body.dark-theme .selected-match-row td {
+    color: #f8fafc !important;
+}
+.match-box-cell {
+    color: #1d4ed8;
+}
+body.dark-theme .match-box-cell {
+    color: #60a5fa !important;
+}
+
+/* Saturated dark text on dark surfaces high-contrast mapping */
+body.dark-theme [style*="color:#1e40af"],
+body.dark-theme [style*="color:#1d4ed8"],
+body.dark-theme [style*="color: #1e40af"]{
+    color:#93c5fd !important;
+}
+body.dark-theme [style*="color:#92400e"],
+body.dark-theme [style*="color:#b45309"],
+body.dark-theme [style*="color:#d97706"],
+body.dark-theme [style*="color:#9a3412"],
+body.dark-theme [style*="color: #92400e"]{
+    color:#fde68a !important;
+}
+body.dark-theme [style*="color:#166534"],
+body.dark-theme [style*="color: #166534"],
+body.dark-theme [style*="color:#059669"]{
+    color:#86efac !important;
+}
+body.dark-theme [style*="color:#b91c1c"],
+body.dark-theme [style*="color:#991b1b"],
+body.dark-theme [style*="color:#7f1d1d"],
+body.dark-theme [style*="color: #b91c1c"]{
+    color:#fca5a5 !important;
+}
+body.dark-theme [style*="color:#6d28d9"]{
+    color:#c4b5fd !important;
+}
+
+/* Leaderboard Dark Theme */
+body.dark-theme .staff-leaderboard-card{
+    background:#1e293b !important;
+    border-color:#334155 !important;
+    color:#e2e8f0 !important;
+}
+body.dark-theme .leaderboard-toggle-group{
+    background:#0f172a !important;
+    border-color:#334155 !important;
+}
+body.dark-theme .leaderboard-toggle-btn{
+    color:#94a3b8 !important;
+}
+body.dark-theme .leaderboard-toggle-btn.active{
+    background:#1e293b !important;
+    color:#60a5fa !important;
+    box-shadow:0 2px 6px rgba(0,0,0,0.4) !important;
+}
+body.dark-theme .leaderboard-station-select{
+    background:#0f172a !important;
+    border-color:#334155 !important;
+    color:#f8fafc !important;
+}
+body.dark-theme .podium-card.gold{
+    background:linear-gradient(135deg, rgba(245,158,11,0.22) 0%, rgba(217,119,6,0.3) 100%) !important;
+    border-color:#f59e0b !important;
+}
+body.dark-theme .podium-card.gold .podium-name{
+    color:#fef08a !important;
+}
+body.dark-theme .podium-card.gold .podium-count{
+    color:#fde047 !important;
+}
+body.dark-theme .podium-card.silver{
+    background:linear-gradient(135deg, rgba(148,163,184,0.18) 0%, rgba(100,116,139,0.25) 100%) !important;
+    border-color:#64748b !important;
+}
+body.dark-theme .podium-card.silver .podium-name{
+    color:#e2e8f0 !important;
+}
+body.dark-theme .podium-card.silver .podium-count{
+    color:#f8fafc !important;
+}
+body.dark-theme .podium-card.bronze{
+    background:linear-gradient(135deg, rgba(234,88,12,0.18) 0%, rgba(194,65,12,0.25) 100%) !important;
+    border-color:#ea580c !important;
+}
+body.dark-theme .podium-card.bronze .podium-name{
+    color:#fed7aa !important;
+}
+body.dark-theme .podium-card.bronze .podium-count{
+    color:#fdba74 !important;
+}
+body.dark-theme .podium-chip{
+    background:rgba(15,23,42,0.65) !important;
+    border-color:rgba(255,255,255,0.1) !important;
+    color:#e2e8f0 !important;
+}
+body.dark-theme .podium-empty-notice{
+    background:#0f172a !important;
+    border-color:#334155 !important;
+    color:#94a3b8 !important;
+}
+body.dark-theme .rank-badge.rank-other{
+    background:#0f172a !important;
+    border-color:#334155 !important;
+    color:#94a3b8 !important;
+}
+</style>
+    <link rel="stylesheet" href="css/wms-theme.css">
+    <link rel="stylesheet" href="css/chat.css?v=20261126-reactions">
+    <script src="js/theme.js"></script>
+</head>
+<body>
+<header class="wms-global-header" style="position:sticky;top:0;z-index:100;">
+    <!-- Left: Brand Lockup -->
+    <a href="admin-dashboard.html" class="wms-header-brand-wrap" title="iSheShables Admin Console">
+        <div class="wms-header-logo-badge">
+            <img src="images/logo-icon.png" alt="iSheShables" class="wms-header-logo-img">
+        </div>
+        <div class="wms-header-titles">
+            <div class="wms-header-title-row">
+                <span class="wms-header-brand-name">iSheShables</span>
+                <span class="wms-header-badge" style="background:#fde047;color:#854d0e;">Admin</span>
+            </div>
+            <span class="wms-header-sub">🛡️ Management & Operations Console</span>
+        </div>
+    </a>
+
+    <!-- Center: Station Quick Navigation Pills -->
+    <nav class="wms-station-nav">
+        <a href="dashboard.html" class="wms-nav-pill" title="Operations Dashboard">
+            <span>🏠</span> <span>Dashboard</span>
+        </a>
+        <a href="inventory.html" class="wms-nav-pill" title="Book Inventory Receiving">
+            <span>📦</span> <span>Book Inventory</span>
+        </a>
+        <a href="journal-inventory.html" class="wms-nav-pill" title="Journal Inventory Receiving">
+            <span>📰</span> <span>Journal Inventory</span>
+        </a>
+        <a href="reboxing.html" class="wms-nav-pill" title="Reboxing Station">
+            <span>🔄</span> <span>Reboxing</span>
+        </a>
+        <a href="tracking.html" class="wms-nav-pill" title="Item Tracking">
+            <span>🔎</span> <span>Tracking</span>
+        </a>
+        <a href="print-station.html" class="wms-nav-pill" title="Print Station">
+            <span>🖨️</span> <span>Print Station</span>
+        </a>
+        <a href="admin-dashboard.html" class="wms-nav-pill admin-pill active" title="Admin Console">
+            <span>🛡️</span> <span>Admin</span>
+        </a>
+    </nav>
+
+    <!-- Right Header Actions -->
+    <div class="user-area" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;">
+        <!-- Online Staff Pill -->
+        <div id="headerLiveStatus" onclick="event.stopPropagation();switchDashboardTab('staff')" style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);padding:5px 12px;border-radius:20px;font-size:11.5px;cursor:pointer;border:1px solid rgba(255,255,255,0.2);color:#ffffff;font-weight:700;transition:all .2s;white-space:nowrap;" title="Click to view Online & Working Staff">
+            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:livePulse 2s infinite;"></span>
+            <span><strong id="headerOnlineCount">0</strong> Online</span>
+        </div>
+
+        <!-- Dark Mode Toggle -->
+        <button id="themeToggleBtn" class="top-btn" onclick="event.stopPropagation();toggleAdminTheme()" title="Toggle Dark or Light Mode" style="padding:6px 12px;font-size:11.5px;font-weight:800;border-radius:20px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.15);color:#ffffff;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">
+            🌙
+        </button>
+
+        <!-- Admin User Pill -->
+        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);padding:5px 12px;border-radius:20px;border:1px solid rgba(255,255,255,0.2);white-space:nowrap;">
+            <span style="font-size:12px;">👤</span>
+            <span style="font-size:11.5px;color:#fde047;font-weight:800;" id="userName">Admin</span>
+        </div>
+
+        <!-- Logout Button -->
+        <button class="top-btn dark" onclick="event.stopPropagation();logoutAdmin()" style="background:#e11d48;color:#fff;border-radius:20px;padding:6px 14px;border:0;font-size:11.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(225,29,72,0.3);white-space:nowrap;" title="Logout">
+            <span>🚪</span> <span>Logout</span>
+        </button>
+    </div>
+</header>
+
+<!-- Mobile Quick Navigation Bar Strip -->
+<div class="wms-mobile-quickbar">
+    <a href="dashboard.html" class="wms-nav-pill"><span>🏠</span> Dashboard</a>
+    <a href="inventory.html" class="wms-nav-pill"><span>📦</span> Inventory</a>
+    <a href="reboxing.html" class="wms-nav-pill"><span>🔄</span> Reboxing</a>
+    <a href="tracking.html" class="wms-nav-pill"><span>🔎</span> Tracking</a>
+    <a href="print-station.html" class="wms-nav-pill"><span>🖨️</span> Print</a>
+    <a href="admin-dashboard.html" class="wms-nav-pill admin-pill active"><span>🛡️</span> Admin</a>
+</div>
+
+<!-- =========================================================
+     ADMIN FUNCTIONS HOVER SIDEBAR (LEFT EDGE DRAWER)
+     ========================================================= -->
+<div id="adminSidebarWrapper" class="admin-sidebar-wrapper">
+    <!-- Full-Height Left Edge Strip for easy hover opening anywhere on the left edge -->
+    <div class="admin-sidebar-edge-strip" onmouseenter="toggleAdminSidebar(true)" title="Move mouse here to open Admin Functions"></div>
+
+    <!-- Visible Vertical Edge Tab / Handle -->
+    <div id="adminSidebarHandle" class="admin-sidebar-handle" onclick="toggleAdminSidebar()" title="Move mouse here or click to open Admin Functions">
+        <span class="handle-icon">⚙️</span>
+        <span class="handle-text">ADMIN FUNCTIONS</span>
+    </div>
+
+    <!-- Slide-out Drawer Panel -->
+    <aside class="admin-sidebar-drawer" aria-label="Admin Functions Menu">
+        <div class="admin-sidebar-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:24px;">⚙️</span>
+                <div>
+                    <h3 style="margin:0;font-size:16px;font-weight:800;">Admin Functions</h3>
+                    <span style="font-size:11px;color:#64748b;font-weight:600;">Hover navigation panel</span>
+                </div>
+            </div>
+            <button type="button" class="admin-sidebar-close-btn" onclick="toggleAdminSidebar(false)" title="Close Panel">✕</button>
+        </div>
+
+        <div class="admin-sidebar-content">
+            <div class="sidebar-user-pill">
+                <span style="font-size:18px;">👤</span>
+                <div style="flex:1;overflow:hidden;">
+                    <div style="font-size:10px;text-transform:uppercase;color:#64748b;font-weight:800;letter-spacing:0.5px;">Logged In</div>
+                    <strong id="sidebarUserName" style="display:block;font-size:13px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;">Admin</strong>
+                </div>
+            </div>
+
+            <!-- Dark Mode Quick Setting in Sidebar Drawer -->
+            <div class="sidebar-section-title">Settings &amp; Appearance</div>
+            <div class="sidebar-theme-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span id="sidebarThemeIcon" style="font-size:20px;">🌙</span>
+                        <div>
+                            <strong style="font-size:13px;display:block;">Dark Mode</strong>
+                            <span id="sidebarThemeStatus" style="font-size:11px;color:#64748b;">Off (Light theme)</span>
+                        </div>
+                    </div>
+                    <label class="theme-switch" title="Toggle Dark/Light Mode">
+                        <input type="checkbox" id="sidebarThemeToggle" onchange="toggleAdminTheme()">
+                        <span class="theme-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="sidebar-section-title">Workflow Actions</div>
+            <div class="sidebar-menu">
+                <button type="button" class="sidebar-menu-btn" onclick="window.location.href='upload-admin.html'">
+                    <div class="sidebar-btn-icon">📤</div>
+                    <div class="sidebar-btn-text">
+                        <strong>Upload Packing Lists</strong>
+                        <span>Upload Inventory or Reboxing list</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="window.location.href='admin-resets.html'">
+                    <div class="sidebar-btn-icon">🔄</div>
+                    <div class="sidebar-btn-text">
+                        <strong>System Resets & Cartons</strong>
+                        <span>Manage, add books & reset boxes</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="openResetReboxModal();toggleAdminSidebar(false);">
+                    <div class="sidebar-btn-icon" style="background:#fee2e2;color:#dc2626;">🏷️</div>
+                    <div class="sidebar-btn-text">
+                        <strong style="color:#b91c1c;">Reset RB Box No.</strong>
+                        <span>Reset sequence back to RB-0001</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="switchDashboardTab('journals');toggleAdminSidebar(false);">
+                    <div class="sidebar-btn-icon" style="background:#d1fae5;color:#047857;">📰</div>
+                    <div class="sidebar-btn-text">
+                        <strong style="color:#065f46;">Journals Overview</strong>
+                        <span>Monitor Journal Inventory &amp; Rebox progress</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="openAdminJournalHoldsReport();toggleAdminSidebar(false);">
+                    <div class="sidebar-btn-icon" style="background:#fee2e2;color:#b91c1c;">🛑</div>
+                    <div class="sidebar-btn-text">
+                        <strong style="color:#b91c1c;">Journal Holds Report</strong>
+                        <span>View &amp; export all journal hold discrepancies</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="window.location.href='journal-inventory.html'">
+                    <div class="sidebar-btn-icon" style="background:#ecfdf5;color:#059669;">📑</div>
+                    <div class="sidebar-btn-text">
+                        <strong>Journal Inventory Station</strong>
+                        <span>Open inbound journal scanning station</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="window.location.href='journal-reboxing.html'">
+                    <div class="sidebar-btn-icon" style="background:#f0fdf4;color:#15803d;">🔄</div>
+                    <div class="sidebar-btn-text">
+                        <strong>Journal Reboxing Station</strong>
+                        <span>Open journal carton reboxing terminal</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="window.location.href='upload-admin.html?mode=journal_qa'">
+                    <div class="sidebar-btn-icon" style="background:#f3e8ff;color:#7e22ce;">📤</div>
+                    <div class="sidebar-btn-text">
+                        <strong style="color:#6b21a8;">Upload Journal QA Manifest</strong>
+                        <span>Upload A–N QA file (O–U blank For QA)</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="openAdminJournalQaReport();toggleAdminSidebar(false);">
+                    <div class="sidebar-btn-icon" style="background:#ede9fe;color:#6d28d9;">📊</div>
+                    <div class="sidebar-btn-text">
+                        <strong style="color:#5b21b6;">Journal QA Report &amp; Export</strong>
+                        <span>Export Excel/CSV with Who QA'd &amp; Time</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="window.location.href='journal-qa.html'">
+                    <div class="sidebar-btn-icon" style="background:#f3e8ff;color:#7e22ce;">✅</div>
+                    <div class="sidebar-btn-text">
+                        <strong style="color:#6b21a8;">Journal QA Station</strong>
+                        <span>Open operator QA checking terminal</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="switchDashboardTab('bookSearch');toggleAdminSidebar(false);">
+                    <div class="sidebar-btn-icon" style="background:#e0f2fe;color:#0369a1;">🔍</div>
+                    <div class="sidebar-btn-text">
+                        <strong>Book Search Status</strong>
+                        <span>Track book lifecycle & location</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="window.location.href='dashboard.html'">
+                    <div class="sidebar-btn-icon">🏠</div>
+                    <div class="sidebar-btn-text">
+                        <strong>Operations Dashboard</strong>
+                        <span>Open operations workflow</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="openTracking()">
+                    <div class="sidebar-btn-icon">🔎</div>
+                    <div class="sidebar-btn-text">
+                        <strong>Live Scanner Tracking</strong>
+                        <span>Open item tracking terminal</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="window.location.href='print-station.html'">
+                    <div class="sidebar-btn-icon" style="background:#cffafe;color:#0891b2;">🖨️</div>
+                    <div class="sidebar-btn-text">
+                        <strong>Printing Station</strong>
+                        <span>Print carton routing slips</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="window.location.href='others-checking.html?type=book'">
+                    <div class="sidebar-btn-icon" style="background:#e0e7ff;color:#4338ca;">📚</div>
+                    <div class="sidebar-btn-text">
+                        <strong>Others Book Checking</strong>
+                        <span>Physical book Year/Vol/Issue/Parts &amp; fixes</span>
+                    </div>
+                </button>
+
+                <button type="button" class="sidebar-menu-btn" onclick="window.location.href='others-checking.html?type=journal'">
+                    <div class="sidebar-btn-icon" style="background:#ccfbf1;color:#0f766e;">📰</div>
+                    <div class="sidebar-btn-text">
+                        <strong>Others Journal Checking</strong>
+                        <span>Physical journal Year/Vol/Issue/Parts &amp; fixes</span>
+                    </div>
+                </button>
+            </div>
+
+            <div class="sidebar-section-title">Dashboard View</div>
+            <div class="sidebar-tab-switcher">
+                <button type="button" class="sidebar-tab-btn" onclick="switchDashboardTab('inventory');toggleAdminSidebar(false);">
+                    <span>📦</span> Inventory Receiving
+                </button>
+                <button type="button" class="sidebar-tab-btn" onclick="switchDashboardTab('reboxing');toggleAdminSidebar(false);">
+                    <span>🔄</span> Reboxing Operations
+                </button>
+                <button type="button" class="sidebar-tab-btn" onclick="switchDashboardTab('journals');toggleAdminSidebar(false);">
+                    <span>📰</span> Journals (Inv &amp; Rebox)
+                </button>
+                <button type="button" class="sidebar-tab-btn" onclick="switchDashboardTab('lotTracker');toggleAdminSidebar(false);">
+                    <span>📊</span> Lot Progress Tracker
+                </button>
+                <button type="button" class="sidebar-tab-btn" onclick="switchDashboardTab('bookSearch');toggleAdminSidebar(false);">
+                    <span>🔍</span> Book Search Status
+                </button>
+                <button type="button" class="sidebar-tab-btn" onclick="switchDashboardTab('staff');toggleAdminSidebar(false);">
+                    <span>👥</span> Online & Working Staff
+                </button>
+                <button type="button" class="sidebar-tab-btn" onclick="switchDashboardTab('users');toggleAdminSidebar(false);">
+                    <span>🛡️</span> User Approvals & Staff <span id="sidebarPendingBadge" style="background:#f59e0b;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;margin-left:auto;display:none;">0</span>
+                </button>
+                <button type="button" class="sidebar-tab-btn" onclick="switchDashboardTab('settings');toggleAdminSidebar(false);">
+                    <span>⚙️</span> System Settings
+                </button>
+            </div>
+
+            <div style="margin-top:auto;padding-top:14px;border-top:1px solid #e2e8f0;">
+                <button type="button" class="sidebar-logout-btn" onclick="logoutAdmin()">
+                    <span>🚪</span> Logout Admin
+                </button>
+                <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:10px;">
+                    💡 Move mouse right to tuck away
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<main class="container">
+    <h1>Admin Dashboard</h1>
+    <p class="subtitle">Monitor Inventory, Reboxing, Journals, Tracking, and Lot Analytics.</p>
+
+    <!-- Dashboard Tabs Navigation -->
+    <div class="dashboard-tabs">
+        <button id="tabBtnInventory" class="tab-btn active" onclick="switchDashboardTab('inventory')">
+            <span>📦</span> Inventory Receiving
+        </button>
+        <button id="tabBtnReboxing" class="tab-btn" onclick="switchDashboardTab('reboxing')">
+            <span>🔄</span> Reboxing Operations
+        </button>
+        <button id="tabBtnJournals" class="tab-btn" onclick="switchDashboardTab('journals')">
+            <span>📰</span> Journals
+        </button>
+        <button id="tabBtnLotTracker" class="tab-btn" onclick="switchDashboardTab('lotTracker')">
+            <span>📊</span> Lot Progress Tracker
+        </button>
+        <button id="tabBtnBookSearch" class="tab-btn" onclick="switchDashboardTab('bookSearch')">
+            <span>🔍</span> Book Search Status
+        </button>
+        <button id="tabBtnStaff" class="tab-btn" onclick="switchDashboardTab('staff')">
+            <span>👥</span> Online & Working Staff <span id="tabOnlineBadge" class="tab-badge">0</span>
+        </button>
+        <button id="tabBtnUsers" class="tab-btn" onclick="switchDashboardTab('users')">
+            <span>🛡️</span> User Approvals <span id="pendingApprovalsBadge" class="tab-badge" style="background:#f59e0b;display:none;">0</span>
+        </button>
+        <button id="tabBtnSettings" class="tab-btn" onclick="switchDashboardTab('settings')">
+            <span>⚙️</span> Settings
+        </button>
+    </div>
+
+    <!-- =========================================================
+         TAB 1: INVENTORY RECEIVING
+         ========================================================= -->
+    <div id="tabContentInventory" class="tab-content active">
+        <div class="section-heading">
+            <h2>📦 Inventory Receiving (Boxes)</h2>
+            <span class="badge">Warehouse Workflow</span>
+        </div>
+
+        <section class="cards">
+            <div class="status-card" onclick="openStatusList('total')">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">📦</div>
+                    <button type="button" onclick="event.stopPropagation();exportInventoryCardDirectly('total')" class="quick-export-badge" title="Instantly export all cartons to CSV (Excel)">⬇️ CSV</button>
+                </div>
+                <div class="status-number" id="totalBoxesCount">0</div>
+                <div class="status-label">Total Boxes</div>
+                <div class="status-hint">Click to view all boxes</div>
+            </div>
+            <div class="status-card" onclick="openStatusList('inventoryDone')">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">✅</div>
+                    <button type="button" onclick="event.stopPropagation();exportInventoryCardDirectly('inventoryDone')" class="quick-export-badge" title="Instantly export inventory done boxes to CSV (Excel)">⬇️ CSV</button>
+                </div>
+                <div class="status-number" id="inventoryDoneCount">0</div>
+                <div class="status-label">Inventory Scan Done</div>
+                <div class="status-hint">Inventory completed</div>
+            </div>
+            <div class="status-card" onclick="openStatusList('ongoing')">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">⏳</div>
+                    <button type="button" onclick="event.stopPropagation();exportInventoryCardDirectly('ongoing')" class="quick-export-badge" title="Instantly export ongoing boxes to CSV (Excel)">⬇️ CSV</button>
+                </div>
+                <div class="status-number" id="ongoingCount">0</div>
+                <div class="status-label">Ongoing</div>
+                <div class="status-hint">Inventory scan active</div>
+            </div>
+            <div class="status-card" onclick="openStatusList('unassigned')">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">👤</div>
+                    <button type="button" onclick="event.stopPropagation();exportInventoryCardDirectly('unassigned')" class="quick-export-badge" title="Instantly export unassigned boxes to CSV (Excel)">⬇️ CSV</button>
+                </div>
+                <div class="status-number" id="unassignedCount">0</div>
+                <div class="status-label">Unassigned</div>
+                <div class="status-hint">No inventory activity</div>
+            </div>
+        </section>
+
+        <!-- Symmetrical Inventory Pipeline & Carton Lookup Header -->
+        <div class="section-heading">
+            <h2>📦 Inventory Pipeline &amp; Carton Lookup</h2>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <button type="button" onclick="openAdminJournalHoldsReport()" class="top-btn" style="background:#fff1f2;color:#be123c;border:1.5px solid #fecdd3;border-radius:20px;padding:6px 14px;font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:800;box-shadow:0 1px 4px rgba(225,29,72,0.12);" title="View &amp; Export All Journal Hold Discrepancies">
+                    <span>🛑</span> Journal Holds Report
+                </button>
+                <button type="button" onclick="window.location.href='admin-resets.html'" class="top-btn" style="background:#dc2626;color:#fff;border:0;border-radius:20px;padding:6px 14px;font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;" title="Manage and reset cartons">
+                    <span>🔄</span> Reset Cartons / Inventory
+                </button>
+                <span class="badge" style="background:#e0f2fe;color:#0369a1;">Inventory Pipeline</span>
+            </div>
+        </div>
+
+        <section class="card-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📦</div>
+                    <div>
+                        <h2>Carton Pipeline</h2>
+                        <p>Filter by Lot or search Cartons to inspect status &amp; contents</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="projectSelect">Project</label>
+                    <select id="projectSelect">
+                        <option value="">All Projects</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="lotSelect">Lot</label>
+                    <select id="lotSelect">
+                        <option value="">All Lots</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="boxSearchInput">Search Carton / Box</label>
+                    <input type="text" id="boxSearchInput" placeholder="Type Box / Carton no. (e.g. 1, 001, BX-1)...">
+                </div>
+
+                <div class="form-group">
+                    <label for="boxSelect">Select Box</label>
+                    <select id="boxSelect">
+                        <option value="">Select Box</option>
+                    </select>
+                </div>
+
+                <button id="viewBoxButton" class="view-button" onclick="viewSelectedBox()">🔍 View Box Status</button>
+            </div>
+
+            <div class="card">
+                <div id="boxEmptyState" class="empty-state">
+                    <div class="empty-icon">📦</div>
+                    <h3>No Box Selected</h3>
+                    <p>Filter by Lot or search a Carton / Box to view details, progress, and books inside.</p>
+                </div>
+
+                <div id="boxDetails" style="display:none;">
+                    <div class="box-title">
+                        <h2 id="boxTitle">BOX</h2>
+                        <span id="boxStatusBadge" class="status-badge">Not Started</span>
+                    </div>
+
+                    <div class="location">
+                        <div class="location-row"><span class="location-label">Project</span><span id="detailProject" class="location-value">—</span></div>
+                        <div class="location-row"><span class="location-label">Lot</span><span id="detailLot" class="location-value">—</span></div>
+                        <div class="location-row"><span class="location-label">Carton / Box</span><span id="detailBox" class="location-value">—</span></div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat"><div class="stat-label">Expected</div><div id="detailExpected" class="stat-value">0</div></div>
+                        <div class="stat"><div class="stat-label">Scanned</div><div id="detailScanned" class="stat-value" style="color:#059669;">0</div></div>
+                        <div class="stat"><div class="stat-label">Remaining</div><div id="detailRemaining" class="stat-value" style="color:#d97706;">0</div></div>
+                    </div>
+
+                    <div class="progress-section">
+                        <div class="progress-top"><span>Inventory Scan Progress</span><strong id="detailPercent">0%</strong></div>
+                        <div class="progress-track"><div id="detailProgress" class="progress-fill"></div></div>
+                    </div>
+
+                    <div class="location">
+                        <div class="location-row"><span class="location-label">Assigned Scanner</span><span id="detailAssigned" class="location-value">—</span></div>
+                        <div class="location-row"><span class="location-label">Completed By</span><span id="detailCompletedBy" class="location-value">—</span></div>
+                        <div class="location-row"><span class="location-label">Scan Timestamp</span><span id="detailCompletedAt" class="location-value">—</span></div>
+                    </div>
+
+                    <!-- Books in Carton Table (identical to Reboxing!) -->
+                    <div style="margin-top:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+                            <strong style="font-size:13px;">Books in Carton (<span id="detailBooksCount">0</span>)</strong>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <button type="button" onclick="extractBoxIsbns('inventory')" class="top-btn" style="background:#e0f2fe; color:#0369a1; border:1.5px solid #bae6fd; border-radius:8px; padding:4px 10px; font-size:11.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.15s ease;" title="Shortcut (Alt+E): Extract all ISBNs in this carton as clean list">
+                                    <span>⚡</span> <span>Extract All ISBN</span> <kbd style="font-size:9.5px; background:rgba(3,105,161,0.15); padding:1px 4px; border-radius:4px; font-family:monospace;">Alt+E</kbd>
+                                </button>
+                                <button type="button" onclick="copyBoxIsbnsDirectly('inventory')" class="top-btn" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; border-radius:8px; padding:4px 9px; font-size:11.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Instantly copy all ISBNs to clipboard">
+                                    <span id="copyInvIsbnIcon">📋</span> <span id="copyInvIsbnText">Copy</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="report-table-wrap" style="max-height:220px;">
+                            <table class="report-table" style="font-size:12px;">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>ISBN</th>
+                                        <th>Title</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryBooksTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =========================================================
+         TAB 2: REBOXING OPERATIONS
+         ========================================================= -->
+    <div id="tabContentReboxing" class="tab-content">
+        <div class="section-heading">
+            <h2>🔄 Reboxing Overview (Books)</h2>
+            <span class="badge" style="background:#fef3c7;color:#92400e;">Reboxing Workflow</span>
+        </div>
+
+        <section class="cards">
+            <div class="status-card" onclick="openReboxStatusList('total')">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">📚</div>
+                    <button type="button" onclick="event.stopPropagation();exportReboxCardDirectly('total')" class="quick-export-badge" title="Instantly export all Reboxing books to CSV (Excel)">⬇️ CSV</button>
+                </div>
+                <div class="status-number" id="totalReboxBooksCount">0</div>
+                <div class="status-label">Total Books for Reboxing</div>
+                <div class="status-hint">Click to view all books</div>
+            </div>
+            <div class="status-card" onclick="openReboxStatusList('reboxed')">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">📦</div>
+                    <button type="button" onclick="event.stopPropagation();exportReboxCardDirectly('reboxed')" class="quick-export-badge" title="Instantly export reboxed books to CSV (Excel)">⬇️ CSV</button>
+                </div>
+                <div class="status-number" id="reboxedBooksCount">0</div>
+                <div class="status-label">Reboxed / Assigned</div>
+                <div class="status-hint">Assigned to RB boxes</div>
+            </div>
+            <div class="status-card" onclick="openReboxStatusList('pending')">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">⏳</div>
+                    <button type="button" onclick="event.stopPropagation();exportReboxCardDirectly('pending')" class="quick-export-badge" title="Instantly export pending / unboxed books to CSV (Excel)">⬇️ CSV</button>
+                </div>
+                <div class="status-number" id="pendingReboxBooksCount">0</div>
+                <div class="status-label">Pending / Unboxed</div>
+                <div class="status-hint">Awaiting box assignment</div>
+            </div>
+            <div class="status-card" onclick="openReboxStatusList('issues')">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">🚩</div>
+                    <button type="button" onclick="event.stopPropagation();exportReboxCardDirectly('issues')" class="quick-export-badge" title="Instantly export flagged issue books to CSV (Excel)">⬇️ CSV</button>
+                </div>
+                <div class="status-number" id="issuesReboxBooksCount">0</div>
+                <div class="status-label">Flagged Issues</div>
+                <div class="status-hint">Declared issues &amp; exceptions</div>
+            </div>
+            <div class="status-card" onclick="openReboxStatusList('boxes')">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">🏷️</div>
+                    <button type="button" onclick="event.stopPropagation();exportReboxCardDirectly('boxes')" class="quick-export-badge" title="Instantly export RB box list to CSV (Excel)">⬇️ CSV</button>
+                </div>
+                <div class="status-number" id="totalReboxBoxesCount">0</div>
+                <div class="status-label">Total RB Boxes</div>
+                <div class="status-hint">Physical rebox containers</div>
+            </div>
+        </section>
+
+        <div class="section-heading">
+            <h2>🔄 Rebox Pipeline & RB Box Lookup</h2>
+            <div style="display:flex;gap:10px;align-items:center;">
+                <button type="button" onclick="openResetReboxModal()" class="top-btn" style="background:#dc2626;color:#fff;border:0;border-radius:20px;padding:6px 14px;font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;" title="Reset RB box sequence back to RB-0001">
+                    <span>🔄</span> Reset RB Box No. (RB-0001)
+                </button>
+                <span class="badge" style="background:#fef3c7;color:#92400e;">Reboxing Pipeline</span>
+            </div>
+        </div>
+
+        <section class="card-grid">
+            <div class="card">
+                <div class="card-header" style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                    <div style="display:flex; align-items:flex-start; gap:12px;">
+                        <div class="card-icon">🏷️</div>
+                        <div>
+                            <h2>RB Box Pipeline</h2>
+                            <p>Filter by Lot or search RB boxes to inspect status & contents</p>
+                        </div>
+                    </div>
+                    <button type="button" id="reboxHeaderSyncBtn" onclick="syncReboxPipeline(this)" class="btn-action-small" style="display:inline-flex; align-items:center; gap:6px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; font-size:12px; font-weight:700; padding:6px 12px; border-radius:8px; cursor:pointer; transition:all 0.2s;" title="Sync and refresh RB box records from Supabase">
+                        <span class="sync-icon">🔄</span> <span>Sync</span>
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label for="reboxProjectSelect">Project</label>
+                    <select id="reboxProjectSelect">
+                        <option value="">All Projects</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reboxLotSelect">Lot</label>
+                    <select id="reboxLotSelect">
+                        <option value="">All Lots</option>
+                    </select>
+                </div>
+
+                <!-- Live Selected Lot Summary Strip -->
+                <div id="reboxLotSummaryStrip" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:15px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+                        <span style="font-weight:800;color:#0f172a;font-size:13px;" id="stripLotTitle">Lot Summary</span>
+                        <span class="badge" id="stripLotBadge" style="background:#e0f2fe;color:#0369a1;font-size:11px;padding:3px 8px;border-radius:12px;">Active Lot</span>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                        <button type="button" class="lot-pill lot-pill-processable" id="stripProcessable" onclick="openSelectedLotCategory('processable')" title="Click to view Processable books">🟢 0 Processable</button>
+                        <button type="button" class="lot-pill lot-pill-pending" id="stripPending" onclick="openSelectedLotCategory('pending')" title="Click to view Pending books">⏳ 0 Pending</button>
+                        <button type="button" class="lot-pill lot-pill-issue" id="stripIssue" onclick="openSelectedLotCategory('issue')" title="Click to view Issue books">⚠️ 0 Issues</button>
+                        <span class="lot-pill lot-pill-boxes" id="stripBoxes">🏷️ 0 Boxes</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#64748b;margin-top:4px;">
+                        <span id="stripLotPercentText">Distribution: 0% Processable</span>
+                        <button type="button" onclick="exportSelectedLotBooksCSV()" class="quick-export-badge" title="Export this lot to CSV">⬇️ Export Lot CSV</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="reboxSearchInput">Search RB Box</label>
+                    <input type="text" id="reboxSearchInput" placeholder="Type RB Box no. (e.g. RB-0001)...">
+                </div>
+
+                <div class="form-group">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <label for="reboxSelect" style="margin-bottom:0;">Select RB Box</label>
+                        <button type="button" id="reboxSyncBtn" onclick="syncReboxPipeline(this)" class="quick-export-badge" style="background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; font-weight:700; cursor:pointer; padding:3px 9px; border-radius:6px; display:inline-flex; align-items:center; gap:4px; font-size:11px;" title="Refresh and sync RB boxes from database">
+                            <span class="sync-icon">🔄</span> Sync
+                        </button>
+                    </div>
+                    <select id="reboxSelect">
+                        <option value="">Select RB Box</option>
+                    </select>
+                </div>
+
+                <button id="viewReboxButton" class="view-button" onclick="viewSelectedRebox()">🔍 View RB Box Status</button>
+            </div>
+
+            <div class="card">
+                <div id="reboxEmptyState" class="empty-state">
+                    <div class="empty-icon">🏷️</div>
+                    <h3>No RB Box Selected</h3>
+                    <p>Filter by Lot or search an RB Box to view details, progress, and books inside.</p>
+                </div>
+
+                <div id="reboxDetails" style="display:none;">
+                    <div class="box-title">
+                        <h2 id="reboxTitle">RB BOX</h2>
+                        <span id="reboxStatusBadge" class="status-badge">Closed</span>
+                    </div>
+
+                    <div class="location">
+                        <div class="location-row"><span class="location-label">Project</span><span id="reboxDetailProject" class="location-value">—</span></div>
+                        <div class="location-row"><span class="location-label">Lot</span><span id="reboxDetailLot" class="location-value">—</span></div>
+                        <div class="location-row"><span class="location-label">RB Box No.</span><span id="reboxDetailBox" class="location-value">—</span></div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat"><div class="stat-label">Total Books</div><div id="reboxDetailTotal" class="stat-value">0</div></div>
+                        <div class="stat"><div class="stat-label">Processable</div><div id="reboxDetailProcessable" class="stat-value" style="color:#059669;">0</div></div>
+                        <div class="stat"><div class="stat-label">Issues / Flags</div><div id="reboxDetailIssues" class="stat-value" style="color:#dc2626;">0</div></div>
+                    </div>
+
+                    <div class="progress-section">
+                        <div class="progress-top"><span>Box Packing Completion</span><strong id="reboxDetailPercent">0%</strong></div>
+                        <div class="progress-track"><div id="reboxDetailProgress" class="progress-fill" style="background:#059669;"></div></div>
+                    </div>
+
+                    <div class="location">
+                        <div class="location-row"><span class="location-label">Packed By</span><span id="reboxDetailScanner" class="location-value">—</span></div>
+                        <div class="location-row"><span class="location-label">Packed At</span><span id="reboxDetailScannedAt" class="location-value">—</span></div>
+                    </div>
+
+                    <div style="margin-top:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+                            <strong style="font-size:13px;">Books in RB Box (<span id="reboxDetailBooksCount">0</span>)</strong>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <button type="button" onclick="extractBoxIsbns('rebox')" class="top-btn" style="background:#fef3c7; color:#92400e; border:1.5px solid #fde68a; border-radius:8px; padding:4px 10px; font-size:11.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 0.15s ease;" title="Shortcut (Alt+E): Extract all ISBNs in this RB box as clean list">
+                                    <span>⚡</span> <span>Extract All ISBN</span> <kbd style="font-size:9.5px; background:rgba(146,64,14,0.15); padding:1px 4px; border-radius:4px; font-family:monospace;">Alt+E</kbd>
+                                </button>
+                                <button type="button" onclick="copyBoxIsbnsDirectly('rebox')" class="top-btn" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; border-radius:8px; padding:4px 9px; font-size:11.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Instantly copy all ISBNs to clipboard">
+                                    <span id="copyRbIsbnIcon">📋</span> <span id="copyRbIsbnText">Copy</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="report-table-wrap" style="max-height:220px;">
+                            <table class="report-table" style="font-size:12px;">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>ISBN</th>
+                                        <th>Title</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reboxBooksTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Per-Lot Reboxing Progress & Status Overview -->
+        <div class="section-heading" style="margin-top:28px;">
+            <h2>📊 Per-Lot Reboxing Status Breakdown</h2>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" onclick="switchDashboardTab('lotTracker')" class="top-btn" style="border:1px solid #cbd5e1;padding:6px 12px;font-size:12px;display:flex;align-items:center;gap:6px;font-weight:700;">
+                    <span>📊</span> Full Lot Analytics View
+                </button>
+                <button type="button" onclick="exportLotSummaryCSV()" class="quick-export-badge" title="Export all lots summary to CSV">⬇️ Export Lots CSV</button>
+            </div>
+        </div>
+        <div class="card" style="margin-bottom:20px;overflow-x:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+                <div>
+                    <h3 style="margin:0;font-size:15px;color:#0f172a;">Lot-by-Lot Status &amp; Exception Summary</h3>
+                    <p style="margin:2px 0 0;font-size:12px;color:#64748b;">Instant counts of Pending, Processable, and Flagged Issue books across all lots</p>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <input type="text" id="reboxLotQuickFilterInput" oninput="filterReboxLotQuickTable()" placeholder="🔍 Filter lots..." style="height:34px;width:160px;font-size:12px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;">
+                </div>
+            </div>
+            <div class="lot-tracker-table-wrap" style="max-height:360px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px;">
+                <table class="lot-tracker-table" id="reboxQuickLotTable">
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Lot No.</th>
+                            <th>Total Books</th>
+                            <th>🟢 Processable</th>
+                            <th>⏳ Pending</th>
+                            <th>⚠️ Issues</th>
+                            <th>🏷️ RB Boxes</th>
+                            <th style="min-width:130px;">Progress Distribution</th>
+                            <th>Overall Status</th>
+                            <th style="text-align:right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reboxQuickLotTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         TAB 3: JOURNALS (JOURNAL INVENTORY & JOURNAL REBOXING)
+         ========================================================= -->
+    <div id="tabContentJournals" class="tab-content">
+        <div class="section-heading" style="flex-wrap:wrap;gap:10px;">
+            <h2>📰 Journals Overview (Inventory &amp; Reboxing)</h2>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <div style="display:inline-flex;background:#f1f5f9;padding:4px;border-radius:10px;border:1px solid #cbd5e1;gap:4px;">
+                    <button type="button" id="jSourceBtnInv" onclick="setAdminJournalSource('journal_inv')" class="top-btn" style="padding:5px 11px;font-size:12px;border-radius:7px;background:#059669;color:#fff;">
+                        📑 Journal Inventory
+                    </button>
+                    <button type="button" id="jSourceBtnRebox" onclick="setAdminJournalSource('journal_rebox')" class="top-btn" style="padding:5px 11px;font-size:12px;border-radius:7px;background:transparent;color:#475569;">
+                        🔄 Journal Rebox
+                    </button>
+                    <button type="button" id="jSourceBtnAll" onclick="setAdminJournalSource('all')" class="top-btn" style="padding:5px 11px;font-size:12px;border-radius:7px;background:transparent;color:#475569;">
+                        🌐 Combined
+                    </button>
+                </div>
+                <button type="button" onclick="openAdminJournalHoldsReport()" class="top-btn" style="background:#fff1f2;color:#be123c;border:1.5px solid #fecdd3;border-radius:20px;padding:6px 14px;font-size:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:800;">
+                    <span>🛑</span> Journal Holds Report
+                </button>
+                <button type="button" onclick="refreshAdminJournals()" class="top-btn" style="background:#ecfdf5;color:#047857;border:1.5px solid #a7f3d0;border-radius:20px;padding:6px 13px;font-size:12px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:800;">
+                    <span id="adminJournalSyncIcon">🔄</span> Sync
+                </button>
+                <button type="button" onclick="exportAdminJournalsCSV('all')" class="top-btn" style="background:#059669;color:#fff;border:0;border-radius:20px;padding:6px 13px;font-size:12px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:800;">
+                    <span>⬇️</span> Export CSV
+                </button>
+            </div>
+        </div>
+
+        <!-- 4 Journal KPI Cards -->
+        <section class="cards" style="grid-template-columns:repeat(4,1fr);">
+            <div class="status-card" onclick="exportAdminJournalsCSV('all')" title="Click to export all journal records to CSV">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">📰</div>
+                    <button type="button" onclick="event.stopPropagation();exportAdminJournalsCSV('all')" class="quick-export-badge">⬇️ CSV</button>
+                </div>
+                <div class="status-number" id="adminJournalTotalCount">0</div>
+                <div class="status-label">Total Journal Items</div>
+                <div class="status-hint" id="adminJournalTotalBoxesHint">0 boxes across 0 lots</div>
+            </div>
+
+            <div class="status-card" onclick="exportAdminJournalsCSV('ok')" title="Click to export OK for Scanning journals">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">✅</div>
+                    <button type="button" onclick="event.stopPropagation();exportAdminJournalsCSV('ok')" class="quick-export-badge">⬇️ CSV</button>
+                </div>
+                <div class="status-number" id="adminJournalOkCount" style="color:#059669;">0</div>
+                <div class="status-label">OK for Scanning</div>
+                <div class="status-hint" id="adminJournalOkPctHint">0% verified</div>
+            </div>
+
+            <div class="status-card" onclick="exportAdminJournalsCSV('pending')" title="Click to export Pending journals">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">⏳</div>
+                    <button type="button" onclick="event.stopPropagation();exportAdminJournalsCSV('pending')" class="quick-export-badge">⬇️ CSV</button>
+                </div>
+                <div class="status-number" id="adminJournalPendingCount" style="color:#d97706;">0</div>
+                <div class="status-label">Pending</div>
+                <div class="status-hint" id="adminJournalPendingHint">Remaining to scan</div>
+            </div>
+
+            <div class="status-card" onclick="openAdminJournalHoldsReport()" title="Click to open full Journal Holds Report">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">🛑</div>
+                    <button type="button" onclick="event.stopPropagation();exportAdminJournalsCSV('holds')" class="quick-export-badge" style="background:#fff1f2;color:#be123c;border-color:#fecdd3;">⬇️ CSV</button>
+                </div>
+                <div class="status-number" id="adminJournalHoldsCount" style="color:#dc2626;">0</div>
+                <div class="status-label">Flagged / Holds</div>
+                <div class="status-hint">Click to view Journal Holds Report</div>
+            </div>
+        </section>
+
+        <!-- Journal Pipeline & Box Lookup -->
+        <div class="section-heading">
+            <h2>📦 Journal Pipeline &amp; Box Lookup</h2>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button type="button" onclick="window.location.href='journal-inventory.html'" class="top-btn" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:12px;padding:6px 12px;">
+                    📰 Open Journal Inventory ↗
+                </button>
+                <button type="button" onclick="window.location.href='journal-reboxing.html'" class="top-btn" style="background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;font-size:12px;padding:6px 12px;">
+                    🔄 Open Journal Rebox ↗
+                </button>
+                <button type="button" onclick="window.location.href='others-checking.html?type=journal'" class="top-btn" style="background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;font-size:12px;padding:6px 12px;">
+                    📋 Others Journal Checking ↗
+                </button>
+                <button type="button" onclick="window.location.href='journal-qa.html'" class="top-btn" style="background:#f3e8ff;color:#7e22ce;border:1px solid #d8b4fe;font-size:12px;padding:6px 12px;">
+                    ✅ Journal QA Station ↗
+                </button>
+                <button type="button" onclick="openAdminJournalQaReport()" class="top-btn" style="background:#6d28d9;color:#fff;border:0;font-size:12px;padding:6px 12px;">
+                    📊 QA Report &amp; Export
+                </button>
+            </div>
+        </div>
+
+        <section class="card-grid">
+            <div class="card">
+                <div class="card-header" style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                    <div style="display:flex; align-items:flex-start; gap:12px;">
+                        <div class="card-icon">📰</div>
+                        <div>
+                            <h2>Journal Box Pipeline <span style="font-size:11px;font-weight:800;background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:12px;vertical-align:middle;">Finished Boxes Only</span></h2>
+                            <p>Filter by Lot or search completed journal boxes (latest finished on top)</p>
+                        </div>
+                    </div>
+                    <button type="button" id="journalHeaderSyncBtn" onclick="syncJournalPipeline(this)" class="btn-action-small" style="display:inline-flex; align-items:center; gap:6px; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; font-size:12px; font-weight:700; padding:6px 12px; border-radius:8px; cursor:pointer; transition:all 0.2s;" title="Sync and refresh finished journal boxes from Supabase">
+                        <span class="sync-icon">🔄</span> <span>Sync</span>
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label for="adminJournalProjectSelect">Journal Project</label>
+                    <select id="adminJournalProjectSelect" onchange="onAdminJournalProjectChange()">
+                        <option value="">All Journal Projects</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="adminJournalLotSelect">Lot</label>
+                    <select id="adminJournalLotSelect" onchange="onAdminJournalLotChange()">
+                        <option value="">All Lots</option>
+                    </select>
+                </div>
+
+                <!-- Live Selected Journal Lot Summary Strip (mirrors RB Box Pipeline) -->
+                <div id="journalLotSummaryStrip" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:15px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+                        <span style="font-weight:800;color:#0f172a;font-size:13px;" id="jStripLotTitle">Lot Summary</span>
+                        <span class="badge" id="jStripLotBadge" style="background:#d1fae5;color:#065f46;font-size:11px;padding:3px 8px;border-radius:12px;">Journal Lot</span>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                        <span class="lot-pill lot-pill-processable" id="jStripOk">✅ 0 OK for Scanning</span>
+                        <span class="lot-pill lot-pill-pending" id="jStripPending">⏳ 0 Pending</span>
+                        <span class="lot-pill lot-pill-issue" id="jStripHolds">🛑 0 Holds</span>
+                        <span class="lot-pill lot-pill-boxes" id="jStripBoxes">📦 0 Finished Boxes</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#64748b;margin-top:4px;">
+                        <span id="jStripPercentText">Completion: 0%</span>
+                        <button type="button" onclick="exportSelectedJournalLotCSV()" class="quick-export-badge" title="Export this journal lot to CSV">⬇️ Export Lot CSV</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="adminJournalBoxSearchInput">Search Finished Box</label>
+                    <input type="text" id="adminJournalBoxSearchInput" oninput="populateAdminJournalBoxes()" placeholder="Type Finished Box no. (e.g. 1, 22, 76, RB-0001)...">
+                </div>
+
+                <div class="form-group">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <label for="adminJournalBoxSelect" style="margin-bottom:0;">Select Finished Journal Box</label>
+                        <button type="button" id="journalInlineSyncBtn" onclick="syncJournalPipeline(this)" class="quick-export-badge" style="background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; font-weight:700; cursor:pointer; padding:3px 9px; border-radius:6px; display:inline-flex; align-items:center; gap:4px; font-size:11px;" title="Refresh and sync finished journal boxes from database">
+                            <span class="sync-icon">🔄</span> Sync
+                        </button>
+                    </div>
+                    <select id="adminJournalBoxSelect" onchange="viewSelectedAdminJournalBox()">
+                        <option value="">Select Finished Box</option>
+                    </select>
+                </div>
+
+                <button type="button" class="view-button" style="background:#059669;" onclick="viewSelectedAdminJournalBox()">🔍 View Journal Box Status</button>
+            </div>
+
+            <div class="card">
+                <div id="adminJournalBoxEmptyState" class="empty-state">
+                    <div class="empty-icon">📰</div>
+                    <h3>No Finished Journal Box Selected</h3>
+                    <p>Filter by Lot or select a finished Journal Box to inspect completion details, holds, and journals inside.</p>
+                </div>
+
+                <div id="adminJournalBoxDetails" style="display:none;">
+                    <div class="box-title">
+                        <h2 id="adminJournalBoxTitle">JOURNAL BOX</h2>
+                        <span id="adminJournalBoxStatusBadge" class="status-badge">Completed</span>
+                    </div>
+
+                    <div class="location">
+                        <div class="location-row"><span class="location-label">Project</span><span id="adminJournalDetailProject" class="location-value">—</span></div>
+                        <div class="location-row"><span class="location-label">Lot</span><span id="adminJournalDetailLot" class="location-value">—</span></div>
+                        <div class="location-row"><span class="location-label">Journal Box No.</span><span id="adminJournalDetailBox" class="location-value">—</span></div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat"><div class="stat-label">Total Journals</div><div id="adminJournalDetailExpected" class="stat-value">0</div></div>
+                        <div class="stat"><div class="stat-label">OK for Scanning</div><div id="adminJournalDetailScanned" class="stat-value" style="color:#059669;">0</div></div>
+                        <div class="stat"><div class="stat-label">Holds / Flags</div><div id="adminJournalDetailRemaining" class="stat-value" style="color:#dc2626;">0</div></div>
+                    </div>
+
+                    <div class="progress-section">
+                        <div class="progress-top"><span>Box Completion</span><strong id="adminJournalDetailPercent">100%</strong></div>
+                        <div class="progress-track"><div id="adminJournalDetailProgress" class="progress-fill" style="background:#059669;"></div></div>
+                    </div>
+
+                    <div class="location">
+                        <div class="location-row"><span class="location-label">Completed By</span><span id="adminJournalDetailScanner" class="location-value">—</span></div>
+                        <div class="location-row"><span class="location-label">Completed At</span><span id="adminJournalDetailScannedAt" class="location-value">—</span></div>
+                    </div>
+
+                    <div style="margin-top:16px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+                            <strong style="font-size:13px;">Journals in Finished Box (<span id="adminJournalDetailCount">0</span>)</strong>
+                            <div style="display:flex;gap:6px;align-items:center;">
+                                <button type="button" onclick="extractBoxIsbns('journal')" class="top-btn" style="background:#ecfdf5;color:#047857;border:1.5px solid #a7f3d0;border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;" title="Shortcut (Alt+E): Extract all ISBNs in this journal box as clean list">
+                                    <span>⚡</span> <span>Extract All ISBN</span> <kbd style="font-size:9.5px;background:rgba(4,120,87,0.15);padding:1px 4px;border-radius:4px;font-family:monospace;">Alt+E</kbd>
+                                </button>
+                                <button type="button" onclick="copyAdminJournalBoxIsbns()" class="top-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:4px;" title="Instantly copy all ISBNs to clipboard">
+                                    <span id="copyJournalIsbnIcon">📋</span> <span id="copyJournalIsbnText">Copy</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="report-table-wrap" style="max-height:240px;">
+                            <table class="report-table" style="font-size:12px;">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>ISBN</th>
+                                        <th>Print ISSN</th>
+                                        <th>Title</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminJournalBoxTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Journal Project & Lot Summary Table -->
+        <div class="card" style="margin-top:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+                <div>
+                    <h3 style="margin:0;font-size:16px;color:#0f172a;">📊 Journal Lots &amp; Progress Summary</h3>
+                    <p style="margin:4px 0 0;font-size:12px;color:#64748b;">Per-lot status breakdown across Journal Inventory and Journal Reboxing</p>
+                </div>
+            </div>
+            <div class="lot-tracker-table-wrap" style="max-height:360px;">
+                <table class="lot-tracker-table">
+                    <thead>
+                        <tr>
+                            <th>Station</th>
+                            <th>Project</th>
+                            <th>Lot No.</th>
+                            <th>Boxes</th>
+                            <th>Total</th>
+                            <th>✅ OK</th>
+                            <th>⏳ Pending</th>
+                            <th>🛑 Holds</th>
+                            <th>Progress</th>
+                            <th style="text-align:right;">Export</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminJournalLotTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         TAB: LOT PROGRESS & STATUS TRACKER
+         ========================================================= -->
+    <div id="tabContentLotTracker" class="tab-content">
+        <div class="section-heading">
+            <h2>📊 Lot Status &amp; Progress Tracker</h2>
+            <span class="badge" style="background:#dbeafe;color:#1e40af;">Per-Lot WMS Analytics</span>
+        </div>
+
+        <!-- Top Lot KPI Summary Cards -->
+        <section class="cards" style="grid-template-columns:repeat(6,1fr);">
+            <div class="status-card" onclick="filterLotTrackerByStatus('all')">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">📦</div>
+                    <button type="button" onclick="event.stopPropagation();exportLotSummaryCSV()" class="quick-export-badge" title="Export all lots summary to CSV">⬇️ CSV</button>
+                </div>
+                <div class="status-number" id="lotStatTotalLots">0</div>
+                <div class="status-label">Total Lots</div>
+                <div class="status-hint">Active warehouse lots</div>
+            </div>
+            <div class="status-card" onclick="openLotBooksModal('', '', 'all', 'all')" title="Click to view all items across all lots">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">📚</div>
+                </div>
+                <div class="status-number" id="lotStatTotalBooks">0</div>
+                <div class="status-label">Total Items</div>
+                <div class="status-hint">Across all lots (All 4 Stations)</div>
+            </div>
+            <div class="status-card" onclick="filterLotTrackerByStatus('completed')">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">🟢</div>
+                </div>
+                <div class="status-number" id="lotStatProcessable" style="color:#059669;">0</div>
+                <div class="status-label">Processable Items</div>
+                <div class="status-hint" id="lotStatProcessableSub">0% of total</div>
+            </div>
+            <div class="status-card" onclick="filterLotTrackerByStatus('has_pending')">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">⏳</div>
+                </div>
+                <div class="status-number" id="lotStatPending" style="color:#d97706;">0</div>
+                <div class="status-label">Pending / Unboxed</div>
+                <div class="status-hint" id="lotStatPendingSub">0% of total</div>
+            </div>
+            <div class="status-card" onclick="filterLotTrackerByStatus('has_issues')">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">⚠️</div>
+                </div>
+                <div class="status-number" id="lotStatIssues" style="color:#dc2626;">0</div>
+                <div class="status-label">Flagged Issues</div>
+                <div class="status-hint" id="lotStatIssuesSub">0% of total</div>
+            </div>
+            <div class="status-card" onclick="filterLotTrackerByStatus('all')" title="Filter all active lots">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="status-icon">📦</div>
+                </div>
+                <div class="status-number" id="lotStatBoxes">0</div>
+                <div class="status-label">Assigned Boxes</div>
+                <div class="status-hint">Active carton containers</div>
+            </div>
+        </section>
+
+        <!-- Main Lot Table Card -->
+        <div class="card" style="margin-top:20px;">
+            <div class="card-header" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <div style="display:flex;gap:12px;align-items:center;">
+                    <div class="card-icon">📊</div>
+                    <div>
+                        <h2>Lot-by-Lot Status Breakdown</h2>
+                        <p>Real-time tracking of Processable, Pending, and Issue books per lot</p>
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" onclick="openAdminJournalHoldsReport()" class="top-btn" style="background:#fff1f2;color:#be123c;border:1.5px solid #fecdd3;padding:8px 14px;font-weight:800;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;" title="View &amp; Export All Journal Hold Discrepancies">
+                        <span>🛑</span> <span>Journal Holds Report</span>
+                    </button>
+                    <button type="button" onclick="exportLotSummaryCSV()" class="modal-export-btn" title="Download Lot Summary table to CSV / Excel">
+                        <span>⬇️</span> <span>Export Lots CSV</span>
+                    </button>
+                    <button type="button" onclick="renderLotTracker()" class="top-btn" style="border:1px solid #cbd5e1;padding:8px 14px;font-weight:700;" title="Reload lot counts">
+                        <span>🔄</span> Sync Lots
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Toolbar -->
+            <div class="lot-tracker-toolbar">
+                <div class="lot-tracker-filters">
+                    <!-- Search by Lot or Project -->
+                    <div style="position:relative;min-width:220px;flex:1;">
+                        <input type="text" id="lotTrackerSearchInput" oninput="onLotTrackerFilterChange()" placeholder="🔍 Search Lot (e.g. Lot-151) or Project..." style="height:38px;padding-left:12px;font-size:13px;">
+                    </div>
+
+                    <!-- Operation Type Filter -->
+                    <div style="min-width:180px;">
+                        <select id="lotTrackerTypeFilter" onchange="onLotTrackerFilterChange()" style="height:38px;font-size:13px;font-weight:700;">
+                            <option value="all">🌐 All Types (All 4 Stations)</option>
+                            <option value="book_inv">📚 Book Inventory</option>
+                            <option value="journal_inv">📑 Journal Inventory</option>
+                            <option value="book_rebox">📦 Book Rebox</option>
+                            <option value="journal_rebox">📰 Journal Rebox</option>
+                        </select>
+                    </div>
+
+                    <!-- Project Filter -->
+                    <div style="min-width:180px;">
+                        <select id="lotTrackerProjectFilter" onchange="onLotTrackerFilterChange()" style="height:38px;font-size:13px;">
+                            <option value="">All Projects</option>
+                        </select>
+                    </div>
+
+                    <!-- Status Filter -->
+                    <div style="min-width:180px;">
+                        <select id="lotTrackerStatusFilter" onchange="onLotTrackerFilterChange()" style="height:38px;font-size:13px;">
+                            <option value="all">All Lots</option>
+                            <option value="has_pending">⏳ Has Pending Items</option>
+                            <option value="has_issues">⚠️ Has Issues / Flagged</option>
+                            <option value="completed">✅ 100% Processable</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="font-size:12px;color:#64748b;font-weight:700;">
+                    Showing <span id="lotTrackerRowCount" style="color:#1976d2;">0</span> lot(s)
+                </div>
+            </div>
+
+            <!-- Table Container -->
+            <div class="lot-tracker-table-wrap" style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:12px;">
+                <table class="lot-tracker-table" id="lotTrackerTable">
+                    <thead>
+                        <tr>
+                            <th style="width:40px;">#</th>
+                            <th style="min-width:115px;">Type</th>
+                            <th>Project</th>
+                            <th>Lot Number</th>
+                            <th>Total Items</th>
+                            <th>🟢 Processable</th>
+                            <th>⏳ Pending</th>
+                            <th>🏷️ Issues</th>
+                            <th style="min-width:90px;">📦 Boxes</th>
+                            <th style="min-width:140px;">Progress Distribution</th>
+                            <th>Overall Status</th>
+                            <th style="text-align:right;min-width:140px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lotTrackerTableBody">
+                        <tr>
+                            <td colspan="12" style="text-align:center;padding:30px;color:#94a3b8;">
+                                Loading lot progress data...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         TAB: BOOK SEARCH STATUS (GLOBAL ITEM LOCATOR)
+         ========================================================= -->
+    <div id="tabContentBookSearch" class="tab-content">
+        <div class="section-heading">
+            <h2>🔍 Book Search Status &amp; Multi-Station Item Locator</h2>
+            <span class="badge" style="background:#e0f2fe;color:#0369a1;">🔎 Global Book Tracking</span>
+        </div>
+
+        <!-- Search Input Card -->
+        <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+                <div class="card-icon">🔎</div>
+                <div>
+                    <h2>Search Book by ISBN, Barcode, or Title</h2>
+                    <p>Instantly retrieve warehouse location, carton number, encoder details, and lifecycle status across all stations.</p>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+                <div style="position:relative;flex:1;min-width:280px;">
+                    <input
+                        type="text"
+                        id="adminBookSearchInput"
+                        placeholder="Enter or scan ISBN / Barcode / Title (e.g. 978... or book name)..."
+                        style="height:48px;padding-left:42px;padding-right:36px;font-size:14px;font-weight:600;border:2px solid #cbd5e1;border-radius:10px;width:100%;"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault();executeAdminBookSearch();}"
+                    >
+                    <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:18px;color:#94a3b8;">🔍</span>
+                    <button
+                        type="button"
+                        onclick="clearAdminBookSearch()"
+                        style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:none;color:#94a3b8;cursor:pointer;font-size:14px;padding:4px;"
+                        title="Clear search"
+                    >✕</button>
+                </div>
+
+                <button
+                    type="button"
+                    id="adminBookSearchBtn"
+                    onclick="executeAdminBookSearch()"
+                    class="view-button"
+                    style="width:auto;min-width:140px;height:48px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;"
+                >
+                    <span>🔍</span> <span>Search Status</span>
+                </button>
+            </div>
+
+            <!-- Station Filter Radio & Recent Search Chips -->
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:6px;">
+                <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#64748b;font-weight:700;">
+                    <span>Filter:</span>
+                    <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                        <input type="radio" name="adminBookSearchStation" value="all" checked onchange="executeAdminBookSearch()"> All Stations
+                    </label>
+                    <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                        <input type="radio" name="adminBookSearchStation" value="inventory" onchange="executeAdminBookSearch()"> 📦 Inventory
+                    </label>
+                    <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                        <input type="radio" name="adminBookSearchStation" value="reboxing" onchange="executeAdminBookSearch()"> 🔄 Reboxing
+                    </label>
+                </div>
+
+                <div id="adminRecentSearchesWrap" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span style="font-size:11px;font-weight:700;color:#94a3b8;">Recent:</span>
+                    <div id="adminRecentSearchesContainer" style="display:inline-flex;gap:6px;flex-wrap:wrap;">
+                        <span style="font-size:11px;color:#94a3b8;font-style:italic;">No recent searches</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Notification Banner -->
+            <div id="adminBookSearchBanner" style="display:none;margin-top:16px;padding:12px 16px;border-radius:10px;font-size:13px;font-weight:700;"></div>
+        </div>
+
+        <!-- Initial Empty State -->
+        <div id="adminBookEmptyState" class="empty-state" style="border-radius:14px;padding:40px;margin-bottom:20px;">
+            <div class="empty-icon">📖</div>
+            <h3>No Book Selected</h3>
+            <p>Scan or enter an ISBN, Barcode, or Book Title above to inspect its complete warehouse lifecycle, box location, and processing status.</p>
+        </div>
+
+        <!-- Detailed Book Status Spec Sheet Card -->
+        <div id="adminBookDetailCard" style="display:none;margin-bottom:20px;">
+            <div id="adminBookCrossProjectBanner" style="display:none;margin-bottom:16px;padding:14px 18px;background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;color:#78350f;font-size:13px;line-height:1.5;"></div>
+            <div class="book-search-grid">
+                <!-- Left: Complete Manifest / Packing List Information -->
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+                        <div>
+                            <strong id="adminBookManifestCardTitle" style="font-size:15px;color:#0f172a;display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+                                <span>📋</span> Manifest / Packing List Information
+                            </strong>
+                            <span id="adminBookStationBadge" class="status-badge" style="background:#e0f2fe;color:#0369a1;font-weight:800;font-size:11px;">
+                                📦 Inventory Receiving
+                            </span>
+                        </div>
+                        <span id="adminBookOverallStatusBadge" class="status-badge" style="padding:4px 12px;font-size:12px;font-weight:800;">
+                            Processable
+                        </span>
+                    </div>
+
+                    <div id="adminBookManifestDetails" class="location" style="margin:10px 0 0;padding:10px 14px;">
+                        <div class="location-row">
+                            <span class="location-label">ISBN / Barcode</span>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <strong id="adminBookDetailIsbn" style="font-family:monospace;font-size:14px;">—</strong>
+                                <button type="button" class="btn-copy-mini" onclick="copyAdminBookIsbn()" style="border:0;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer;background:rgba(100,116,139,0.15);color:inherit;" title="Copy ISBN">📋</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Navigation Actions -->
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #f1f5f9;">
+                        <button type="button" id="btnAdminJumpInventoryBox" onclick="jumpToInventoryBoxFromSearch()" class="quick-action-pill" style="background:#eff6ff;color:#1e40af;border-color:#bfdbfe;">
+                            <span>📦 View Box in Inventory</span>
+                        </button>
+                        <button type="button" id="btnAdminJumpReboxBox" onclick="jumpToReboxBoxFromSearch()" class="quick-action-pill" style="background:#fef3c7;color:#92400e;border-color:#fde68a;">
+                            <span>🏷️ View RB Box in Reboxing</span>
+                        </button>
+                        <button type="button" onclick="copyAdminBookIsbn()" class="quick-action-pill" style="background:#f8fafc;color:#475569;border-color:#e2e8f0;">
+                            <span>📋 Copy ISBN</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Detailed Station Verification Breakdown -->
+                <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+                    <!-- Stage 1 Breakdown -->
+                    <div class="search-stage-box" style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                            <strong id="adminDetailInvStationLabel" style="font-size:13px;color:#1e40af;display:flex;align-items:center;gap:6px;">
+                                <span>📦</span> Inventory Receiving Station (packing_list)
+                            </strong>
+                            <span id="adminDetailInvStatusBadge" class="status-badge" style="font-size:11px;">—</span>
+                        </div>
+                        <div class="location" style="margin:0;padding:10px 12px;">
+                            <div class="location-row"><span class="location-label">Inventory Box</span><strong id="adminDetailInvBox" class="location-value">—</strong></div>
+                            <div class="location-row"><span class="location-label">Inventory Status</span><strong id="adminDetailInvStatus" class="location-value">—</strong></div>
+                            <div class="location-row"><span class="location-label">Scanned By</span><span id="adminDetailInvUser" class="location-value">—</span></div>
+                            <div class="location-row"><span class="location-label">Scanned Date</span><span id="adminDetailInvDate" class="location-value">—</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Stage 2 Breakdown -->
+                    <div class="search-stage-box" style="border:1px solid #fef3c7;border-radius:12px;padding:14px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                            <strong id="adminDetailReboxStationLabel" style="font-size:13px;color:#92400e;display:flex;align-items:center;gap:6px;">
+                                <span>🔄</span> Reboxing Station (rebox_packing_list)
+                            </strong>
+                            <span id="adminDetailReboxStatusBadge" class="status-badge" style="font-size:11px;">—</span>
+                        </div>
+                        <div class="location" style="margin:0;padding:10px 12px;">
+                            <div class="location-row"><span class="location-label">Assigned RB Box</span><strong id="adminDetailReboxBox" class="location-value" style="color:#d97706;">—</strong></div>
+                            <div class="location-row"><span class="location-label">Quantity / Part</span><strong id="adminDetailReboxQtyPart" class="location-value">—</strong></div>
+                            <div class="location-row"><span class="location-label">Reboxing Status</span><strong id="adminDetailReboxStatus" class="location-value">—</strong></div>
+                            <div class="location-row"><span class="location-label">Scanned By</span><span id="adminDetailReboxUser" class="location-value">—</span></div>
+                            <div class="location-row"><span class="location-label">Scanned Date</span><span id="adminDetailReboxDate" class="location-value">—</span></div>
+                        </div>
+
+                        <!-- Issue Details Banner if present -->
+                        <div id="adminDetailIssueBanner" style="display:none;margin-top:10px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b;font-size:12px;">
+                            <strong style="display:block;margin-bottom:2px;">🚩 Issue Reported:</strong>
+                            <span id="adminDetailIssueText">—</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Multiple Search Matches Table Card -->
+        <div id="adminMultipleMatchesCard" class="card" style="display:none;margin-bottom:20px;">
+            <div class="card-header" style="margin-bottom:12px;">
+                <div class="card-icon">📚</div>
+                <div>
+                    <h2>Matching Books (<span id="adminMultipleMatchesCount">0</span>)</h2>
+                    <p>Multiple records matched your search query. Select any book to inspect its full status.</p>
+                </div>
+            </div>
+
+            <div class="report-table-wrap" style="max-height:360px;">
+                <table class="report-table" style="font-size:12px;">
+                    <thead>
+                        <tr>
+                            <th style="width:36px;">#</th>
+                            <th>ISBN</th>
+                            <th>Title</th>
+                            <th>Station</th>
+                            <th>Project / Lot</th>
+                            <th>Box</th>
+                            <th>Status</th>
+                            <th>Scanned By</th>
+                            <th style="text-align:right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminMultipleMatchesTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         TAB 4: ONLINE & WORKING STAFF
+         ========================================================= -->
+    <div id="tabContentStaff" class="tab-content">
+        <div class="section-heading">
+            <h2>👥 Staff Online & Working Activity</h2>
+            <span class="badge" style="background:#dcfce7;color:#166534;">🟢 Real-Time Operations</span>
+        </div>
+
+        <section class="cards" style="grid-template-columns:repeat(4,1fr);">
+            <div class="status-card" onclick="filterStaffRoster('online')">
+                <div class="status-icon">🟢</div>
+                <div class="status-number" id="statOnlineCount">0</div>
+                <div class="status-label">Online / Active Now</div>
+                <div class="status-hint">Connected now or in last 20m</div>
+            </div>
+            <div class="status-card" onclick="filterStaffRoster('working')">
+                <div class="status-icon">🔨</div>
+                <div class="status-number" id="statWorkedTodayCount">0</div>
+                <div class="status-label">Active Today</div>
+                <div class="status-hint">Staff who scanned books today</div>
+            </div>
+            <div class="status-card" onclick="filterStaffRoster('all')">
+                <div class="status-icon">📚</div>
+                <div class="status-number" id="statTodayBooksCount">0</div>
+                <div class="status-label">Books Processed Today</div>
+                <div class="status-hint">Inventory + Reboxing scans today</div>
+            </div>
+            <div class="status-card" onclick="filterStaffRoster('all')">
+                <div class="status-icon">👥</div>
+                <div class="status-number" id="statTotalStaffCount">0</div>
+                <div class="status-label">Total Registered Staff</div>
+                <div class="status-hint">Active users in system</div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             STAFF OUTPUT LEADERBOARD & BEST SCANNERS (PODIUM & RANKING)
+             ========================================================= -->
+        <section class="card staff-leaderboard-card" style="margin-top:20px;border-top:4px solid #f59e0b;">
+            <div class="card-header" style="justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <div class="card-icon" style="background:#fef3c7;border:1px solid #fde68a;border-radius:12px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:26px;">🏆</div>
+                    <div>
+                        <h2 style="margin:0;font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px;">
+                            <span>Staff Output Leaderboard & Best Scanners</span>
+                            <span class="badge" style="background:#fef3c7;color:#b45309;font-size:11px;font-weight:800;border:1px solid #fde68a;">🥇 Top Performer Ranking</span>
+                        </h2>
+                        <p style="margin:4px 0 0;color:#64748b;font-size:13px;">
+                            Identifies the best scanner and highest output operator across all warehouse stations (Book &amp; Journal Inventory, Reboxing).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Leaderboard Controls: Timeframe, Sort & Station Filters -->
+                <div class="leaderboard-controls" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+                    <!-- Timeframe Toggle -->
+                    <div class="leaderboard-toggle-group">
+                        <button type="button" id="leaderboardBtnToday" class="leaderboard-toggle-btn active" onclick="switchLeaderboardTimeframe('today')">
+                            <span>📅</span> Today's Top Output
+                        </button>
+                        <button type="button" id="leaderboardBtnAllTime" class="leaderboard-toggle-btn" onclick="switchLeaderboardTimeframe('all_time')">
+                            <span>⭐</span> All-Time Lifetime Output
+                        </button>
+                    </div>
+
+                    <!-- Output Direction Toggle: High to Low (Fastest) vs Low to High (Slowest) -->
+                    <div class="leaderboard-toggle-group">
+                        <button type="button" id="leaderboardBtnSortDesc" class="leaderboard-toggle-btn active" onclick="switchLeaderboardSortOrder('desc')" title="Fastest to Slowest (Highest Output First)">
+                            <span>⬇️</span> High ➔ Low (Fastest)
+                        </button>
+                        <button type="button" id="leaderboardBtnSortAsc" class="leaderboard-toggle-btn" onclick="switchLeaderboardSortOrder('asc')" title="Slowest to Fastest (Lowest Output First)">
+                            <span>⬆️</span> Low ➔ High (Slowest)
+                        </button>
+                    </div>
+
+                    <!-- Station Filter -->
+                    <select id="leaderboardStationSelect" onchange="switchLeaderboardStation(this.value)" class="leaderboard-station-select">
+                        <option value="all">🌐 All Stations (Combined Output)</option>
+                        <option value="book_inv">📦 Book Inventory</option>
+                        <option value="journal_inv">📰 Journal Inventory</option>
+                        <option value="book_rebox">🔄 Book Reboxing</option>
+                        <option value="journal_rebox">📰 Journal Reboxing</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Time Adjustment & Shift Filter Panel -->
+            <div class="time-adjustment-panel" id="leaderboardTimeAdjustmentPanel">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <div style="font-size:12.5px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:6px;">
+                        <span>⏱️</span> <span>Time &amp; Shift Adjustment</span>
+                        <span class="badge" style="background:#e0f2fe;color:#0369a1;font-size:10px;padding:2px 8px;font-weight:700;">Filter by Exact Starting &amp; Ending Time</span>
+                    </div>
+                    <span id="activeTimeWindowPill" class="badge" style="background:#fef3c7;color:#92400e;font-size:11px;font-weight:700;">📅 Showing Today's Output</span>
+                </div>
+
+                <!-- Shift & Period Presets -->
+                <div class="time-filter-row">
+                    <span style="font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">Presets:</span>
+                    <button type="button" class="time-preset-btn active" data-preset="today" onclick="setTimeAdjustmentPreset('today')">📅 Today</button>
+                    <button type="button" class="time-preset-btn" data-preset="yesterday" onclick="setTimeAdjustmentPreset('yesterday')">📆 Yesterday</button>
+                    <button type="button" class="time-preset-btn" data-preset="shift_6am_3pm" onclick="setTimeAdjustmentPreset('shift_6am_3pm')">🌅 6am - 3pm</button>
+                    <button type="button" class="time-preset-btn" data-preset="shift_2pm_11pm" onclick="setTimeAdjustmentPreset('shift_2pm_11pm')">☀️ 2pm - 11pm</button>
+                    <button type="button" class="time-preset-btn" data-preset="first_shift" onclick="setTimeAdjustmentPreset('first_shift')">🌅 1st Shift (6am - 6pm)</button>
+                    <button type="button" class="time-preset-btn" data-preset="second_shift" onclick="setTimeAdjustmentPreset('second_shift')">🌙 2nd Shift (6pm - 6am)</button>
+                    <button type="button" class="time-preset-btn" data-preset="week" onclick="setTimeAdjustmentPreset('week')">🗓️ Last 7 Days</button>
+                    <button type="button" class="time-preset-btn" data-preset="all_time" onclick="setTimeAdjustmentPreset('all_time')">⭐ All-Time (Lifetime)</button>
+                </div>
+
+                <!-- Custom Starting & Ending Date-Time Filter -->
+                <div class="time-filter-row" style="background:rgba(0,0,0,0.02);border:1px dashed #cbd5e1;padding:10px 14px;border-radius:10px;">
+                    <div class="time-input-group">
+                        <label for="timeFilterStart">Starting Date &amp; Time:</label>
+                        <input type="datetime-local" id="timeFilterStart" onchange="onCustomDateTimeInputChange()">
+                    </div>
+                    <div class="time-input-group">
+                        <label for="timeFilterEnd">Ending Date &amp; Time:</label>
+                        <input type="datetime-local" id="timeFilterEnd" onchange="onCustomDateTimeInputChange()">
+                    </div>
+                    <button type="button" class="top-btn" onclick="applyCustomTimeRange()" style="background:#1976d2;color:#fff;padding:7px 14px;font-size:12px;border-radius:8px;">
+                        <span>⚡ Apply Time Range</span>
+                    </button>
+                    <button type="button" class="top-btn" onclick="resetTimeAdjustment()" style="border:1px solid #cbd5e1;padding:7px 12px;font-size:12px;border-radius:8px;" title="Reset back to Today">
+                        <span>🔄 Reset to Today</span>
+                    </button>
+                </div>
+
+                <!-- Period Summary Notification Banner -->
+                <div id="timeAdjustmentSummaryBanner" class="time-summary-banner" style="display:none;">
+                    <div id="timeSummaryText">Active Period: All recorded scans</div>
+                    <div id="timeSummaryCounts">0 scans</div>
+                </div>
+            </div>
+
+            <!-- Dynamic Podium Container (Top 1st Gold, 2nd Silver, 3rd Bronze) -->
+            <div id="leaderboardPodiumWrap" class="leaderboard-podium-wrap">
+                <div style="text-align:center;padding:35px 20px;color:#64748b;">Loading leaderboard output...</div>
+            </div>
+        </section>
+
+        <section class="card" style="margin-top:20px;">
+            <div class="card-header" style="justify-content:space-between;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <div class="card-icon">📋</div>
+                    <div>
+                        <h2>Staff Activity & Live Roster</h2>
+                        <p>Real-time view of who is online, their current work station, today's scans, and last activity.</p>
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+                    <button class="view-button" onclick="loadDashboard()" style="width:auto;padding:9px 16px;font-size:13px;">🔄 Refresh Status</button>
+                </div>
+            </div>
+
+            <!-- Filter Tabs, Sort & Search -->
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;" id="staffFilterButtons">
+                    <button class="staff-filter-btn active" data-filter="all" onclick="filterStaffRoster('all')">All Staff (<span id="countFilterAll">0</span>)</button>
+                    <button class="staff-filter-btn" data-filter="online" onclick="filterStaffRoster('online')">🟢 Online / Working Now (<span id="countFilterOnline">0</span>)</button>
+                    <button class="staff-filter-btn" data-filter="working" onclick="filterStaffRoster('working')">🔨 Active Today (<span id="countFilterWorking">0</span>)</button>
+                    <button class="staff-filter-btn" data-filter="offline" onclick="filterStaffRoster('offline')">⚪ Offline / Idle (<span id="countFilterOffline">0</span>)</button>
+                </div>
+
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex:1;justify-content:flex-end;">
+                    <!-- Output Performance Sort -->
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="font-size:12px;font-weight:700;color:#64748b;white-space:nowrap;">Sort by:</span>
+                        <select id="staffSortSelect" onchange="changeStaffRosterSort(this.value)" style="height:38px;padding:0 10px;font-size:12px;font-weight:700;border-radius:8px;border:1px solid #cbd5e1;cursor:pointer;background:#fff;color:#0f172a;">
+                            <option value="lifetime_desc" selected>🏆 Lifetime Output: High ➔ Low (Fastest ⬇️)</option>
+                            <option value="lifetime_asc">🐢 Lifetime Output: Low ➔ High (Slowest ⬆️)</option>
+                            <option value="today_desc">⚡ Today's Scans: High ➔ Low (High ⬇️)</option>
+                            <option value="today_asc">📉 Today's Scans: Low ➔ High (Low ⬆️)</option>
+                            <option value="online_first">🟢 Online / Working First</option>
+                            <option value="name_asc">🔤 Staff Name (A-Z)</option>
+                        </select>
+                    </div>
+
+                    <div style="min-width:180px;max-width:240px;width:100%;">
+                        <input type="text" id="staffSearchInput" placeholder="🔎 Search staff name..." oninput="filterStaffRoster()" style="height:38px;padding:0 12px;font-size:12px;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff Grid / Table Container -->
+            <div id="staffRosterList" class="staff-roster-wrap">
+                <div style="text-align:center;padding:40px;color:#64748b;">Loading staff activity...</div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =========================================================
+         TAB 4: USER APPROVALS & STAFF ACCOUNTS
+         ========================================================= -->
+    <div id="tabContentUsers" class="tab-content">
+        <div class="section-heading">
+            <h2>🛡️ User Approvals & Staff Roles</h2>
+            <span class="badge" style="background:#fef3c7;color:#b45309;">Access Control & Security</span>
+        </div>
+
+        <!-- Section 1: Pending Registrations -->
+        <div class="approvals-card" style="border-top:4px solid #f59e0b;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="font-size:24px;">⏳</span>
+                    <div>
+                        <h3 style="margin:0;font-size:17px;font-weight:800;">
+                            Pending Sign-Ups Awaiting Approval (<span id="pendingCountText">0</span>)
+                        </h3>
+                        <div style="font-size:12px;color:#64748b;margin-top:2px;">
+                            Assign a warehouse role to new sign-ups, then click Approve to activate their account.
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn-action-small" onclick="refreshUsersData()" style="border:1px solid #cbd5e1;">
+                    🔄 Refresh List
+                </button>
+            </div>
+
+            <div id="pendingUsersAlertBanner" class="pending-alert-banner" style="display:none;">
+                <span style="font-size:18px;">⚠️</span>
+                <div>
+                    There are pending accounts awaiting review. Newly registered staff cannot log in until approved.
+                </div>
+            </div>
+
+            <div id="pendingUsersList" class="pending-grid">
+                <div style="text-align:center;padding:25px;color:#64748b;grid-column:1/-1;">Checking registrations...</div>
+            </div>
+        </div>
+
+        <!-- Section 2: Active Staff Accounts Directory -->
+        <div class="approvals-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:12px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="font-size:24px;">👥</span>
+                    <div>
+                        <h3 style="margin:0;font-size:17px;font-weight:800;">
+                            Active Team & Staff Accounts (<span id="activeUsersCount">0</span>)
+                        </h3>
+                        <div style="font-size:12px;color:#64748b;margin-top:2px;">
+                            Manage operational roles, deactivate or activate staff access.
+                        </div>
+                    </div>
+                </div>
+
+                <div style="min-width:240px;flex:1;max-width:320px;">
+                    <input type="text" id="usersSearchInput" placeholder="🔎 Search by name or username..." oninput="filterActiveUsersList()" style="height:38px;padding:0 12px;font-size:13px;">
+                </div>
+            </div>
+
+            <div id="activeUsersList" class="staff-roster-wrap">
+                <div style="text-align:center;padding:30px;color:#64748b;">Loading user accounts...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         TAB 5: SYSTEM & APPEARANCE SETTINGS
+         ========================================================= -->
+    <div id="tabContentSettings" class="tab-content">
+        <div class="section-heading">
+            <h2>⚙️ System Settings &amp; Appearance</h2>
+            <span class="badge" style="background:#e0f2fe;color:#0369a1;">Dashboard Preferences</span>
+        </div>
+
+        <div class="card-grid" style="margin-bottom:24px;">
+            <!-- Theme & Dark Mode Workstation Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🌓</div>
+                    <div>
+                        <h2>Appearance &amp; Dark Mode</h2>
+                        <p>Customize your visual workspace for high productivity and reduced eye strain</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-theme-card" style="border-radius:12px;padding:18px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:gap:12px;">
+                    <div style="display:flex;align-items:center;gap:14px;">
+                        <span style="font-size:30px;">🌙</span>
+                        <div>
+                            <strong style="font-size:15px;display:block;">Dark Mode Theme</strong>
+                            <span style="font-size:12px;color:#64748b;">Deep slate interface optimized for warehouse lighting</span>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <span id="settingsThemeBadge" style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">Light Theme Active</span>
+                        <label class="theme-switch" title="Toggle Dark / Light Mode">
+                            <input type="checkbox" id="settingsThemeToggle" onchange="toggleAdminTheme()">
+                            <span class="theme-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div style="margin-top:16px;">
+                    <label style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:8px;">Theme Presets</label>
+                    <div class="theme-preview-grid">
+                        <!-- Light Preset Card -->
+                        <div id="themeCardLight" class="theme-card selected-theme-card" onclick="setAdminThemeExplicit('light')">
+                            <div class="theme-card-preview" style="background:#f4f6f9;">
+                                <div class="theme-card-preview-header" style="background:#1976d2;color:#fff;">
+                                    <div style="width:6px;height:6px;border-radius:50%;background:#fff;"></div>
+                                    <div style="width:30px;height:4px;border-radius:2px;background:rgba(255,255,255,.7);"></div>
+                                </div>
+                                <div class="theme-card-preview-body">
+                                    <div class="theme-card-preview-box" style="background:#fff;border:1px solid #e2e8f0;"></div>
+                                    <div class="theme-card-preview-box" style="background:#fff;border:1px solid #e2e8f0;"></div>
+                                </div>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <div>
+                                    <strong style="font-size:13px;display:block;">☀️ Classic Light</strong>
+                                    <span style="font-size:11px;color:#64748b;">Crisp, bright daylight layout</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dark Preset Card -->
+                        <div id="themeCardDark" class="theme-card" onclick="setAdminThemeExplicit('dark')">
+                            <div class="theme-card-preview" style="background:#0f172a;">
+                                <div class="theme-card-preview-header" style="background:#091322;color:#93c5fd;border-bottom:1px solid #1e293b;">
+                                    <div style="width:6px;height:6px;border-radius:50%;background:#60a5fa;"></div>
+                                    <div style="width:30px;height:4px;border-radius:2px;background:#334155;"></div>
+                                </div>
+                                <div class="theme-card-preview-body">
+                                    <div class="theme-card-preview-box" style="background:#1e293b;border:1px solid #334155;"></div>
+                                    <div class="theme-card-preview-box" style="background:#1e293b;border:1px solid #334155;"></div>
+                                </div>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <div>
+                                    <strong style="font-size:13px;display:block;">🌙 Midnight Dark</strong>
+                                    <span style="font-size:11px;color:#64748b;">Slate palette for low-light scans</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- General Preferences & Workflow Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🎛️</div>
+                    <div>
+                        <h2>Workflow Preferences</h2>
+                        <p>Configure dashboard behavior and system navigation defaults</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="settingsDefaultTabSelect">Default Landing Tab:</label>
+                    <select id="settingsDefaultTabSelect" onchange="updateDefaultLandingTab(this.value)">
+                        <option value="inventory">📦 Inventory Receiving</option>
+                        <option value="reboxing">🔄 Reboxing Operations</option>
+                        <option value="lotTracker">📊 Lot Progress Tracker</option>
+                        <option value="bookSearch">🔍 Book Search Status</option>
+                        <option value="staff">👥 Online &amp; Working Staff</option>
+                        <option value="users">🛡️ User Approvals &amp; Roles</option>
+                        <option value="settings">⚙️ Settings</option>
+                    </select>
+                    <div style="font-size:11px;color:#64748b;margin-top:4px;">Tab that automatically opens when loading the Admin Dashboard</div>
+                </div>
+
+                <div class="sidebar-theme-card" style="border-radius:10px;padding:14px;margin-bottom:16px;">
+                    <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin:0;">
+                        <div>
+                            <strong style="font-size:13px;display:block;">⚡ Auto-export CSV on List Open</strong>
+                            <span style="font-size:11px;color:#64748b;">Automatically triggers file download when clicking summary overview cards</span>
+                        </div>
+                        <input type="checkbox" id="settingsAutoExportToggle" onchange="toggleAutoExportFromSettings(this.checked)" style="width:18px;height:18px;cursor:pointer;">
+                    </label>
+                </div>
+
+                <div class="location" style="margin-top:16px;">
+                    <div class="location-row">
+                        <span class="location-label">Platform</span>
+                        <span class="location-value">Sheeshables WMS v2.4</span>
+                    </div>
+                    <div class="location-row">
+                        <span class="location-label">Role Access</span>
+                        <span class="location-value" style="color:#16a34a;">Administrator (Superuser)</span>
+                    </div>
+                    <div class="location-row">
+                        <span class="location-label">Current Admin</span>
+                        <span id="settingsAdminUserLabel" class="location-value">—</span>
+                    </div>
+                    <div class="location-row">
+                        <span class="location-label">Theme Persistence</span>
+                        <span class="location-value" style="color:#2563eb;">Browser LocalStorage (Saved)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="statusModal" class="modal-overlay" onclick="closeStatusModal(event)">
+    <div class="modal modal-expanded" onclick="event.stopPropagation()">
+        <div class="modal-header" style="padding:16px 22px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <span id="modalHeaderIcon" style="font-size:24px;">📚</span>
+                <div>
+                    <h2 id="modalTitle" style="margin:0;font-size:18px;">List Details</h2>
+                    <span id="modalSubtitle" style="font-size:12px;color:#64748b;font-weight:600;">Reboxing &amp; Inventory Records</span>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <button type="button" id="modalHeaderExportBtn" onclick="exportCurrentModalList()" class="modal-export-btn" title="Download entire list to CSV / Excel">
+                    <span>⬇️</span> <span>Export CSV / Excel</span>
+                </button>
+                <button class="modal-close" onclick="closeStatusModal()" title="Close">✕</button>
+            </div>
+        </div>
+
+        <!-- Filter, Search, and Auto-Export Preference Toolbar -->
+        <div class="modal-toolbar">
+            <div class="modal-search-wrap">
+                <input type="text" id="modalSearchInput" placeholder="🔎 Filter by ISBN, title, box, project, lot, scanner, issue..." oninput="filterModalList()">
+                <button type="button" id="modalSearchClearBtn" onclick="clearModalSearch()" style="display:none;" title="Clear search">✕</button>
+            </div>
+            <div class="modal-toolbar-actions">
+                <label class="auto-export-label" title="When enabled, clicking any card automatically downloads the CSV file">
+                    <input type="checkbox" id="modalAutoExportCheckbox" onchange="toggleAutoExportPreference(this.checked)">
+                    <span>⚡ Auto-export on open</span>
+                </label>
+                <button type="button" id="modalLoadAllBtn" onclick="loadAllModalItems()" class="modal-load-all-btn" style="display:none;">
+                    🚀 View All (<span id="modalLoadAllCount">0</span>)
+                </button>
+            </div>
+        </div>
+
+        <!-- Live Summary / Status Counter -->
+        <div class="modal-status-bar">
+            <div id="modalSummary" class="modal-summary-text">Loading...</div>
+            <div id="modalFilterBadge" class="modal-filter-pill" style="display:none;">Filtered</div>
+        </div>
+
+        <!-- Scrollable Item Body with Infinite Scroll -->
+        <div class="modal-body" id="modalBodyWrap" onscroll="handleModalScroll(this)">
+            <div id="modalContent" class="box-list"></div>
+            <div id="modalLoadingMoreIndicator" style="display:none;text-align:center;padding:15px;color:#64748b;font-size:13px;font-weight:700;">
+                ⏳ Loading more records...
+            </div>
+            <div id="modalFooterActions" style="text-align:center;padding:16px 0 8px;display:none;">
+                <button type="button" onclick="loadMoreModalItems()" class="action-button secondary" style="width:auto;min-width:220px;margin:0 auto;display:inline-block;padding:10px 24px;font-size:13px;">
+                    ⬇️ Load Next 250 Records
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reset RB Box Number Modal -->
+<div id="resetReboxModal" class="modal-overlay" onclick="closeResetReboxModal(event)">
+    <div class="modal" onclick="event.stopPropagation()" style="max-width:550px;">
+        <div class="modal-header" style="background:#fef2f2;border-bottom:1px solid #fee2e2;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:24px;">🔄</span>
+                <div>
+                    <h2 style="color:#b91c1c;margin:0;font-size:17px;">Reset RB Box Number Sequence</h2>
+                    <span style="font-size:11px;color:#7f1d1d;font-weight:600;">Rebox Container Sequencing Control</span>
+                </div>
+            </div>
+            <button class="modal-close" onclick="closeResetReboxModal()">✕</button>
+        </div>
+        <div class="modal-body" style="padding:22px;">
+            <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px;margin-bottom:14px;font-size:13px;color:#1e40af;line-height:1.5;">
+                <strong>🏷️ Rebox Sequence Controller:</strong><br>
+                Specify the exact carton number that will be assigned next in the Reboxing workstation (e.g. <strong>RB-0551</strong> or <strong>RB-1008</strong>).
+            </div>
+
+            <div id="currentReboxSeqBanner" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#334155;font-weight:600;">
+                ⏳ Loading current live sequence from database...
+            </div>
+
+            <div class="form-group" style="margin-bottom:16px;">
+                <label for="resetTargetBoxInput" style="font-size:12px;font-weight:700;margin-bottom:6px;display:block;">Next Box Number to Generate:</label>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <input type="text" id="resetTargetBoxInput" value="RB-0001" oninput="updateResetReboxBtnLabel()" style="font-weight:800;font-family:monospace;font-size:16px;color:#1e40af;background:#fff;border:2px solid #3b82f6;border-radius:8px;padding:10px 14px;flex:1;text-transform:uppercase;">
+                    <button type="button" onclick="document.getElementById('resetTargetBoxInput').value='RB-1008';updateResetReboxBtnLabel();" class="top-btn" style="padding:8px 12px;font-size:11px;font-weight:700;border:1px solid #cbd5e1;">RB-1008</button>
+                    <button type="button" onclick="document.getElementById('resetTargetBoxInput').value='RB-0001';updateResetReboxBtnLabel();" class="top-btn" style="padding:8px 12px;font-size:11px;font-weight:700;border:1px solid #cbd5e1;">RB-0001</button>
+                </div>
+                <small style="color:#64748b;font-size:11px;margin-top:4px;display:block;">You can type any custom carton number. The system will continue sequentially from this number.</small>
+            </div>
+
+            <div class="form-group" style="margin-bottom:20px;">
+                <label style="font-size:12px;font-weight:700;margin-bottom:8px;display:block;">Reset Options:</label>
+                <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+                    <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:normal;">
+                        <input type="radio" name="reboxResetMode" value="sequence_only" checked style="margin-top:3px;cursor:pointer;">
+                        <span>
+                            <strong>Set Sequence Only (Recommended)</strong><br>
+                            <span style="color:#64748b;font-size:12px;">Next box will start at your specified number. Preserves all existing books in previously closed boxes.</span>
+                        </span>
+                    </label>
+                    <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:normal;">
+                        <input type="radio" name="reboxResetMode" value="full_reset" style="margin-top:3px;cursor:pointer;">
+                        <span>
+                            <strong>Set Sequence + Clear Existing Rebox Assignments</strong><br>
+                            <span style="color:#64748b;font-size:12px;">Sets sequence AND unassigns existing reboxed books (sets box = None, status = Pending).</span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="reboxResetStatusMsg" style="display:none;padding:12px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:16px;"></div>
+
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+                <button type="button" class="top-btn" onclick="closeResetReboxModal()" style="border:1px solid #cbd5e1;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer;">Cancel</button>
+                <button type="button" id="confirmResetReboxBtn" onclick="confirmExecuteReboxReset()" style="background:#2563eb;color:#fff;border:0;border-radius:8px;padding:10px 20px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                    <span>⚡ Set Next Box Sequence</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =========================================================
+     EXTRACT ALL ISBN SHORTCUT MODAL
+     ========================================================= -->
+<div id="extractIsbnModal" class="modal-overlay" onclick="closeExtractIsbnModal(event)" style="display:none; z-index:99999;">
+    <div class="modal" onclick="event.stopPropagation()" style="max-width:520px; border-radius:18px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.35); background:#ffffff;">
+        <div class="modal-header" style="background:linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color:#fff; padding:16px 20px; display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-size:22px;">⚡</span>
+                <div>
+                    <h3 id="extractIsbnModalTitle" style="font-size:15px; font-weight:900; margin:0; color:#fff;">Extract All ISBN — Box</h3>
+                    <p id="extractIsbnModalSubtitle" style="font-size:11px; margin:2px 0 0; color:#bfdbfe; font-weight:600;">Clean single-column list of all ISBNs in this carton</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeExtractIsbnModal()" style="background:rgba(255,255,255,0.15); border:none; color:#fff; width:28px; height:28px; border-radius:50%; font-size:15px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+        </div>
+
+        <div class="modal-body" style="padding:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:11.5px; font-weight:800; color:#475569;">
+                    Extracted Output (<span id="extractIsbnCount" style="color:#2563eb; font-weight:900;">0</span> ISBNs)
+                </span>
+                <span style="font-size:10.5px; color:#64748b; font-weight:600;">1 ISBN per line (Ready to paste in Excel)</span>
+            </div>
+
+            <textarea id="extractedIsbnTextarea" readonly onclick="this.select()" style="width:100%; height:240px; font-family:'JetBrains Mono', ui-monospace, monospace; font-size:13px; font-weight:700; line-height:1.5; padding:12px; border:2px solid #cbd5e1; border-radius:12px; background:#f8fafc; color:#0f172a; resize:vertical; outline:none; white-space:pre;"></textarea>
+
+            <div id="extractIsbnCopyFeedback" style="display:none; margin-top:8px; padding:6px 12px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; font-size:11.5px; font-weight:800; color:#065f46; text-align:center;">
+                ✅ Copied to clipboard! Ready to paste into Excel or your file.
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
+                <button type="button" id="btnCopyExtractedIsbn" onclick="copyExtractedIsbnTextarea()" style="flex:1; height:42px; background:#2563eb; color:#fff; border:none; border-radius:10px; font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 2px 8px rgba(37,99,235,0.3); transition:all 0.15s ease;">
+                    <span id="btnCopyIcon">📋</span> <span id="btnCopyText">Copy All to Clipboard</span>
+                </button>
+                <button type="button" onclick="downloadExtractedIsbnTxt()" style="height:42px; padding:0 14px; background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:5px;">
+                    <span>⬇️</span> .TXT
+                </button>
+                <button type="button" onclick="downloadExtractedIsbnCsv()" style="height:42px; padding:0 14px; background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:5px;">
+                    <span>⬇️</span> .CSV
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =========================================================
+     ADMIN JOURNAL QA REPORT & EXPORT MODAL (WHO QA'D & WHEN)
+     ========================================================= -->
+<div id="adminJournalQaModal" class="modal-overlay" onclick="closeAdminJournalQaReport()">
+    <div class="modal modal-expanded" style="width:min(1180px,96vw);max-height:90vh;" onclick="event.stopPropagation()">
+        <div class="modal-header" style="background:linear-gradient(135deg,#5b21b6,#7c3aed);color:#fff;border-bottom:none;">
+            <div>
+                <h2 style="margin:0;font-size:18px;display:flex;align-items:center;gap:8px;">
+                    <span>📊</span> Journal QA Report &amp; Export (Admin)
+                </h2>
+                <div style="font-size:12px;color:#ede9fe;margin-top:3px;">
+                    Track who performed QA, exact QA date/time, and export full 22-column A–V Excel/CSV reports
+                </div>
+            </div>
+            <button type="button" class="modal-close" style="color:#fff;" onclick="closeAdminJournalQaReport()">✕</button>
+        </div>
+
+        <!-- Toolbar: Filters + Upload + Export Excel/CSV -->
+        <div class="modal-toolbar" style="background:#f8fafc;gap:10px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1;">
+                <select id="adminQaProjectFilter" onchange="renderAdminQaReportTable()" style="width:auto;min-width:140px;height:36px;font-size:12px;font-weight:700;">
+                    <option value="">All Projects</option>
+                </select>
+                <select id="adminQaLotFilter" onchange="renderAdminQaReportTable()" style="width:auto;min-width:130px;height:36px;font-size:12px;font-weight:700;">
+                    <option value="">All Lots</option>
+                </select>
+                <select id="adminQaStatusFilter" onchange="renderAdminQaReportTable()" style="width:auto;min-width:140px;height:36px;font-size:12px;font-weight:700;">
+                    <option value="">All QA Status</option>
+                    <option value="For QA">⏳ For QA</option>
+                    <option value="QA PASSED">✅ QA PASSED</option>
+                    <option value="QA FAILED">❌ QA FAILED</option>
+                </select>
+                <select id="adminQaOperatorFilter" onchange="renderAdminQaReportTable()" style="width:auto;min-width:155px;height:36px;font-size:12px;font-weight:700;">
+                    <option value="">All QA Operators</option>
+                </select>
+                <input type="text" id="adminQaSearchInput" oninput="renderAdminQaReportTable()" placeholder="Search ISBN, Title, Box, Operator..." style="width:210px;height:36px;font-size:12px;">
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button type="button" onclick="window.location.href='upload-admin.html?mode=journal_qa'" class="top-btn" style="background:#7c3aed;color:#fff;font-size:12px;padding:8px 13px;">
+                    📤 Upload QA Manifest
+                </button>
+                <button type="button" onclick="exportAdminJournalQaReport('xlsx')" class="modal-export-btn" style="background:#059669;">
+                    📥 Export Excel (.xlsx)
+                </button>
+                <button type="button" onclick="exportAdminJournalQaReport('csv')" class="top-btn" style="background:#fff;color:#0f172a;border:1px solid #cbd5e1;font-size:12px;padding:8px 12px;">
+                    📄 CSV
+                </button>
+                <button type="button" onclick="loadAdminJournalQaData()" class="top-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;font-size:12px;padding:8px 10px;" title="Sync latest QA records">
+                    🔄
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Strip + Operator Output Pills -->
+        <div class="modal-status-bar" style="flex-wrap:wrap;gap:10px;padding:10px 20px;">
+            <div id="adminQaSummaryStrip" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:800;">
+                Loading Journal QA summary...
+            </div>
+            <div id="adminQaOperatorSummary" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
+        </div>
+
+        <!-- Preview Table -->
+        <div class="modal-body" style="padding:14px 20px;flex:1;overflow:auto;">
+            <div class="report-table-wrap" style="max-height:52vh;">
+                <table class="report-table" style="font-size:12px;">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>QA Status</th>
+                            <th>Project</th>
+                            <th>Lot / Box</th>
+                            <th>ISBN</th>
+                            <th>Journal Name</th>
+                            <th>O–U (OK / Fail Notes)</th>
+                            <th>👤 QA By (Who)</th>
+                            <th>🕒 QA Date &amp; Time</th>
+                            <th>QA Remarks</th>
+                            <th style="text-align:right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminQaReportTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/supabase.js?v=20261126-v12"></script>
+<script src="js/admin-dashboard.js?v=20261216-egress-opt"></script>
+<script src="js/chat.js?v=20261127-fixreply"></script>
+</body>
+</html>

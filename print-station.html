@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printing Station — iSheShables WMS</title>
+    <link rel="icon" type="image/png" href="images/logo-icon.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Supabase Client -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js?v=20261125-v5"></script>
+
+    <!-- JsBarcode (Vector Barcode Engine) -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+
+    <!-- QRCode.js (2D QR Engine) -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/wms-theme.css?v=20261125-v5">
+    <link rel="stylesheet" href="css/print-station.css?v=20261127-a5slip">
+    <script src="js/theme.js"></script>
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased print-mode-single">
+
+    <!-- =========================================================
+         TOP NAVIGATION HEADER (SCREEN ONLY)
+         ========================================================= -->
+    <header class="wms-global-header no-print" style="position:sticky;">
+        <!-- Left: Brand Lockup -->
+        <a href="dashboard.html" class="wms-header-brand-wrap" title="Return to Dashboard">
+            <div class="wms-header-logo-badge">
+                <img src="images/logo-icon.png" alt="iSheShables" class="wms-header-logo-img">
+            </div>
+            <div class="wms-header-titles">
+                <div class="wms-header-title-row">
+                    <span class="wms-header-brand-name">iSheShables</span>
+                    <span class="wms-header-badge" style="background:#10b981;color:#064e3b;">A5 / A6 Slip</span>
+                    <span id="loadingIndicator" style="display:none;" class="text-xs text-cyan-200 font-bold flex items-center gap-1">
+                        <span class="animate-spin inline-block">⏳</span> Live Syncing...
+                    </span>
+                </div>
+                <span class="wms-header-sub">🖨️ Carton Routing Slips & Process Cards</span>
+            </div>
+        </a>
+
+        <!-- Center: Station Quick Navigation Pills -->
+        <nav class="wms-station-nav">
+            <a href="dashboard.html" class="wms-nav-pill" title="Operations Dashboard">
+                <span>🏠</span> <span>Dashboard</span>
+            </a>
+            <a href="inventory.html" class="wms-nav-pill" title="Book Inventory Receiving">
+                <span>📦</span> <span>Book Inventory</span>
+            </a>
+            <a href="journal-inventory.html" class="wms-nav-pill" title="Journal Inventory Receiving">
+                <span>📰</span> <span>Journal Inventory</span>
+            </a>
+            <a href="reboxing.html" class="wms-nav-pill" title="Reboxing Station">
+                <span>🔄</span> <span>Reboxing</span>
+            </a>
+            <a href="tracking.html" class="wms-nav-pill" title="Item Tracking">
+                <span>🔎</span> <span>Tracking</span>
+            </a>
+            <a href="print-station.html" class="wms-nav-pill active" title="Print Station">
+                <span>🖨️</span> <span>Print Station</span>
+            </a>
+            <a href="admin-dashboard.html" class="wms-nav-pill admin-pill" title="Admin Console">
+                <span>🛡️</span> <span>Admin</span>
+            </a>
+        </nav>
+
+        <!-- Right Header Actions -->
+        <div class="flex items-center gap-2">
+            <a href="dashboard.html" class="inline-flex items-center gap-1.5 bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-700 transition active:scale-95" title="Go to Dashboard">
+                <span>←</span> <span class="hidden sm:inline">Dashboard</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Mobile Quick Navigation Bar Strip -->
+    <div class="wms-mobile-quickbar no-print">
+        <a href="dashboard.html" class="wms-nav-pill"><span>🏠</span> Dashboard</a>
+        <a href="inventory.html" class="wms-nav-pill"><span>📦</span> Inventory</a>
+        <a href="reboxing.html" class="wms-nav-pill"><span>🔄</span> Reboxing</a>
+        <a href="tracking.html" class="wms-nav-pill"><span>🔎</span> Tracking</a>
+        <a href="print-station.html" class="wms-nav-pill active"><span>🖨️</span> Print</a>
+        <a href="admin-dashboard.html" class="wms-nav-pill admin-pill"><span>🛡️</span> Admin</a>
+    </div>
+
+    <!-- =========================================================
+         MAIN WORKSPACE: CONTROLS & LIVE PREVIEW
+         ========================================================= -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 flex flex-col lg:flex-row gap-6">
+
+        <!-- =====================================================
+             LEFT CONTROLS PANEL
+             ===================================================== -->
+        <aside id="controlsPanel" class="no-print w-full lg:w-[420px] shrink-0 flex flex-col gap-4">
+
+            <!-- Card: Mode Selector & Box Configuration -->
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col gap-5">
+                
+                <!-- Station Title & User Badge -->
+                <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-black uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">Routing Slip Studio</span>
+                        <h2 class="text-lg font-black text-slate-900 leading-tight mt-1">Print Configuration</h2>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full" id="stationUserDisplay">Staff</span>
+                </div>
+
+                <!-- Print Mode Toggle: Single Box vs Batch / Range -->
+                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl">
+                    <button
+                        type="button"
+                        id="tabModeSingle"
+                        onclick="setStationMode('single')"
+                        class="py-2 px-3 rounded-xl text-xs font-black transition text-center shadow-xs bg-white text-slate-900 flex items-center justify-center gap-1.5"
+                    >
+                        <span>📦</span> <span>Single Box</span>
+                    </button>
+                    <button
+                        type="button"
+                        id="tabModeBatch"
+                        onclick="setStationMode('batch')"
+                        class="py-2 px-3 rounded-xl text-xs font-black transition text-center text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5"
+                    >
+                        <span>📑</span> <span>Batch Print</span>
+                    </button>
+                </div>
+
+                <!-- ---------------------------------------------
+                     MODE 1: SINGLE BOX SELECTOR
+                     --------------------------------------------- -->
+                <div id="singleModeSection" class="space-y-3">
+                    <!-- Operational Station / Source Selector -->
+                    <div class="space-y-1.5 pb-2 border-b border-slate-100">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                                <span>🏢</span> <span>Station Source</span>
+                            </span>
+                            <span id="stationFilterBadge" class="text-[10px] font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
+                                All Sources
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-xs font-bold" id="stationSourcePills">
+                            <button
+                                type="button"
+                                id="stationFilterAll"
+                                onclick="setStationSourceFilter('ALL')"
+                                class="py-1.5 px-2.5 rounded-xl text-[11px] font-extrabold transition text-center shadow-xs bg-slate-900 text-white flex items-center justify-center gap-1 col-span-2 cursor-pointer"
+                            >
+                                <span>🌐</span> <span>All Stations</span>
+                                <span id="countBadgeAll" class="text-[9.5px] font-mono bg-white/20 text-white px-1.5 py-0.2 rounded-full ml-1">160</span>
+                            </button>
+                            <button
+                                type="button"
+                                id="stationFilterBookInv"
+                                onclick="setStationSourceFilter('book_inventory')"
+                                class="py-1.5 px-2 rounded-xl text-[10.5px] font-bold transition text-center bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1 cursor-pointer"
+                            >
+                                <span>📚</span> <span>Book Inv</span>
+                                <span id="countBadgeBookInv" class="text-[9.5px] font-mono bg-slate-200 text-slate-700 px-1 py-0.2 rounded-full">0</span>
+                            </button>
+                            <button
+                                type="button"
+                                id="stationFilterJournalInv"
+                                onclick="setStationSourceFilter('journal_inventory')"
+                                class="py-1.5 px-2 rounded-xl text-[10.5px] font-bold transition text-center bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1 cursor-pointer"
+                            >
+                                <span>📑</span> <span>Journal Inv</span>
+                                <span id="countBadgeJournalInv" class="text-[9.5px] font-mono bg-slate-200 text-slate-700 px-1 py-0.2 rounded-full">0</span>
+                            </button>
+                            <button
+                                type="button"
+                                id="stationFilterRebox"
+                                onclick="setStationSourceFilter('rebox')"
+                                class="py-1.5 px-2 rounded-xl text-[10.5px] font-bold transition text-center bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1 cursor-pointer"
+                            >
+                                <span>📦</span> <span>Book Rebox</span>
+                                <span id="countBadgeRebox" class="text-[9.5px] font-mono bg-slate-200 text-slate-700 px-1 py-0.2 rounded-full">111</span>
+                            </button>
+                            <button
+                                type="button"
+                                id="stationFilterJournalRebox"
+                                onclick="setStationSourceFilter('journal_rebox')"
+                                class="py-1.5 px-2 rounded-xl text-[10.5px] font-bold transition text-center bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1 cursor-pointer"
+                            >
+                                <span>📰</span> <span>Journal Rebox</span>
+                                <span id="countBadgeJournalRebox" class="text-[9.5px] font-mono bg-slate-200 text-slate-700 px-1 py-0.2 rounded-full">49</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-black uppercase tracking-wider text-slate-800" for="masterBoxSelect">
+                            📦 Select Available Carton Box
+                        </label>
+                        <div class="flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                id="btnRefreshBoxes"
+                                onclick="refreshBoxList()"
+                                class="text-[10px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded-md flex items-center gap-1 transition cursor-pointer"
+                                title="Sync latest cartons from warehouse stations"
+                            >
+                                <span id="refreshIcon" class="inline-block">🔄</span> <span>Sync</span>
+                            </button>
+                            <span id="totalBoxesBadge" class="text-[10.5px] font-black bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full">
+                                160 boxes
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Quick Box Search -->
+                    <div class="relative">
+                        <input
+                            type="text"
+                            id="quickBoxInput"
+                            placeholder="🔍 Type box e.g. BOX-002, 69, 5, 22, 62, 159..."
+                            oninput="quickSearchBox(this.value)"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-mono font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition shadow-inner"
+                        >
+                        <span class="absolute left-3 top-2 text-slate-400 text-xs">🔍</span>
+                    </div>
+
+                    <!-- Dropdown with all available boxes -->
+                    <select
+                        id="masterBoxSelect"
+                        onchange="onMasterBoxSelected(this.value)"
+                        class="w-full bg-indigo-50/70 border-2 border-indigo-300 rounded-2xl px-3.5 py-2.5 text-xs font-mono font-black text-indigo-950 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition cursor-pointer shadow-xs"
+                    >
+                        <option value="rebox||Jaguar||Lot-151||RB-0069">[Book Rebox] RB-069 — Jaguar • Lot-151 (30 books)</option>
+                    </select>
+
+                    <!-- Filter pills for quick project filter -->
+                    <div id="projectFilterContainer" class="flex items-center gap-1.5 pt-0.5 overflow-x-auto custom-scrollbar">
+                        <button type="button" onclick="filterBoxList('ALL')" id="filterBtnAll" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-slate-800 text-white transition">All (160)</button>
+                        <button type="button" onclick="filterBoxList('Jaguar')" id="filterBtnJaguar" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Jaguar (109)</button>
+                        <button type="button" onclick="filterBoxList('Journal')" id="filterBtnJournal" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Journal (49)</button>
+                        <button type="button" onclick="filterBoxList('Mustang')" id="filterBtnMustang" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Mustang (2)</button>
+                    </div>
+                </div>
+
+
+
+                <!-- ---------------------------------------------
+                     MODE 2: BATCH / RANGE PRINTING
+                     --------------------------------------------- -->
+                <div id="batchModeSection" class="space-y-3 hidden">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-black uppercase tracking-wider text-slate-800">
+                            📑 Batch Range Selection
+                        </label>
+                        <span id="batchCountBadge" class="text-[10.5px] font-black bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">
+                            10 boxes
+                        </span>
+                    </div>
+
+                    <!-- Station Filter in Batch Mode -->
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Station Source</label>
+                        <select
+                            id="batchStationSelect"
+                            onchange="onBatchStationChanged(this.value)"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition"
+                        >
+                            <option value="ALL">All Stations (All 4 Sources)</option>
+                            <option value="book_inventory">📚 Book Inventory</option>
+                            <option value="journal_inventory">📑 Journal Inventory</option>
+                            <option value="rebox">📦 Book Rebox</option>
+                            <option value="journal_rebox">📰 Journal Rebox</option>
+                        </select>
+                    </div>
+
+                    <!-- Project Selector -->
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Target Project</label>
+                        <select
+                            id="batchProjectSelect"
+                            onchange="onBatchProjectChanged(this.value)"
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition"
+                        >
+                            <option value="Jaguar">Jaguar (109 boxes)</option>
+                            <option value="Journal">Journal (49 boxes)</option>
+                            <option value="Mustang">Mustang (2 boxes)</option>
+                        </select>
+                    </div>
+
+                    <!-- Range Selector: From Box to To Box -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">From Box</label>
+                            <select
+                                id="batchFromSelect"
+                                onchange="onBatchRangeChanged()"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-slate-800"
+                            ></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">To Box</label>
+                            <select
+                                id="batchToSelect"
+                                onchange="onBatchRangeChanged()"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-slate-800"
+                            ></select>
+                        </div>
+                    </div>
+
+                    <!-- Quick Batch Presets -->
+                    <div class="flex items-center gap-1.5 flex-wrap pt-1">
+                        <button type="button" onclick="setBatchPreset('all')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+                            Print All in Project
+                        </button>
+                        <button type="button" onclick="setBatchPreset('first10')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            First 10 Boxes
+                        </button>
+                        <button type="button" onclick="setBatchPreset('first20')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            First 20 Boxes
+                        </button>
+                    </div>
+
+                    <div id="batchSummaryHint" class="text-[11px] text-slate-600 font-medium bg-indigo-50/50 p-2.5 rounded-xl border border-indigo-100">
+                        Ready to print 10 boxes (10 A6 cards)
+                    </div>
+                </div>
+
+
+
+                <!-- ---------------------------------------------
+                     SLIP TEMPLATE SELECTOR
+                     --------------------------------------------- -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-black uppercase tracking-wider text-slate-800">
+                            📐 Slip Template Format
+                        </label>
+                        <span id="activeTemplateBadge" class="text-[10px] text-indigo-600 font-extrabold bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">Box Slip</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
+                        <button
+                            type="button"
+                            id="tplModeBox"
+                            onclick="setTemplateStyle('box')"
+                            class="py-2 px-1.5 rounded-xl text-xs font-black transition text-center shadow-xs bg-indigo-600 text-white flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                            <span>📦</span> <span>Box Slip</span>
+                        </button>
+                        <button
+                            type="button"
+                            id="tplModeSingleSlip"
+                            onclick="setTemplateStyle('single_slip')"
+                            class="py-2 px-1.5 rounded-xl text-xs font-black transition text-center bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                            <span>🏷️</span> <span>Single Slip (A5)</span>
+                        </button>
+                        <button
+                            type="button"
+                            id="tplModeBookSlips"
+                            onclick="setTemplateStyle('book_slips')"
+                            class="py-2 px-1.5 rounded-xl text-xs font-black transition text-center bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                            <span>📚</span> <span>All Slips (A5)</span>
+                        </button>
+                        <button
+                            type="button"
+                            id="tplModeBoth"
+                            onclick="setTemplateStyle('both')"
+                            class="py-2 px-1.5 rounded-xl text-xs font-black transition text-center bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                            <span>📑</span> <span>Both</span>
+                        </button>
+                    </div>
+
+                    <!-- Hidden alias button for backward compatibility -->
+                    <button type="button" id="tplModeNew" onclick="setTemplateStyle('new2026')" class="hidden"></button>
+                    <button type="button" id="tplModeClassic" onclick="setTemplateStyle('classic')" class="hidden"></button>
+
+                    <!-- Dedicated Barcode Scan-to-Print Queue (First Scan -> First Print) -->
+                    <div id="barcodeScanQueuePanel" class="p-3 bg-gradient-to-br from-emerald-50 to-teal-50/40 border-2 border-emerald-300 rounded-2xl space-y-2 shadow-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-black uppercase tracking-wider text-emerald-950 flex items-center gap-1.5">
+                                <span>📷</span> <span>Scan Barcode Print List</span>
+                            </span>
+                            <span id="scanQueueCountBadge" class="text-[10px] font-black bg-emerald-200 text-emerald-950 px-2 py-0.5 rounded-full border border-emerald-300">
+                                1st Scan → 1st Print
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input
+                                type="text"
+                                id="barcodeScanQueueInput"
+                                placeholder="Scan ISBN / Barcode & press Enter..."
+                                autocomplete="off"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault();scanBarcodeIntoPrintQueue();}"
+                                class="flex-1 bg-white border border-emerald-300 rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-slate-900 placeholder-emerald-500 focus:ring-2 focus:ring-emerald-500 focus:outline-none shadow-inner"
+                            >
+                            <button
+                                type="button"
+                                onclick="scanBarcodeIntoPrintQueue()"
+                                class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xs rounded-xl transition cursor-pointer shrink-0"
+                                title="Add barcode to print list"
+                            >
+                                + Add
+                            </button>
+                        </div>
+                        <div id="scanQueueStatusMsg" class="text-[10.5px] font-bold text-emerald-800 hidden"></div>
+                        <div id="scanQueueListWrap" class="hidden space-y-1.5 pt-1 border-t border-emerald-200/80">
+                            <div class="flex items-center justify-between text-[10px] font-extrabold text-emerald-900">
+                                <span>Print Order Queue (1st Scanned = #1 Printed)</span>
+                                <button type="button" onclick="clearScannedPrintQueue()" class="text-rose-600 hover:text-rose-800 font-black underline cursor-pointer">
+                                    Clear List
+                                </button>
+                            </div>
+                            <div id="scanQueueListItems" class="max-h-32 overflow-y-auto space-y-1 pr-0.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- Dedicated Single Book Slip Selection & Editor (Visible when Single Slip is active) -->
+                    <div id="singleSlipBookPicker" class="p-3.5 bg-gradient-to-br from-amber-50 to-orange-50/40 border-2 border-amber-300 rounded-2xl space-y-2.5 shadow-xs" style="display:none;">
+                        <div class="flex items-center justify-between pb-1.5 border-b border-amber-200/80">
+                            <span class="text-[11px] font-black uppercase tracking-wider text-amber-950 flex items-center gap-1.5">
+                                <span>🏷️</span> <span>Single Book Slip Selection (A5)</span>
+                            </span>
+                            <span id="singleSlipBookCountBadge" class="text-[10px] font-black bg-amber-200 text-amber-950 px-2 py-0.5 rounded-full border border-amber-300">
+                                Book 1 of 1
+                            </span>
+                        </div>
+
+                        <!-- Dropdown of books in current carton -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[10.5px] font-bold text-amber-900" for="singleBookSelect">Choose Book in Carton:</label>
+                                <span class="text-[10px] text-amber-700 font-semibold" id="singleBookStatusHint">Exact match</span>
+                            </div>
+                            <select
+                                id="singleBookSelect"
+                                onchange="onSingleBookSelected(this.value)"
+                                class="w-full bg-white border border-amber-300 rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-slate-900 focus:ring-2 focus:ring-amber-500 transition cursor-pointer shadow-2xs"
+                            >
+                                <option value="0">#1 — [Loading books...]</option>
+                            </select>
+                        </div>
+
+                        <!-- Quick Navigation & Search Controls -->
+                        <div class="flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                onclick="stepSingleBook(-1)"
+                                class="py-1 px-2.5 bg-white hover:bg-amber-100 active:scale-95 text-amber-950 font-black text-xs rounded-xl border border-amber-300 transition flex items-center gap-1 cursor-pointer shadow-2xs"
+                                title="Previous book in carton"
+                            >
+                                <span>◀</span> <span>Prev</span>
+                            </button>
+                            <div class="relative flex-1">
+                                <input
+                                    type="text"
+                                    id="singleBookSearchInput"
+                                    placeholder="🔍 Filter ISBN or Title..."
+                                    oninput="filterSingleBookDropdown(this.value)"
+                                    class="w-full bg-white border border-amber-300 rounded-xl pl-2.5 pr-2 py-1 text-xs font-mono text-slate-800 placeholder-amber-400 focus:ring-2 focus:ring-amber-500 shadow-inner"
+                                >
+                            </div>
+                            <button
+                                type="button"
+                                onclick="stepSingleBook(1)"
+                                class="py-1 px-2.5 bg-white hover:bg-amber-100 active:scale-95 text-amber-950 font-black text-xs rounded-xl border border-amber-300 transition flex items-center gap-1 cursor-pointer shadow-2xs"
+                                title="Next book in carton"
+                            >
+                                <span>Next</span> <span>▶</span>
+                            </button>
+                        </div>
+
+                        <!-- Custom / Editable Single Slip Fields -->
+                        <div class="pt-1.5 border-t border-amber-200/70 space-y-2">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-amber-900 mb-0.5" for="customSlipIsbn">ISBN / Barcode</label>
+                                    <input
+                                        type="text"
+                                        id="customSlipIsbn"
+                                        oninput="onCustomSlipFieldChanged()"
+                                        placeholder="Type or scan ISBN..."
+                                        class="w-full bg-white border border-amber-200 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-800 focus:ring-2 focus:ring-amber-500"
+                                    >
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-amber-900 mb-0.5" for="customSlipExPub">ExPubList</label>
+                                    <select
+                                        id="customSlipExPub"
+                                        onchange="onCustomSlipFieldChanged()"
+                                        class="w-full bg-white border border-amber-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-amber-500 cursor-pointer"
+                                    >
+                                        <option value="No">No</option>
+                                        <option value="Yes">Yes</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-amber-900 mb-0.5" for="customSlipTitle">Book Title</label>
+                                <input
+                                    type="text"
+                                    id="customSlipTitle"
+                                    oninput="onCustomSlipFieldChanged()"
+                                    placeholder="Book title..."
+                                    class="w-full bg-white border border-amber-200 rounded-lg px-2 py-1 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-amber-500"
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Secondary toggle for Box Slip style (New 2026 Grid vs Classic) -->
+                    <div id="boxSlipStyleSubRow" class="flex items-center justify-between pt-1 text-[11px] font-bold text-slate-500">
+                        <span>Carton Layout:</span>
+                        <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[10.5px]">
+                            <button type="button" id="btnSubStyleNew" onclick="setBoxSlipSubStyle('new2026')" class="px-2 py-0.5 rounded-md bg-white text-indigo-700 shadow-2xs font-extrabold cursor-pointer">New 2026 Grid</button>
+                            <button type="button" id="btnSubStyleClassic" onclick="setBoxSlipSubStyle('classic')" class="px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer">Classic Photo</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scanner Machine Line (Ricoh/Canon vs IBML) -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+                            <span>📦</span> <span>Category (Send To)</span>
+                        </label>
+                        <span id="activeScannerBadge" class="text-[10px] text-slate-600 font-extrabold bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">None</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 text-xs">
+                        <button
+                            type="button"
+                            id="scannerBtnNone"
+                            onclick="setScannerHardware('')"
+                            class="py-2 px-2 rounded-xl text-xs font-black transition text-center shadow-xs bg-indigo-600 text-white flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                            <span>None</span>
+                        </button>
+                        <button
+                            type="button"
+                            id="scannerBtnRicoh"
+                            onclick="setScannerHardware('Ricoh/Canon')"
+                            class="py-2 px-2 rounded-xl text-xs font-black transition text-center bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                            <span>Ricoh/Canon</span>
+                        </button>
+                        <button
+                            type="button"
+                            id="scannerBtnIbml"
+                            onclick="setScannerHardware('IBML')"
+                            class="py-2 px-2 rounded-xl text-xs font-black transition text-center bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                            <span>IBML</span>
+                        </button>
+                    </div>
+                </div>
+
+
+
+                <!-- ---------------------------------------------
+                     AUTO-INPUT FIELDS
+                     --------------------------------------------- -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between pb-1.5 border-b border-slate-200/80">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">⚡ Auto-Filled Carton Data</span>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full flex items-center gap-1">
+                            <span>✔</span> <span>Auto-detected</span>
+                        </span>
+                    </div>
+
+                    <!-- Row 1: Project & Lot Number -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5" for="autoProjectInput">Project Name</label>
+                            <input
+                                type="text"
+                                id="autoProjectInput"
+                                value="JAGUAR"
+                                oninput="onAutoFieldsChanged()"
+                                class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-900 uppercase focus:ring-2 focus:ring-indigo-500 transition"
+                            >
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5" for="autoLotInput">Lot Number</label>
+                            <input
+                                type="text"
+                                id="autoLotInput"
+                                value="Lot -151"
+                                oninput="onAutoFieldsChanged()"
+                                class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 transition"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Row 2: RB Box & Inventoried By -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5" for="autoBoxInput">Carton / RB Box</label>
+                            <input
+                                type="text"
+                                id="autoBoxInput"
+                                value="RB-069"
+                                oninput="onAutoFieldsChanged()"
+                                class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-mono font-black text-indigo-700 focus:ring-2 focus:ring-indigo-500 transition"
+                            >
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5" for="autoOperatorInput">Inventoried By (First Name)</label>
+                            <input
+                                type="text"
+                                id="autoOperatorInput"
+                                value=""
+                                placeholder="Auto from database or type"
+                                oninput="onAutoFieldsChanged()"
+                                class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 transition"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Physical Books Total & ISBN Total -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5" for="autoPhysicalQtyInput">Physical Books Total</label>
+                            <div class="flex items-center gap-1.5">
+                                <input
+                                    type="number"
+                                    id="autoPhysicalQtyInput"
+                                    value="30"
+                                    min="0"
+                                    oninput="onAutoFieldsChanged()"
+                                    class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-mono font-black text-indigo-700 focus:ring-2 focus:ring-indigo-500 transition"
+                                >
+                                <span class="text-[11px] font-bold text-slate-400">phys</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5" for="autoIsbnQtyInput">ISBN Total</label>
+                            <div class="flex items-center gap-1.5">
+                                <input
+                                    type="number"
+                                    id="autoIsbnQtyInput"
+                                    value="30"
+                                    min="0"
+                                    oninput="onAutoFieldsChanged()"
+                                    class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-mono font-black text-indigo-700 focus:ring-2 focus:ring-indigo-500 transition"
+                                >
+                                <span class="text-[11px] font-bold text-slate-400">isbns</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 4: Optional Cutting & Scanner Operators -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5" for="autoCuttingInput">Cutting (Optional)</label>
+                            <input
+                                type="text"
+                                id="autoCuttingInput"
+                                value=""
+                                placeholder="Initials / Name"
+                                oninput="onAutoFieldsChanged()"
+                                class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 transition"
+                            >
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5" for="autoScannerInput">Scanner (Optional)</label>
+                            <input
+                                type="text"
+                                id="autoScannerInput"
+                                value=""
+                                placeholder="Initials / Name"
+                                oninput="onAutoFieldsChanged()"
+                                class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 transition"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Hidden legacy alias to ensure compatibility -->
+                    <input type="hidden" id="autoQtyInput" value="30">
+
+                    <div id="verifiedBoxHint" class="text-[10.5px] text-slate-500 font-medium pt-0.5 flex items-center gap-1">
+                        <span>✔</span> <span>30 books verified in reboxing records</span>
+                    </div>
+                </div>
+
+                <!-- ---------------------------------------------
+                     BIG PRIMARY PRINT BUTTON
+                     --------------------------------------------- -->
+                <div>
+                    <button
+                        type="button"
+                        id="mainPrintButton"
+                        onclick="triggerPrint()"
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black py-4 px-4 rounded-2xl shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2 text-base cursor-pointer"
+                    >
+                        <span class="text-xl">🖨️</span>
+                        <span id="mainPrintButtonText">Print Label (A6)</span>
+                    </button>
+                    <div class="mt-2 text-center text-[11px] text-slate-400 font-semibold flex items-center justify-center gap-1">
+                        <span>Shortcut:</span>
+                        <kbd class="bg-slate-100 border border-slate-300 px-1.5 py-0.5 rounded text-slate-700 font-mono text-[10px]">Ctrl</kbd>
+                        <span>+</span>
+                        <kbd class="bg-slate-100 border border-slate-300 px-1.5 py-0.5 rounded text-slate-700 font-mono text-[10px]">P</kbd>
+                    </div>
+                </div>
+
+
+
+            </div>
+        </aside>
+
+        <!-- =====================================================
+             RIGHT LIVE PREVIEW CANVAS
+             ===================================================== -->
+        <section class="flex-1 flex flex-col min-w-0">
+
+            <!-- Preview Top Control Bar (Screen Only) -->
+            <div class="no-print bg-white border border-slate-200 rounded-2xl p-3 mb-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                        <span>👁️</span> Live Label Preview
+                    </span>
+                    <span id="layoutBadge" class="text-[10.5px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-md">
+                        A6 Standard Card (148 × 105 mm)
+                    </span>
+                    <span class="text-[10.5px] font-bold bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded-md flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-white border border-slate-400"></span> White Cardstock
+                    </span>
+                    <span id="batchPreviewCounter" style="display:none;" class="text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md">
+                        10 items in queue
+                    </span>
+                </div>
+
+                <!-- Preview Style & Zoom Toggles -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Zoom Controls -->
+                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold text-slate-600">
+                        <button type="button" onclick="setZoom(0.75)" class="px-2 py-1 rounded-lg hover:bg-white transition" title="75% Zoom">75%</button>
+                        <button type="button" onclick="setZoom(1.0)" id="zoom100Btn" class="px-2 py-1 rounded-lg bg-white text-indigo-700 shadow-2xs transition" title="100% Zoom">100%</button>
+                        <button type="button" onclick="setZoom(1.25)" class="px-2 py-1 rounded-lg hover:bg-white transition" title="125% Zoom">125%</button>
+                    </div>
+
+                    <div class="h-4 w-px bg-slate-200 mx-0.5"></div>
+
+                    <!-- Print Button on Canvas -->
+                    <button
+                        type="button"
+                        onclick="triggerPrint()"
+                        class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-xs"
+                    >
+                        <span>🖨️</span> <span>Print</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Visual Canvas Container -->
+            <div class="slip-preview-container flex-1">
+                <div id="livePreviewWrapper" class="slip-zoom-wrapper">
+                    <!-- Slips rendered dynamically by js/print-station.js -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Connectors -->
+    <script src="js/print-station.js?v=20261216-egress-opt"></script>
+</body>
+</html>

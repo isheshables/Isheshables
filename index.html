@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iSheShables WMS — Portal Login & Registration</title>
+    <link rel="icon" type="image/png" href="images/logo-icon.png">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/login.css?v=20261125-v5">
+</head>
+
+<body>
+
+<div class="auth-container">
+
+    <!-- Brand Header with Official iSheShables Logo -->
+    <div class="auth-brand">
+        <div class="auth-logo-box">
+            <img src="images/logo-transparent.png" alt="iSheShables WMS" class="auth-logo-img">
+        </div>
+        <div class="auth-badge-pill">
+            <span class="pulse-dot"></span>
+            <span>Operations & Inventory Portal</span>
+        </div>
+    </div>
+
+    <!-- Sign In / Sign Up Mode Switcher Tabs -->
+    <div class="auth-toggle-tabs">
+        <button type="button" id="tabLoginBtn" class="auth-tab-btn active" onclick="switchAuthMode('login')">
+            🔑 Sign In
+        </button>
+        <button type="button" id="tabRegisterBtn" class="auth-tab-btn" onclick="switchAuthMode('register')">
+            📝 Sign Up
+        </button>
+    </div>
+
+    <!-- =====================================================
+         1. LOGIN FORM
+         ===================================================== -->
+    <div id="loginForm" class="auth-form" style="display:flex;">
+        <!-- Alert Notification Box -->
+        <div id="loginAlert" class="auth-alert"></div>
+
+        <div class="auth-field">
+            <label class="auth-label" for="username">Username</label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon">👤</span>
+                <input
+                    id="username"
+                    class="auth-input"
+                    type="text"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    autofocus
+                >
+            </div>
+        </div>
+
+        <div class="auth-field">
+            <div class="auth-field-header">
+                <label class="auth-label" for="password">Password</label>
+                <button type="button" class="auth-forgot-link" onclick="switchAuthMode('forgot')">Forgot Password?</button>
+            </div>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon">🔒</span>
+                <input
+                    id="password"
+                    class="auth-input"
+                    type="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                >
+                <button type="button" class="auth-eye-btn" onclick="togglePasswordVisibility('password', this)" title="Show/Hide Password">👁️</button>
+            </div>
+        </div>
+
+        <button type="button" id="loginBtn" class="auth-submit-btn" onclick="login()">
+            <span>Sign In</span>
+            <span>➜</span>
+        </button>
+
+        <div class="auth-footer-hint">
+            <span>New staff member?</span>
+            <button type="button" class="auth-link-btn" onclick="switchAuthMode('register')">Register here</button>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         2. REGISTRATION / SIGN UP FORM
+         ===================================================== -->
+    <div id="registerForm" class="auth-form" style="display:none;">
+        <!-- Alert Notification Box -->
+        <div id="regAlert" class="auth-alert"></div>
+
+        <!-- Admin Approval Notice Box -->
+        <div class="auth-note-box">
+            <b>🛡️ Admin Approval Required</b><br>
+            All new staff accounts are reviewed by the Administrator to assign appropriate workstation roles before access is granted.
+        </div>
+
+        <div class="auth-field">
+            <label class="auth-label" for="regFullname">Full Name <span class="required">*</span></label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon">🪪</span>
+                <input
+                    id="regFullname"
+                    class="auth-input"
+                    type="text"
+                    placeholder="e.g. Juan Dela Cruz"
+                    autocomplete="name"
+                >
+            </div>
+        </div>
+
+        <div class="auth-field">
+            <label class="auth-label" for="regUsername">Username <span class="required">*</span></label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon">👤</span>
+                <input
+                    id="regUsername"
+                    class="auth-input"
+                    type="text"
+                    placeholder="Choose a unique username"
+                    autocomplete="username"
+                >
+            </div>
+        </div>
+
+        <div class="auth-field">
+            <label class="auth-label" for="regPassword">Password <span class="required">*</span></label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon">🔒</span>
+                <input
+                    id="regPassword"
+                    class="auth-input"
+                    type="password"
+                    placeholder="At least 4 characters"
+                    autocomplete="new-password"
+                >
+                <button type="button" class="auth-eye-btn" onclick="togglePasswordVisibility('regPassword', this)" title="Show/Hide Password">👁️</button>
+            </div>
+        </div>
+
+        <div class="auth-field">
+            <label class="auth-label" for="regConfirmPassword">Confirm Password <span class="required">*</span></label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon">🔑</span>
+                <input
+                    id="regConfirmPassword"
+                    class="auth-input"
+                    type="password"
+                    placeholder="Repeat password"
+                    autocomplete="new-password"
+                >
+                <button type="button" class="auth-eye-btn" onclick="togglePasswordVisibility('regConfirmPassword', this)" title="Show/Hide Password">👁️</button>
+            </div>
+        </div>
+
+        <button type="button" id="regSubmitBtn" class="auth-submit-btn" onclick="registerUser()">
+            <span>Submit for Admin Approval</span>
+            <span>🚀</span>
+        </button>
+
+        <div class="auth-footer-hint">
+            <span>Already have an approved account?</span>
+            <button type="button" class="auth-link-btn" onclick="switchAuthMode('login')">Sign In</button>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         3. FORGOT PASSWORD / ACCOUNT RECOVERY FORM
+         ===================================================== -->
+    <div id="forgotForm" class="auth-form" style="display:none;">
+        <div class="auth-form-title-wrap">
+            <h2>🔐 Reset Password</h2>
+            <p>Verify your account username and registered full name to set a new password</p>
+        </div>
+
+        <!-- Alert Notification Box -->
+        <div id="forgotAlert" class="auth-alert"></div>
+
+        <div class="auth-field">
+            <label class="auth-label" for="forgotUsername">Username <span class="required">*</span></label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon">👤</span>
+                <input
+                    id="forgotUsername"
+                    class="auth-input"
+                    type="text"
+                    placeholder="Your account username"
+                    autocomplete="username"
+                >
+            </div>
+        </div>
+
+        <div class="auth-field">
+            <label class="auth-label" for="forgotFullname">Registered Full Name <span class="required">*</span></label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon">🪪</span>
+                <input
+                    id="forgotFullname"
+                    class="auth-input"
+                    type="text"
+                    placeholder="e.g. Juan Dela Cruz"
+                    autocomplete="name"
+                >
+            </div>
+        </div>
+
+        <div class="auth-field">
+            <label class="auth-label" for="forgotNewPassword">New Password <span class="required">*</span></label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon">🔒</span>
+                <input
+                    id="forgotNewPassword"
+                    class="auth-input"
+                    type="password"
+                    placeholder="At least 4 characters"
+                    autocomplete="new-password"
+                >
+                <button type="button" class="auth-eye-btn" onclick="togglePasswordVisibility('forgotNewPassword', this)" title="Show/Hide Password">👁️</button>
+            </div>
+        </div>
+
+        <div class="auth-field">
+            <label class="auth-label" for="forgotConfirmPassword">Confirm New Password <span class="required">*</span></label>
+            <div class="auth-input-wrap">
+                <span class="auth-input-icon">🔑</span>
+                <input
+                    id="forgotConfirmPassword"
+                    class="auth-input"
+                    type="password"
+                    placeholder="Repeat new password"
+                    autocomplete="new-password"
+                >
+                <button type="button" class="auth-eye-btn" onclick="togglePasswordVisibility('forgotConfirmPassword', this)" title="Show/Hide Password">👁️</button>
+            </div>
+        </div>
+
+        <button type="button" id="forgotSubmitBtn" class="auth-submit-btn" onclick="resetUserPassword()">
+            <span>Reset Password & Sign In</span>
+            <span>🔄</span>
+        </button>
+
+        <!-- Admin Assistance Notice Box -->
+        <div class="auth-note-box">
+            <b>🛡️ Forgot your registered full name?</b><br>
+            If you cannot recall your registered name, please contact your Warehouse Administrator to reset your password directly from the Admin Dashboard.
+        </div>
+
+        <div class="auth-footer-hint">
+            <span>Remembered your password?</span>
+            <button type="button" class="auth-link-btn" onclick="switchAuthMode('login')">Back to Sign In</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- Supabase CDN Client -->
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js?v=20261125-v5"></script>
+
+<!-- Login & Sign Up Logic -->
+<script src="js/login.js?v=20261125-v5"></script>
+
+</body>
+</html> 

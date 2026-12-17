@@ -1,0 +1,1430 @@
+/* =========================================================
+   SHEESHABLES WMS — PRINTING STATION STYLESHEET
+   Carton Routing Slip & Process Card Printing
+   Strict A6 Cardstock Format (148mm x 105mm Landscape)
+   High-Contrast Warehouse Grade Visual Replica (Reference Exact)
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap');
+
+:root {
+    --slip-paper-bg: #ffffff; /* Plain white warehouse cardstock */
+    --slip-border-color: #000000;
+    --slip-text-color: #000000;
+    --slip-zoom: 1;
+}
+
+/* =========================================================
+   CONTAINER & CANVAS
+   ========================================================= */
+
+.print-station-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.slip-preview-container {
+    background: #e2e8f0;
+    background-image: 
+        radial-gradient(#94a3b8 1.2px, transparent 1.2px),
+        linear-gradient(to right, rgba(203, 213, 225, 0.4) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.4) 1px, transparent 1px);
+    background-size: 20px 20px, 40px 40px, 40px 40px;
+    padding: 32px 24px;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 480px;
+    max-height: calc(100vh - 180px);
+    overflow-y: auto;
+    overflow-x: auto;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.slip-zoom-wrapper {
+    transform-origin: top center;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+/* =========================================================
+   ROUTING SLIP REPLICA (STRICT A6 LANDSCAPE: 148mm x 105mm)
+   Printable area width ~138mm, height ~97mm
+   ========================================================= */
+
+.routing-slip {
+    width: 138mm;
+    max-width: 138mm;
+    height: 97mm;
+    max-height: 97mm;
+    background-color: #ffffff;
+    color: var(--slip-text-color);
+    border: 2px solid var(--slip-border-color);
+    box-shadow: 
+        0 15px 30px -5px rgba(15, 23, 42, 0.18),
+        0 4px 6px -2px rgba(15, 23, 42, 0.05),
+        0 0 0 1px rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
+    font-family: 'Century Gothic', 'CenturyGothic', 'AppleGothic', 'Tw Cen MT', 'Outfit', 'Montserrat', -apple-system, sans-serif;
+    position: relative;
+    user-select: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+/* Paper Standard: Pure White Only (No Blue or Yellow) */
+.routing-slip,
+.routing-slip.paper-white,
+.routing-slip.paper-blue,
+.routing-slip.paper-yellow {
+    --slip-paper-bg: #ffffff;
+    background-color: #ffffff !important;
+}
+
+/* 3-Tier Grid Layout - 41% Left / 59% Right matching reference photo */
+.slip-grid {
+    display: grid;
+    grid-template-columns: 41% 59%;
+    grid-template-rows: 29mm 29mm 1fr;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+/* Grid Cell Dividers */
+.tier-cell {
+    border-bottom: 2px solid var(--slip-border-color);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+}
+
+.tier-cell.tier-left {
+    border-right: 2px solid var(--slip-border-color);
+    padding: 0;
+}
+
+.tier-cell.tier-bottom {
+    border-bottom: none;
+}
+
+/* =========================================================
+   PROCESS TABLE (LEFT COLUMN)
+   ========================================================= */
+
+.process-table {
+    width: 100%;
+    height: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.process-table th,
+.process-table td {
+    border-bottom: 1.5px solid var(--slip-border-color);
+    border-right: 1.5px solid var(--slip-border-color);
+    padding: 1px 5px;
+    box-sizing: border-box;
+    vertical-align: middle;
+}
+
+.process-table th:last-child,
+.process-table td:last-child {
+    border-right: none;
+}
+
+.process-table tr:last-child td {
+    border-bottom: none;
+}
+
+.process-table th {
+    font-weight: 500;
+    font-size: 11.5px;
+    letter-spacing: 0.3px;
+    color: var(--slip-text-color);
+    text-align: left;
+    height: 28px;
+    padding-left: 8px !important;
+}
+
+.process-table td {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--slip-text-color);
+    line-height: 1.15;
+}
+
+.col-process {
+    width: 52%;
+    padding-left: 6px !important;
+    white-space: normal;
+    overflow: hidden;
+}
+
+.proc-name {
+    line-height: 1.15;
+    font-weight: 500;
+}
+
+.proc-operator-tag {
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #000;
+    margin-top: 2px;
+    line-height: 1.1;
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.proc-operator-tag span {
+    font-size: 7.5px;
+    font-weight: 600;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.proc-operator-tag strong {
+    font-weight: 900;
+    text-decoration: underline;
+    text-underline-offset: 1px;
+    color: #000;
+}
+
+.col-marker {
+    width: 14%;
+    text-align: center !important;
+    padding: 0 !important;
+}
+
+.col-qty {
+    width: 34%;
+    text-align: center !important;
+    padding: 1px 2px !important;
+}
+
+.col-qty-header {
+    line-height: 1.05;
+    font-size: 9px !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+    padding: 2px 1px !important;
+}
+
+.qty-hdr-main {
+    font-size: 8.5px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.qty-hdr-sub {
+    display: flex;
+    justify-content: space-around;
+    font-size: 7px;
+    font-weight: 800;
+    color: #334155;
+    border-top: 1px solid var(--slip-border-color);
+    margin-top: 2px;
+    padding-top: 1px;
+    line-height: 1;
+}
+
+.qty-split-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    width: 100%;
+    height: 100%;
+}
+
+.qty-split-col {
+    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.qty-split-col .qty-number {
+    font-size: 19px;
+    font-weight: 700;
+    font-family: 'Century Gothic', 'Tw Cen MT', 'Outfit', 'Montserrat', sans-serif;
+    color: #000;
+    line-height: 1;
+}
+
+.qty-split-col .qty-sub-label {
+    font-size: 7px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #475569;
+    letter-spacing: 0.3px;
+    line-height: 1;
+    margin-top: 1px;
+}
+
+.qty-split-divider {
+    width: 1px;
+    height: 19px;
+    background: var(--slip-border-color);
+    margin: 0 1px;
+}
+
+.marker-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+    user-select: none;
+}
+
+.marker-circle svg {
+    width: 15px;
+    height: 15px;
+}
+
+.marker-circle:hover {
+    transform: scale(1.18);
+}
+
+.qty-number {
+    font-size: 22px;
+    font-weight: 500;
+    font-family: 'Century Gothic', 'Tw Cen MT', 'Outfit', 'Montserrat', sans-serif;
+    color: #000;
+    line-height: 1;
+}
+
+/* Compact Adjustments */
+.slip-compact .qty-split-col .qty-number {
+    font-size: 13px !important;
+}
+.slip-compact .qty-split-col .qty-sub-label {
+    font-size: 5.5px !important;
+}
+.slip-compact .proc-operator-tag {
+    font-size: 7px !important;
+}
+
+/* =========================================================
+   REMARKS SECTION (BOTTOM-LEFT)
+   ========================================================= */
+
+.remarks-cell {
+    padding: 5px 8px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+.remarks-header {
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2.5px;
+    letter-spacing: 1.5px;
+    margin-bottom: 3px;
+}
+
+.remarks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5px;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.35;
+}
+
+.remarks-item {
+    display: flex;
+    align-items: baseline;
+    white-space: nowrap;
+}
+
+.remarks-item-val {
+    font-weight: 600;
+    margin-left: 4px;
+    color: #000;
+}
+
+/* =========================================================
+   RIGHT COLUMN: LARGE TEXT TIERS
+   ========================================================= */
+
+.project-cell,
+.lot-cell,
+.box-cell {
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    position: relative;
+}
+
+.project-title {
+    font-size: 38px;
+    font-weight: 500;
+    font-family: 'Century Gothic', 'Tw Cen MT', 'Outfit', 'Montserrat', sans-serif;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    line-height: 1;
+    word-break: break-word;
+}
+
+.lot-title {
+    font-size: 34px;
+    font-weight: 500;
+    font-family: 'Century Gothic', 'Tw Cen MT', 'Outfit', 'Montserrat', sans-serif;
+    letter-spacing: 2px;
+    line-height: 1;
+    word-break: break-word;
+}
+
+.box-title {
+    font-size: 58px;
+    font-weight: 600;
+    font-family: 'Century Gothic', 'Tw Cen MT', 'Outfit', 'Montserrat', sans-serif;
+    letter-spacing: 1.5px;
+    line-height: 1;
+    word-break: break-word;
+}
+
+.barcode-wrapper {
+    margin-top: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.barcode-wrapper svg {
+    max-height: 24px;
+    max-width: 140px;
+}
+
+.qr-wrapper {
+    position: absolute;
+    right: 8px;
+    bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+}
+
+/* =========================================================
+   CUTTING GUIDE (FOR MULTI-CARD PRINTING)
+   ========================================================= */
+
+.cut-guide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 138mm;
+    margin: 4mm 0;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    user-select: none;
+}
+
+.cut-guide::before,
+.cut-guide::after {
+    content: "";
+    flex: 1;
+    border-bottom: 1.5px dashed #64748b;
+    margin: 0 10px;
+}
+
+/* =========================================================
+   MULTI-SLIP CONTAINER & BATCH LAYOUTS
+   ========================================================= */
+
+.batch-preview-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 138mm;
+    align-items: center;
+}
+
+.batch-sheet-2up {
+    width: 100%;
+    max-width: 138mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.batch-sheet-4up {
+    width: 100%;
+    max-width: 190mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+/* 4-Up Mini Slips (Quarter-Sheet) */
+.slip-compact {
+    width: 92mm;
+    max-width: 92mm;
+    height: 65mm;
+    max-height: 65mm;
+    border-width: 1.5px;
+}
+
+.slip-compact .slip-grid {
+    grid-template-rows: 19mm 19mm 1fr;
+}
+
+.slip-compact .project-title {
+    font-size: 24px;
+    letter-spacing: 3px;
+}
+
+.slip-compact .lot-title {
+    font-size: 21px;
+    letter-spacing: 1.2px;
+}
+
+.slip-compact .box-title {
+    font-size: 36px;
+    letter-spacing: 1px;
+}
+
+.slip-compact .qty-number {
+    font-size: 16px;
+}
+
+.slip-compact .process-table th,
+.slip-compact .process-table td {
+    font-size: 8.5px;
+    padding: 1px 3px;
+}
+
+.slip-compact .process-table th {
+    height: 20px;
+}
+
+.slip-compact .remarks-header {
+    font-size: 9px;
+    margin-bottom: 1px;
+}
+
+.slip-compact .remarks-list {
+    font-size: 7.5px;
+    gap: 1px;
+}
+
+.slip-compact .marker-circle svg {
+    width: 11px;
+    height: 11px;
+}
+
+/* =========================================================
+   NEW 2026 GRID FORMAT (EXACT USER SPEC / EXCEL MOCKUP)
+   Strict Engineering Alignment & Industrial Highlights
+   ========================================================= */
+
+.new-grid-slip {
+    box-sizing: border-box;
+    width: 138mm;
+    height: 97mm;
+    border: 2px solid var(--slip-border-color);
+    background: #ffffff;
+    font-family: 'Century Gothic', Arial, 'Segoe UI', 'Tw Cen MT', sans-serif;
+    color: #000;
+    overflow: hidden;
+}
+
+.new-grid-slip .new-slip-grid {
+    display: grid;
+    grid-template-columns: 32% 68%;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+/* Left Column: Exactly 21mm + 16mm + 16mm + 31mm + 13mm = 97mm */
+.new-grid-slip .new-col-left {
+    display: grid;
+    grid-template-rows: 21mm 16mm 16mm 31mm 13mm;
+    height: 100%;
+    border-right: 2px solid var(--slip-border-color);
+    box-sizing: border-box;
+}
+
+/* Left Rows */
+.new-grid-slip .new-row {
+    border-bottom: 2px solid var(--slip-border-color);
+    box-sizing: border-box;
+    padding: 3px 6px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+.new-grid-slip .cell-header-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: #000;
+    line-height: 1.2;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    letter-spacing: 0.2px;
+}
+
+.new-grid-slip .cell-operator-display {
+    display: none;
+}
+
+.new-grid-slip .operator-name-large {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 1px;
+    font-family: 'Century Gothic', Arial, 'Segoe UI', 'Tw Cen MT', sans-serif;
+    color: #000;
+    padding: 2px 4px;
+    word-break: break-word;
+}
+
+/* Scanner Machine / Equipment Identifier */
+.new-grid-slip .scanner-header-badge {
+    display: inline-block;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    background: #000000;
+    color: #ffffff;
+    padding: 1px 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-left: auto;
+}
+
+.new-grid-slip .scanner-id-text {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #000000;
+}
+
+.classic-scanner-stamp {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #000;
+    border: 1.5px solid #000;
+    padding: 1px 7px;
+    border-radius: 3px;
+    background: #fff;
+    text-transform: uppercase;
+}
+
+/* Row 4: Counts Table */
+.new-grid-slip .new-row-counts {
+    border-bottom: 2px solid var(--slip-border-color);
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.new-grid-slip .count-box {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.new-grid-slip .count-box-phys {
+    border-right: 2px solid var(--slip-border-color);
+}
+
+.new-grid-slip .count-box-title {
+    height: 12mm;
+    min-height: 12mm;
+    max-height: 12mm;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px;
+    border-bottom: 2px solid var(--slip-border-color);
+    line-height: 1.15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    color: #000;
+    text-align: center;
+    text-transform: capitalize;
+    letter-spacing: 0.2px;
+    background: #f8fafc;
+}
+
+.new-grid-slip .count-box-num {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1;
+    font-family: 'Century Gothic', Arial, 'Segoe UI', 'Tw Cen MT', sans-serif;
+    color: #000;
+    background: #ffffff;
+}
+
+/* Row 5: Destination Category (RICOH/CANON vs IBML) */
+.new-grid-slip .new-row-category {
+    border-bottom: none;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 100%;
+    box-sizing: border-box;
+    background: #ffffff;
+}
+
+.new-grid-slip .category-name-large {
+    font-size: 13.5px;
+    font-weight: 900;
+    font-family: 'Century Gothic', Arial, 'Segoe UI', 'Tw Cen MT', sans-serif;
+    color: #000000;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1;
+}
+
+/* Right Column: Exactly 22mm + 16mm + 59mm = 97mm */
+.new-grid-slip .new-col-right {
+    display: grid;
+    grid-template-rows: 22mm 16mm 1fr;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.new-grid-slip .new-right-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    border-bottom: 2px solid var(--slip-border-color);
+    box-sizing: border-box;
+    padding: 4px 10px;
+}
+
+.new-grid-slip .right-cell-box {
+    border-bottom: none;
+    justify-content: center;
+}
+
+.new-grid-slip .right-cell-sub {
+    display: none;
+}
+
+/* Industrial Corner Tags (PROJECT, LOT NO, RB BOX NO) */
+.new-grid-slip .cell-tag {
+    position: absolute;
+    top: 3px;
+    left: 6px;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #334155;
+    text-transform: uppercase;
+    line-height: 1;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 1px 5px;
+    border-radius: 2px;
+}
+
+.new-grid-slip .box-tag {
+    color: #0f172a;
+    background: #e2e8f0;
+    border-color: #94a3b8;
+    font-weight: 900;
+}
+
+/* Row 1: PROJECT */
+.new-grid-slip .project-title-new {
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    line-height: 1;
+    font-family: 'Century Gothic', Arial, 'Segoe UI', 'Tw Cen MT', sans-serif;
+    color: #000;
+    word-break: break-word;
+}
+
+/* Row 2: LOT NO */
+.new-grid-slip .lot-title-new {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    line-height: 1;
+    font-family: 'Century Gothic', Arial, 'Segoe UI', 'Tw Cen MT', sans-serif;
+    color: #000;
+    word-break: break-word;
+}
+
+/* Row 3: RB NO / BOX NO (THE ABSOLUTE BIGGEST) */
+.new-grid-slip .box-title-new {
+    font-size: 92px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 0.95;
+    font-family: 'Century Gothic', Arial, 'Segoe UI', 'Tw Cen MT', sans-serif;
+    color: #000;
+    word-break: break-word;
+}
+
+.new-grid-slip.has-barcode .box-title-new {
+    font-size: 68px;
+    margin-top: 0;
+}
+
+.new-grid-slip .barcode-new {
+    margin-top: 3px;
+}
+
+.new-grid-slip .barcode-new svg {
+    max-width: 80mm;
+    max-height: 12mm;
+    height: 12mm;
+}
+
+.new-grid-slip .qr-new {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+}
+
+.new-grid-slip .qr-new img,
+.new-grid-slip .qr-new canvas {
+    width: 16mm !important;
+    height: 16mm !important;
+}
+
+/* Compact Adjustments (4-up on A4) */
+.new-grid-slip.slip-compact {
+    width: 92mm;
+    height: 65mm;
+}
+
+.new-grid-slip.slip-compact .new-slip-grid {
+    grid-template-columns: 32% 68%;
+}
+
+.new-grid-slip.slip-compact .new-col-left {
+    grid-template-rows: 14mm 11mm 11mm 20mm 9mm;
+}
+
+.new-grid-slip.slip-compact .new-col-right {
+    grid-template-rows: 14mm 11mm 1fr;
+}
+
+.new-grid-slip.slip-compact .cell-header-label {
+    font-size: 8px;
+}
+
+.new-grid-slip.slip-compact .operator-name-large {
+    font-size: 17px;
+    letter-spacing: 0.5px;
+}
+
+.new-grid-slip.slip-compact .cell-tag {
+    font-size: 6px;
+    top: 2px;
+    left: 4px;
+    padding: 0 3px;
+    letter-spacing: 0.5px;
+}
+
+.new-grid-slip.slip-compact .count-box-title {
+    height: 8mm;
+    min-height: 8mm;
+    max-height: 8mm;
+    font-size: 7px;
+    line-height: 1.1;
+    padding: 1px;
+}
+
+.new-grid-slip.slip-compact .count-box-num {
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.new-grid-slip.slip-compact .category-name-large {
+    font-size: 10px;
+    letter-spacing: 0.3px;
+}
+
+.new-grid-slip.slip-compact .project-title-new {
+    font-size: 26px;
+    letter-spacing: 1.5px;
+}
+
+.new-grid-slip.slip-compact .lot-title-new {
+    font-size: 22px;
+    letter-spacing: 1px;
+}
+
+.new-grid-slip.slip-compact .box-title-new {
+    font-size: 58px;
+    letter-spacing: 1.5px;
+}
+
+.new-grid-slip.slip-compact.has-barcode .box-title-new {
+    font-size: 42px;
+}
+
+/* =========================================================
+   INDIVIDUAL & SINGLE BOOK SLIP (A5 Landscape: 210mm x 148mm)
+   Exact replica of _For_Process.docx template scaled for A5 paper:
+   1. ISBN Barcode (EAN13 / CODE128)
+   2. For IBML / For Ricoh/Canon (26pt bold)
+   3. ExPubList: No (13pt)
+   4. Title: [Book Title] (13pt)
+   5. Inventory by: [Operator] (13pt)
+      BOX NO: [Box Number] (14pt bold)
+   ========================================================= */
+
+.book-slip-item {
+    width: 195mm;
+    max-width: 195mm;
+    min-width: 0;
+    min-height: 135mm;
+    background-color: #ffffff;
+    color: #000000;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-shadow: 
+        0 15px 30px -5px rgba(15, 23, 42, 0.18),
+        0 4px 6px -2px rgba(15, 23, 42, 0.05);
+    box-sizing: border-box;
+    padding: 8mm 12mm;
+    margin: 0 auto 24px auto;
+    font-family: Calibri, 'Plus Jakarta Sans', Arial, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    user-select: none;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    overflow: hidden;
+}
+
+.book-slip-item .single-slip-action-bar {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.book-slip-barcode-area {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 28mm;
+    max-height: 35mm;
+    margin-bottom: 3mm;
+}
+
+.book-slip-barcode-area svg {
+    max-width: 110mm;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.book-slip-for-header {
+    font-family: Calibri, 'Plus Jakarta Sans', Arial, sans-serif;
+    font-size: 26pt;
+    font-weight: 800;
+    line-height: 1.15;
+    color: #000000;
+    margin: 2mm 0 3mm 0;
+    letter-spacing: -0.5px;
+    text-align: center;
+}
+
+.book-slip-field {
+    font-family: Calibri, 'Plus Jakarta Sans', Arial, sans-serif;
+    font-size: 13pt;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #000000;
+    word-break: break-word;
+    text-align: center;
+}
+
+.book-slip-expub {
+    margin-bottom: 2mm;
+    text-align: center;
+}
+
+.book-slip-title {
+    margin-bottom: 5mm;
+    max-width: 170mm;
+    max-height: 32mm;
+    overflow: hidden;
+    line-height: 1.35;
+    text-align: center;
+    font-size: 13pt;
+}
+
+.book-slip-footer {
+    margin-top: 1mm;
+    padding-top: 0;
+    font-family: Calibri, 'Plus Jakarta Sans', Arial, sans-serif;
+    font-size: 13pt;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #000000;
+    text-align: center;
+}
+
+.book-slip-footer-inv {
+    margin-bottom: 2mm;
+    text-align: center;
+}
+
+.book-slip-footer-box {
+    margin-top: 2mm;
+    font-weight: 700;
+    font-size: 14pt;
+    text-align: center;
+}
+
+/* =========================================================
+   DARK THEME SCREEN STYLES (MIDNIGHT NAVY + ELECTRIC BLUE)
+   ========================================================= */
+body.dark-theme .slip-preview-container {
+    background: #060b17 !important;
+    background-image: 
+        radial-gradient(rgba(0, 210, 255, 0.25) 1.2px, transparent 1.2px),
+        linear-gradient(to right, rgba(30, 51, 96, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 51, 96, 0.45) 1px, transparent 1px) !important;
+    border: 1px solid #1e3360 !important;
+    box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.7) !important;
+}
+
+body.dark-theme #controlsPanel,
+body.dark-theme .print-controls-card,
+body.dark-theme .print-config-panel {
+    background: #0d172e !important;
+    border: 1px solid #1e3360 !important;
+    color: #f0f6ff !important;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6) !important;
+}
+
+body.dark-theme .zoom-btn,
+body.dark-theme .action-btn-secondary {
+    background: #0a1224 !important;
+    border: 1px solid #1e3360 !important;
+    color: #cbd8ec !important;
+}
+
+body.dark-theme .zoom-btn:hover,
+body.dark-theme .action-btn-secondary:hover {
+    background: #132142 !important;
+    border-color: #00d2ff !important;
+    color: #00d2ff !important;
+    box-shadow: 0 0 12px rgba(0, 210, 255, 0.25) !important;
+}
+
+/* =========================================================
+   PRINT MEDIA STYLESHEET (@media print)
+   Strict A6 Cardstock Format (148mm x 105mm Landscape)
+   & Standard 4" x 6" Thermal Direct Book Slip Labels
+   ========================================================= */
+
+@media print {
+    @page {
+        size: auto;
+        margin: 0;
+    }
+
+    /* Pure white background with 100% black ink */
+    html, body {
+        width: 100% !important;
+        height: auto !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    header,
+    nav,
+    aside,
+    #sidebar,
+    .no-print,
+    .print-hide,
+    #controlsPanel,
+    #printTopBar,
+    #chatWidgetRoot,
+    #chatBubbleContainer {
+        display: none !important;
+    }
+
+    .print-station-wrapper {
+        display: block !important;
+        min-height: auto !important;
+    }
+
+    main {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .slip-preview-container {
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        display: block !important;
+        min-height: auto !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+    }
+
+    .slip-zoom-wrapper {
+        transform: none !important;
+        display: block !important;
+    }
+
+    /* Print Paper Size & Page Setup - STRICT A6 LANDSCAPE (148mm x 105mm) */
+    @page {
+        size: A6 landscape;
+        margin: 4mm 5mm;
+    }
+
+    .routing-slip {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+    }
+
+    /* Strict Black Borders in Print for New Grid Template */
+    .new-grid-slip {
+        border: 2px solid #000000 !important;
+    }
+    .new-grid-slip .new-col-left {
+        border-right: 2px solid #000000 !important;
+    }
+    .new-grid-slip .new-row {
+        border-bottom: 2px solid #000000 !important;
+    }
+    .new-grid-slip .new-right-cell {
+        border-bottom: 2px solid #000000 !important;
+    }
+    .new-grid-slip .right-cell-box {
+        border-bottom: none !important;
+    }
+    .new-grid-slip .count-box-phys {
+        border-right: 2px solid #000000 !important;
+    }
+    .new-grid-slip .new-row-counts {
+        border-bottom: 2px solid #000000 !important;
+    }
+    .new-grid-slip .new-row-category {
+        border-bottom: none !important;
+    }
+    .new-grid-slip .count-box-title {
+        border-bottom: 2px solid #000000 !important;
+        background: #f8fafc !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    .new-grid-slip .cell-tag {
+        background: transparent !important;
+        border: 1px solid #000000 !important;
+        color: #000000 !important;
+    }
+    .new-grid-slip .scanner-header-badge {
+        background: #000000 !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    .classic-scanner-stamp {
+        border-color: #000000 !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+    }
+
+    /* Single Slip Print Mode (Standard A6 Cardstock) */
+    .print-mode-single .routing-slip {
+        width: 138mm !important;
+        max-width: 138mm !important;
+        height: 97mm !important;
+        max-height: 97mm !important;
+        margin: 0 auto !important;
+        border: 2px solid #000 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: always !important;
+        break-after: page !important;
+    }
+
+    .print-mode-single .routing-slip:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+    }
+
+    /* 2 Slips per Sheet Mode */
+    .print-mode-2up .batch-sheet-2up {
+        width: 100% !important;
+        max-width: 138mm !important;
+        margin: 0 auto !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-around !important;
+    }
+
+    .print-mode-2up .batch-sheet-2up:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+    }
+
+    .print-mode-2up .routing-slip {
+        width: 138mm !important;
+        max-width: 138mm !important;
+        height: 97mm !important;
+        max-height: 97mm !important;
+        margin: 0 auto !important;
+        border: 2px solid #000 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .print-mode-2up .cut-guide {
+        display: flex !important;
+        margin: 3mm auto !important;
+        max-width: 138mm !important;
+        color: #334155 !important;
+    }
+
+    .print-mode-2up .cut-guide::before,
+    .print-mode-2up .cut-guide::after {
+        border-bottom: 1.5px dashed #334155 !important;
+    }
+
+    /* 4 Slips on A4 Sheet Mode (4 x A6 Cards per Sheet) */
+    .print-mode-4up html,
+    .print-mode-4up body {
+        width: 210mm !important;
+        height: 297mm !important;
+    }
+
+    .print-mode-4up .batch-sheet-4up {
+        width: 100% !important;
+        max-width: 190mm !important;
+        margin: 0 auto !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6mm 6mm !important;
+    }
+
+    .print-mode-4up .batch-sheet-4up:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+    }
+
+    .print-mode-4up .routing-slip {
+        width: 92mm !important;
+        max-width: 92mm !important;
+        height: 65mm !important;
+        max-height: 65mm !important;
+        margin: 0 auto !important;
+        border: 1.5px solid #000 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .print-page-break {
+        page-break-after: always !important;
+        break-after: page !important;
+        height: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+    }
+
+    /* Individual & Single Book Slip Print Media (Strict 1-Sheet A5 Landscape: 210mm x 148mm) */
+    .book-slips-container {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .book-slip-item {
+        width: 195mm !important;
+        max-width: 195mm !important;
+        min-width: 0 !important;
+        height: 135mm !important;
+        max-height: 135mm !important;
+        min-height: 0 !important;
+        box-sizing: border-box !important;
+        padding: 6mm 10mm 6mm 10mm !important;
+        margin: 0 auto !important;
+        border: none !important;
+        box-shadow: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: center !important;
+        text-align: center !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        overflow: hidden !important;
+    }
+
+    .book-slip-item:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+    }
+
+    .book-slip-barcode-area {
+        width: 100% !important;
+        min-height: 28mm !important;
+        max-height: 35mm !important;
+        margin-bottom: 3mm !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+
+    .book-slip-barcode-area svg {
+        max-width: 110mm !important;
+        height: auto !important;
+        display: block !important;
+        margin: 0 auto !important;
+    }
+
+    .book-slip-for-header {
+        font-family: Calibri, 'Plus Jakarta Sans', Arial, sans-serif !important;
+        font-size: 26pt !important;
+        font-weight: 800 !important;
+        line-height: 1.15 !important;
+        color: #000000 !important;
+        margin: 2mm 0 3mm 0 !important;
+        letter-spacing: -0.5px !important;
+        text-align: center !important;
+    }
+
+    .book-slip-field {
+        font-family: Calibri, 'Plus Jakarta Sans', Arial, sans-serif !important;
+        font-size: 13pt !important;
+        font-weight: 400 !important;
+        line-height: 1.4 !important;
+        color: #000000 !important;
+        word-break: break-word !important;
+        text-align: center !important;
+    }
+
+    .book-slip-expub {
+        margin-bottom: 2mm !important;
+        text-align: center !important;
+    }
+
+    .book-slip-title {
+        margin-bottom: 5mm !important;
+        max-width: 170mm !important;
+        max-height: 32mm !important;
+        overflow: hidden !important;
+        line-height: 1.35 !important;
+        text-align: center !important;
+        font-size: 13pt !important;
+    }
+
+    .book-slip-footer {
+        margin-top: 1mm !important;
+        padding-top: 0 !important;
+        font-family: Calibri, 'Plus Jakarta Sans', Arial, sans-serif !important;
+        font-size: 13pt !important;
+        font-weight: 400 !important;
+        line-height: 1.4 !important;
+        color: #000000 !important;
+        text-align: center !important;
+    }
+
+    .book-slip-footer-inv {
+        margin-bottom: 2mm !important;
+        text-align: center !important;
+    }
+
+    .book-slip-footer-box {
+        margin-top: 2mm !important;
+        font-weight: 700 !important;
+        text-align: center !important;
+        font-size: 14pt !important;
+    }
+    }
+}

@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journal QA Station — iSheShables WMS</title>
+    <link rel="icon" type="image/png" href="images/logo-icon.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Supabase Client -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js?v=20261203-qa1"></script>
+
+    <!-- SheetJS for Admin Excel/CSV Upload & Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Shared WMS Styles -->
+    <link rel="stylesheet" href="css/wms-theme.css?v=20261125-v11">
+    <link rel="stylesheet" href="css/chat.css?v=20261126-reactions">
+    <script src="js/theme.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .hidden, [hidden] {
+            display: none !important;
+        }
+
+        /* High-visibility yellow highlight for important manifest fields */
+        .important-yellow-highlight {
+            background: #fef08a !important;
+            color: #0f172a !important;
+            padding: 2px 9px !important;
+            border-radius: 7px !important;
+            font-weight: 900 !important;
+            display: inline-block !important;
+            border: 1.5px solid #eab308 !important;
+            box-shadow: 0 1px 3px rgba(234, 179, 8, 0.25) !important;
+        }
+
+        /* Tactile OK / Fail QA Buttons */
+        .qa-yn-btn {
+            min-width: 62px;
+            height: 36px;
+            padding: 0 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 900;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.14s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .qa-yn-btn:hover {
+            transform: translateY(-1px);
+            border-color: #94a3b8;
+        }
+        .qa-yn-btn.btn-y.active {
+            background: #059669 !important;
+            border-color: #047857 !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
+        }
+        .qa-yn-btn.btn-n.active {
+            background: #dc2626 !important;
+            border-color: #b91c1c !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+        }
+
+        /* Dark-theme polish */
+        body.dark-theme {
+            background-color: #0b1220 !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-theme .qa-card {
+            background-color: #111c2e !important;
+            border-color: #24344d !important;
+        }
+        body.dark-theme .qa-subtle {
+            background-color: #0f172a !important;
+            border-color: #24344d !important;
+        }
+        body.dark-theme .qa-input,
+        body.dark-theme .qa-select {
+            background-color: #0b1220 !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        body.dark-theme .qa-modal-box {
+            background-color: #111c2e !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-theme .qa-text-main {
+            color: #f8fafc !important;
+        }
+        body.dark-theme .qa-text-muted {
+            color: #94a3b8 !important;
+        }
+        body.dark-theme .qa-yn-btn {
+            background: #1e293b;
+            border-color: #334155;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- =========================================================
+         TOP NAVIGATION HEADER
+         ========================================================= -->
+    <header class="h-[68px] bg-slate-900 border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between text-white sticky top-0 z-40 shadow-md select-none">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="goBackDashboard()" title="Return to Dashboard">
+            <div class="w-10 h-10 rounded-xl bg-white p-1 border border-slate-700 flex items-center justify-center shadow-inner shrink-0">
+                <img src="images/logo-icon.png" alt="iSheShables" class="w-full h-full object-contain">
+            </div>
+            <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h1 class="font-black text-base sm:text-lg tracking-tight text-white leading-tight">Journal QA Station</h1>
+                    <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">
+                        Image QA (O–U)
+                    </span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-semibold hidden sm:block">
+                    Inspect Cover, Title Page, Spine, Edition Notice &amp; Box A/B Images — Auto QA PASSED / QA FAILED
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-2.5">
+            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="theme-toggle-header-btn" title="Toggle Dark / Light Mode">
+                <span id="themeToggleIcon">🌙</span> <span id="themeToggleText" class="hidden md:inline">Dark</span>
+            </button>
+
+            <button type="button" id="btnQaSqlSetup" onclick="openQaSqlModal()" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-xl text-xs font-bold border border-slate-700 transition active:scale-95" title="View Supabase SQL Table Setup">
+                <span>⚡</span> <span class="hidden lg:inline">SQL Setup</span>
+            </button>
+
+            <button type="button" onclick="goBackDashboard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold border border-slate-700 transition active:scale-95">
+                <span>←</span> <span class="hidden sm:inline">Dashboard</span>
+            </button>
+
+            <div class="hidden sm:flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
+                <strong id="operatorNameBadge" class="text-white font-black">Operator</strong>
+            </div>
+
+            <button type="button" onclick="logout()" class="inline-flex items-center gap-1 bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-bold text-xs px-2.5 py-1.5 rounded-xl shadow transition">
+                <span>🚪</span> <span class="hidden md:inline">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         STATUS INFO BAR (Upload & Export managed via Admin Functions)
+         ========================================================= -->
+    <div class="bg-white qa-card border-b border-slate-200 sticky top-[68px] z-30 shadow-xs">
+        <div class="max-w-[1580px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-600 qa-text-muted">
+                <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-900 font-black">✅ Active Queue: For QA</span>
+                <span class="hidden md:inline">• Supply <strong>OK</strong> or <strong>Fail (with notes)</strong> for Columns O–U. All OK = <strong class="text-emerald-700">QA PASSED</strong> • Any Fail = <strong class="text-rose-700">QA FAILED</strong></span>
+            </div>
+
+            <div class="text-[11px] font-bold text-slate-400">
+                🔒 Manifest Upload &amp; QA Report Export are managed in <strong>Admin Functions</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MAIN WORKSPACE
+         ========================================================= -->
+    <main class="flex-1 max-w-[1580px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+        <!-- SETUP WARNING BANNER (Shown automatically if table doesn't exist yet) -->
+        <div id="qaTableMissingBanner" class="hidden p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-950 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-start gap-3">
+                <span class="text-2xl">⚠️</span>
+                <div>
+                    <h3 class="font-black text-sm">Supabase Table <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-rose-200">journal_qa_list</code> Not Created Yet</h3>
+                    <p class="text-xs font-medium text-rose-800 mt-0.5">
+                        Ask an Administrator to run the updated <code>sql/create_journal_qa.sql</code> (or click <strong>⚡ SQL Setup</strong>) in Supabase SQL Editor, then click Retry.
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btnBannerSqlSetup" onclick="openQaSqlModal()" class="hidden px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-black shadow transition">
+                    ⚡ Open SQL Setup
+                </button>
+                <button type="button" onclick="loadQaData()" class="px-3.5 py-2 bg-white hover:bg-rose-100 text-rose-800 border border-rose-300 rounded-xl text-xs font-bold transition">
+                    🔄 Retry
+                </button>
+            </div>
+        </div>
+
+        <!-- ZONE 1: FILTERS & LIVE QA KPIs -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <!-- Left: Lot / Box / Order Filter Card -->
+            <div class="xl:col-span-5 bg-white qa-card border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-black uppercase tracking-wider text-slate-500 qa-text-muted flex items-center gap-1.5">
+                        <span>🎯</span> QA Scope Filters
+                    </h2>
+                    <button type="button" onclick="loadQaData()" class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 qa-subtle hover:bg-purple-50 hover:text-purple-700 text-slate-700 qa-text-main rounded-lg text-[11px] font-bold border border-slate-200 transition active:scale-95">
+                        <span id="qaSyncIcon">🔄</span> <span>Sync</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div>
+                        <label for="qaProjectSelect" class="block text-[10px] font-black uppercase text-slate-500 mb-1">Project</label>
+                        <select id="qaProjectSelect" onchange="onQaProjectChange()" class="qa-select w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <option value="__ALL__">All Projects</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="qaLotSelect" class="block text-[10px] font-black uppercase text-slate-500 mb-1">Lot No.</label>
+                        <select id="qaLotSelect" onchange="onQaLotChange()" class="qa-select w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <option value="__ALL__">All Lots</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="qaBoxSelect" class="block text-[10px] font-black uppercase text-slate-500 mb-1">Box No.</label>
+                        <select id="qaBoxSelect" onchange="onQaBoxChange()" class="qa-select w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <option value="__ALL__">All Boxes</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="qaOrderSelect" class="block text-[10px] font-black uppercase text-slate-500 mb-1">Order</label>
+                        <select id="qaOrderSelect" onchange="applyQaFilters()" class="qa-select w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <option value="__ALL__">All Orders</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="text-[11px] font-semibold text-slate-500 qa-text-muted pt-1">
+                    <span id="qaScopeSummary">Loading Journal QA queue...</span>
+                </div>
+            </div>
+
+            <!-- Right: 4-KPI QA Progress Grid -->
+            <div class="xl:col-span-7 bg-white qa-card border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="p-3 rounded-xl bg-slate-50 qa-subtle border border-slate-200">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 block">Total Manifest</span>
+                        <strong id="kpiQaTotal" class="text-xl sm:text-2xl font-black text-slate-900 qa-text-main font-mono">0</strong>
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-amber-800 block">⏳ For QA</span>
+                        <strong id="kpiQaPending" class="text-xl sm:text-2xl font-black text-amber-950 font-mono">0</strong>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700 block">✅ QA Passed</span>
+                        <strong id="kpiQaPassed" class="text-xl sm:text-2xl font-black text-emerald-900 font-mono">0</strong>
+                    </div>
+                    <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-rose-700 block">❌ QA Failed</span>
+                        <strong id="kpiQaFailed" class="text-xl sm:text-2xl font-black text-rose-900 font-mono">0</strong>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between text-[11px] font-extrabold mb-1.5">
+                        <span class="text-slate-600 qa-text-muted">QA Completion Progress</span>
+                        <span id="kpiQaProgressPct" class="font-mono text-purple-700 font-black">0.0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="kpiQaProgressBar" class="h-full bg-gradient-to-r from-purple-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ZONE 2: OPERATOR ASSIGNMENT & LAST QA CARD -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-white qa-card border-2 border-purple-400 rounded-2xl p-4 sm:p-5 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">🔒</span>
+                        <div>
+                            <h3 class="text-sm font-black text-slate-900 qa-text-main leading-tight">Your Assigned Journal ISBN</h3>
+                            <p class="text-[11px] text-slate-500 qa-text-muted font-medium">Select an ISBN from the For QA list. Your assignment stays with you until QA is finished or an admin resets it.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="qaAssignmentSummary" class="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 qa-subtle text-sm font-semibold text-slate-500 qa-text-muted">
+                    No ISBN assigned. Choose one from the For QA list below.
+                </div>
+                <button type="button" id="btnResumeAssignedQa" onclick="resumeMyQaAssignment()" class="hidden mt-3 w-full sm:w-auto px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-black shadow transition">
+                    Continue My Assigned QA
+                </button>
+                <div id="qaAssignmentFeedback" class="hidden mt-3 p-3 rounded-xl text-xs font-bold"></div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white qa-card border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-slate-500 qa-text-muted">⚡ Last QA Completed</span>
+                    <button type="button" id="btnReEditLastQa" onclick="reEditLastQa()" class="hidden text-[11px] font-black text-purple-600 hover:underline">
+                        ✏️ Re-Edit Last
+                    </button>
+                </div>
+                <div id="lastQaBody" class="flex-1 flex items-center justify-center text-center py-3 text-xs text-slate-400 font-semibold border border-dashed border-slate-200 rounded-xl bg-slate-50/70 qa-subtle px-3">
+                    No QA completed in this session yet. Completed items move automatically out of the For QA queue.
+                </div>
+                <div class="mt-2.5 flex flex-wrap items-center gap-2 text-[10.5px] font-bold text-slate-500 qa-text-muted">
+                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-200">All 7 OK = QA PASSED</span>
+                    <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 border border-rose-200">Any Fail = QA FAILED</span>
+                    <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200">Blank O–U = For QA</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ZONE 3: QA QUEUE TABLE (DEFAULT: FOR QA ONLY — DONE ITEMS AUTO-REMOVE FROM FOR QA) -->
+        <section class="bg-white qa-card border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+            <div class="p-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" id="qaTabForQa" onclick="setQaQueueTab('for_qa')" class="px-3.5 py-1.5 rounded-xl text-xs font-black bg-amber-500 text-white shadow-xs transition">
+                        ⏳ For QA (<span id="cntTabForQa">0</span>)
+                    </button>
+                    <button type="button" id="qaTabOngoing" onclick="setQaQueueTab('ongoing')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-800 hover:bg-blue-100 transition">
+                        🔄 Ongoing QA (<span id="cntTabOngoing">0</span>)
+                    </button>
+                    <button type="button" id="qaTabPassed" onclick="setQaQueueTab('passed')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition">
+                        ✅ QA Passed (<span id="cntTabPassed">0</span>)
+                    </button>
+                    <button type="button" id="qaTabFailed" onclick="setQaQueueTab('failed')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 hover:bg-rose-100 transition">
+                        ❌ QA Failed (<span id="cntTabFailed">0</span>)
+                    </button>
+                    <button type="button" id="qaTabAll" onclick="setQaQueueTab('all')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        📋 All (<span id="cntTabAll">0</span>)
+                    </button>
+                </div>
+
+                <div class="relative w-full lg:w-80">
+                    <input
+                        type="text"
+                        id="qaTableSearch"
+                        oninput="onQaSearchInput()"
+                        placeholder="Search ISBN, ISSN, Journal name, Box, S3..."
+                        class="qa-input w-full h-9 pl-9 pr-8 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    >
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔎</span>
+                    <button type="button" onclick="clearQaSearch()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-black">✕</button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto max-h-[560px] overflow-y-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead class="bg-slate-900 text-white sticky top-0 z-10 text-[10.5px] font-extrabold uppercase tracking-wider">
+                        <tr>
+                            <th class="py-3 px-2.5 w-10">#</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap">QA Status</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap">Project</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap">Lot No.</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap">Box No.</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap">ISBN</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap">Print ISSN</th>
+                            <th class="py-3 px-2.5 min-w-[200px]">Journal Name</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap text-center">Yr / Vol / Iss</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap text-center" title="O: Front Cover">O</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap text-center" title="P: Back Cover">P</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap text-center" title="Q: Title Page">Q</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap text-center" title="R: Spine">R</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap text-center" title="S: Edition Notice">S</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap text-center" title="T: Box A">T</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap text-center" title="U: Box B">U</th>
+                            <th class="py-3 px-2.5 whitespace-nowrap">QA By</th>
+                            <th class="py-3 px-2.5 text-right whitespace-nowrap">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="qaTableBody" class="divide-y divide-slate-100 font-medium">
+                        <tr>
+                            <td colspan="18" class="py-10 text-center text-slate-400 font-semibold">Loading Journal QA queue...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 qa-subtle border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <div id="qaPageInfo" class="font-bold text-slate-600 qa-text-muted">Showing 0 records</div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btnQaPrevPage" onclick="changeQaPage(-1)" class="px-3 py-1.5 bg-white qa-card hover:bg-slate-100 disabled:opacity-40 border border-slate-300 rounded-xl font-bold text-xs transition">← Prev</button>
+                    <span id="qaPageIndicator" class="font-mono font-black text-slate-700 qa-text-main px-2">Page 1 / 1</span>
+                    <button type="button" id="btnQaNextPage" onclick="changeQaPage(1)" class="px-3 py-1.5 bg-white qa-card hover:bg-slate-100 disabled:opacity-40 border border-slate-300 rounded-xl font-bold text-xs transition">Next →</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================================
+         MODAL 1: JOURNAL IMAGE QA INSPECTION MODAL (COLUMNS O–U)
+         ========================================================= -->
+    <div id="qaCheckModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/75 backdrop-blur-xs" onclick="closeQaModal()">
+        <div class="qa-modal-box bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[94vh] flex flex-col border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+            <!-- Header -->
+            <div class="px-5 py-4 bg-gradient-to-r from-purple-700 to-indigo-700 text-white flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">✅</div>
+                    <div class="min-w-0">
+                        <h3 class="font-black text-base sm:text-lg leading-tight">Journal Image QA Inspection</h3>
+                        <p class="text-[11px] text-purple-100 font-semibold mt-0.5">
+                            Project: <strong id="qaModalProject">—</strong> •
+                            Lot: <strong id="qaModalLot" class="font-mono">—</strong> •
+                            Box: <strong id="qaModalBox" class="font-mono">—</strong> •
+                            ISBN: <strong id="qaModalIsbn" class="font-mono bg-white/20 px-1.5 py-0.5 rounded">—</strong>
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeQaModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-base flex items-center justify-center transition shrink-0">✕</button>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+
+                <!-- Journal Manifest Summary (Columns A–N; S3 Path hidden in QA UI, kept in Export) -->
+                <div class="p-4 rounded-2xl bg-slate-50 qa-subtle border border-slate-200 space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="space-y-2 flex-1 min-w-[220px]">
+                            <div>
+                                <span class="text-[10px] font-black uppercase text-slate-400 block">Journal Name (Title)</span>
+                                <span id="qaModalTitle" class="important-yellow-highlight text-sm mt-0.5">—</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-black uppercase text-slate-400 block">Publisher</span>
+                                <span id="qaModalPublisher" class="important-yellow-highlight text-sm mt-0.5">—</span>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-[10px] font-black uppercase text-slate-400 block">Order / Status</span>
+                            <span id="qaModalOrder" class="text-xs font-extrabold text-slate-700 qa-text-main">—</span>
+                            <span id="qaModalInvStatus" class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">—</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 text-xs">
+                        <div class="p-2 rounded-xl bg-white qa-card border border-slate-200">
+                            <span class="text-[9.5px] font-black uppercase text-slate-400 block">Print ISSN</span>
+                            <strong id="qaModalIssn" class="important-yellow-highlight font-mono text-xs mt-0.5">—</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white qa-card border border-slate-200">
+                            <span class="text-[9.5px] font-black uppercase text-slate-400 block">Year</span>
+                            <strong id="qaModalYear" class="important-yellow-highlight font-mono text-xs mt-0.5">—</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white qa-card border border-slate-200">
+                            <span class="text-[9.5px] font-black uppercase text-slate-400 block">Volume</span>
+                            <strong id="qaModalVolume" class="important-yellow-highlight font-mono text-xs mt-0.5">—</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white qa-card border border-slate-200">
+                            <span class="text-[9.5px] font-black uppercase text-slate-400 block">Issues</span>
+                            <strong id="qaModalIssues" class="important-yellow-highlight font-mono text-xs mt-0.5">—</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white qa-card border border-slate-200">
+                            <span class="text-[9.5px] font-black uppercase text-slate-400 block">Parts / Cnt</span>
+                            <strong id="qaModalParts" class="font-mono font-black text-slate-800 qa-text-main text-xs mt-0.5 block">—</strong>
+                        </div>
+                    </div>
+
+                    <!-- Copy ISBN Quick Bar (S3 Path hidden in QA view, still included in Admin export) -->
+                    <div class="p-2.5 rounded-xl bg-indigo-50/70 qa-card border border-indigo-200 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="text-[9.5px] font-black uppercase text-indigo-700 block">Journal ISBN</span>
+                            <code id="qaModalIsbnCopyText" class="font-mono text-sm font-black text-slate-900 qa-text-main select-all">—</code>
+                        </div>
+                        <button type="button" onclick="copyQaIsbn()" id="btnCopyIsbn" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-black shrink-0 transition active:scale-95">
+                            📋 Copy ISBN
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 7 QA CHECKLIST ITEMS (COLUMNS O TO U) -->
+                <div class="p-4 rounded-2xl bg-white qa-card border-2 border-purple-200 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                        <div>
+                            <h4 class="text-xs font-black uppercase tracking-wider text-purple-900 qa-text-main">
+                                📸 Image QA Checklist (Columns O – U)
+                            </h4>
+                            <p class="text-[11px] text-slate-500 qa-text-muted font-medium">
+                                Select <strong>OK</strong> or <strong>Fail (with notes)</strong> for every column below
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="setAllQaChecks('OK')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-black shadow-xs transition">
+                                ✅ Set All OK (Passed)
+                            </button>
+                            <button type="button" onclick="clearAllQaChecks()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition">
+                                🔄 Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="qaChecklistRows" class="divide-y divide-slate-100">
+                        <!-- Rendered dynamically for O, P, Q, R, S, T, U -->
+                    </div>
+                </div>
+
+                <!-- LIVE AUTO-CALCULATED QA STATUS BANNER (COLUMN V) -->
+                <div id="qaAutoStatusBanner" class="p-3.5 rounded-2xl border-2 text-center font-black text-sm transition">
+                    ⏳ FOR QA — Please select OK or Fail (with notes) for all 7 image checks (Columns O–U)
+                </div>
+
+                <!-- Optional QA Remarks -->
+                <div>
+                    <label for="qaModalRemarks" class="block text-[10.5px] font-black uppercase text-slate-600 qa-text-muted mb-1">
+                        QA Remarks / Failure Notes (Optional)
+                    </label>
+                    <input type="text" id="qaModalRemarks" placeholder="e.g. Blurry Title Page image, cropped spine, missing Box B..." class="qa-input w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+
+                <div id="qaModalError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-bold"></div>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-5 py-4 bg-slate-50 qa-subtle border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeQaModal()" class="px-4 py-2.5 bg-white qa-card hover:bg-slate-100 text-slate-700 qa-text-main border border-slate-300 rounded-xl text-xs font-bold transition">
+                        ✕ Cancel (Esc)
+                    </button>
+                    <button type="button" id="btnModalResetQa" onclick="resetActiveQaToForQa()" class="hidden px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-xl text-xs font-black transition" title="Admin Only: Reset O–U back to blank (For QA)">
+                        🔄 Reset to For QA
+                    </button>
+                </div>
+                <button type="button" id="btnSaveQa" onclick="saveQaResult()" class="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 active:scale-95 text-white rounded-xl text-xs sm:text-sm font-black shadow-md transition flex items-center gap-2">
+                    <span>💾</span> <span id="btnSaveQaLabel">Save QA Result</span>
+                    <span class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded hidden sm:inline">Ctrl+Enter</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 2: ADMIN-ONLY QA MANIFEST UPLOAD (.xlsx / .csv)
+         ========================================================= -->
+    <div id="qaImportModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-xs" onclick="closeQaImportModal()">
+        <div class="qa-modal-box bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">📤</span>
+                    <div>
+                        <h3 class="font-black text-base">Upload Journal QA Manifest (Admin Only)</h3>
+                        <p class="text-[11px] text-purple-200 font-medium">Position-independent matching • Requires non-blank values in all 14 Columns A–N</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeQaImportModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-sm flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 text-xs text-purple-950 leading-relaxed space-y-1.5">
+                    <div><strong>Required Columns (A–N — matched by name even if column order differs):</strong></div>
+                    <code class="font-mono text-[10.5px] bg-white px-2 py-1 rounded block border border-purple-200">
+                        Lot No. | Box No. | ISBN | Counts | Order | Print ISSN | Journal name | Publisher | Publication Year | Volume | Issues | Parts | Inventory Status PH (Dropdown) | S3 Path Image
+                    </code>
+                    <ul class="list-disc list-inside text-[11px] text-purple-900 space-y-0.5">
+                        <li>Every row <strong>MUST</strong> have a value in all 14 columns A–N (incomplete rows are rejected).</li>
+                        <li>Columns <strong>O–U</strong> start <strong>blank</strong> as <strong>For QA</strong> so operators supply <strong>OK</strong> or <strong>Fail (with notes)</strong>.</li>
+                    </ul>
+                </div>
+
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 qa-subtle border border-slate-200 text-xs font-bold cursor-pointer">
+                    <input type="checkbox" id="chkForceBlankOToU" checked onchange="reparseQaFileIfLoaded()" class="w-4 h-4 accent-purple-600 rounded">
+                    <span>Force Columns O–U blank on upload (set all valid rows to <strong>For QA</strong>)</span>
+                </label>
+
+                <div>
+                    <label for="qaImportFileInput" class="block text-xs font-black text-slate-700 qa-text-main mb-1.5">Choose Excel (.xlsx/.xls) or CSV (.csv) File</label>
+                    <input type="file" id="qaImportFileInput" accept=".xlsx,.xls,.csv" onchange="handleQaImportFileSelect(event)" class="qa-input w-full p-2.5 rounded-xl border-2 border-dashed border-slate-300 text-xs font-bold cursor-pointer">
+                </div>
+
+                <div id="qaImportPreviewBox" class="hidden p-3.5 rounded-xl bg-slate-50 qa-subtle border border-slate-200 text-xs space-y-2"></div>
+
+                <div id="qaImportProgressWrap" class="hidden space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span id="qaImportProgressText">Uploading...</span>
+                        <span id="qaImportProgressPct" class="font-mono font-black">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="qaImportProgressBar" class="h-full bg-purple-600 rounded-full transition-all" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-slate-50 qa-subtle border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="downloadQaTemplate('xlsx')" class="px-3.5 py-2 bg-white qa-card hover:bg-slate-100 text-slate-700 qa-text-main border border-slate-300 rounded-xl text-xs font-bold transition">
+                    📊 Download Template
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeQaImportModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold transition">Cancel</button>
+                    <button type="button" id="btnStartQaImport" disabled onclick="executeQaImport()" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl text-xs font-black shadow transition">
+                        ⬆️ Upload Valid Rows
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: SQL SETUP MODAL (journal_qa_list)
+         ========================================================= -->
+    <div id="qaSqlModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-xs" onclick="closeQaSqlModal()">
+        <div class="qa-modal-box bg-white rounded-3xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">⚡</span>
+                    <div>
+                        <h3 class="font-black text-base">Supabase SQL Setup — Journal QA</h3>
+                        <p class="text-[11px] text-purple-300 font-mono">Table: public.journal_qa_list</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeQaSqlModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-sm flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="p-5 space-y-3">
+                <p class="text-xs text-slate-600 qa-text-muted leading-relaxed">
+                    Run this script in <strong>Supabase Dashboard → SQL Editor</strong> to create the table and install the persistent assignment function. Existing installations must run it again to enable assignment locking:
+                </p>
+                <textarea id="qaSqlText" readonly rows="13" class="w-full font-mono text-[11px] p-3 rounded-xl border border-slate-700 bg-slate-950 text-emerald-400 resize-none leading-relaxed select-all">                CREATE TABLE IF NOT EXISTS public.journal_qa_list (
+    id BIGSERIAL PRIMARY KEY,
+                    project TEXT,
+    lotno TEXT NOT NULL,
+    boxno TEXT NOT NULL,
+    isbn TEXT NOT NULL,
+    counts TEXT NOT NULL,
+    order_num TEXT NOT NULL,
+    issn TEXT NOT NULL,
+    title TEXT NOT NULL,
+    publisher TEXT NOT NULL,
+    publication_year TEXT NOT NULL,
+    volume TEXT NOT NULL,
+    issues TEXT NOT NULL,
+    parts TEXT NOT NULL,
+    inventory_status_ph TEXT NOT NULL,
+    s3_path_image TEXT NOT NULL,
+    front_cover_image TEXT,
+    back_cover_image TEXT,
+    title_page_image TEXT,
+    spine_image TEXT,
+    edition_notice_image TEXT,
+    box_a_image TEXT,
+    box_b_image TEXT,
+    qa_status TEXT NOT NULL DEFAULT 'For QA',
+    qa_remarks TEXT,
+    qa_by TEXT,
+    qa_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE public.journal_qa_list ADD COLUMN IF NOT EXISTS project TEXT;
+
+CREATE INDEX IF NOT EXISTS idx_journal_qa_lot_box ON public.journal_qa_list (lotno, boxno);
+CREATE INDEX IF NOT EXISTS idx_journal_qa_isbn ON public.journal_qa_list (isbn);
+CREATE INDEX IF NOT EXISTS idx_journal_qa_status ON public.journal_qa_list (qa_status);
+CREATE INDEX IF NOT EXISTS idx_journal_qa_by ON public.journal_qa_list (qa_by);
+
+ALTER TABLE public.journal_qa_list ENABLE ROW LEVEL SECURITY;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE tablename = 'journal_qa_list'
+          AND policyname = 'Allow public full access on journal_qa_list'
+    ) THEN
+        CREATE POLICY "Allow public full access on journal_qa_list"
+        ON public.journal_qa_list FOR ALL USING (true) WITH CHECK (true);
+    END IF;
+END $$;
+
+DROP FUNCTION IF EXISTS public.claim_journal_qa_record(bigint, text);
+
+CREATE OR REPLACE FUNCTION public.claim_journal_qa_record(p_operator text, p_record_id bigint)
+RETURNS jsonb
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    operator_name text := nullif(btrim(p_operator), '');
+    isbn_key text;
+    target public.journal_qa_list;
+    existing_assignment public.journal_qa_list;
+BEGIN
+    IF operator_name IS NULL THEN
+        RAISE EXCEPTION 'A signed-in operator name is required to claim an ISBN.';
+    END IF;
+
+    PERFORM pg_advisory_xact_lock(hashtext(lower(operator_name)));
+
+    SELECT * INTO target
+    FROM public.journal_qa_list
+    WHERE id = p_record_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Journal QA record % was not found.', p_record_id;
+    END IF;
+
+    isbn_key := upper(regexp_replace(btrim(target.isbn), '[[:space:]-]', '', 'g'));
+    PERFORM pg_advisory_xact_lock(hashtext('isbn:' || isbn_key));
+
+    IF target.qa_status = 'Ongoing QA' AND lower(coalesce(target.qa_by, '')) = lower(operator_name) THEN
+        RETURN to_jsonb(target);
+    END IF;
+
+    SELECT * INTO existing_assignment
+    FROM public.journal_qa_list
+    WHERE upper(regexp_replace(btrim(isbn), '[[:space:]-]', '', 'g')) = isbn_key
+      AND qa_status = 'Ongoing QA'
+      AND id <> p_record_id
+    ORDER BY id
+    LIMIT 1;
+
+    IF FOUND THEN
+        RAISE EXCEPTION 'ISBN % is already assigned to %.', target.isbn, coalesce(existing_assignment.qa_by, 'another operator');
+    END IF;
+
+    IF target.qa_status <> 'For QA' OR nullif(btrim(target.qa_by), '') IS NOT NULL THEN
+        RAISE EXCEPTION 'This ISBN is already assigned to %.', coalesce(nullif(target.qa_by, ''), 'another operator');
+    END IF;
+
+    SELECT * INTO existing_assignment
+    FROM public.journal_qa_list
+    WHERE qa_status = 'Ongoing QA'
+      AND lower(coalesce(qa_by, '')) = lower(operator_name)
+      AND id <> p_record_id
+    ORDER BY id
+    LIMIT 1;
+
+    IF FOUND THEN
+        RAISE EXCEPTION 'You already have ISBN % assigned. Finish it or ask an admin to reset it before selecting another.', existing_assignment.isbn;
+    END IF;
+
+    UPDATE public.journal_qa_list
+    SET qa_status = 'Ongoing QA',
+        qa_by = operator_name,
+        updated_at = now()
+    WHERE id = p_record_id
+    RETURNING * INTO target;
+
+    RETURN to_jsonb(target);
+END;
+$$;
+
+NOTIFY pgrst, 'reload schema';</textarea>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button type="button" onclick="copyQaSql()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5">
+                        <span id="copyQaSqlIcon">📋</span> <span id="copyQaSqlLabel">Copy SQL to Clipboard</span>
+                    </button>
+                    <a href="https://supabase.com/dashboard" target="_blank" rel="noopener" class="text-xs font-bold text-blue-600 hover:underline">
+                        Open Supabase Dashboard ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-50 qa-subtle border-t border-slate-200 flex justify-end">
+                <button type="button" onclick="closeQaSqlModal()" class="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/journal-qa.js?v=20261216-egress-opt"></script>
+    <script src="js/chat.js?v=20261127-fixreply"></script>
+</body>
+</html>

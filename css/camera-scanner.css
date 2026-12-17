@@ -1,0 +1,323 @@
+/* =========================================================
+   SHEESHABLES WMS — MOBILE CAMERA BARCODE SCANNER
+   Enterprise Camera Scanner Modal with Viewfinder & Torch
+   ========================================================= */
+
+.camera-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(10px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    animation: cameraFadeIn 0.25s ease;
+}
+.camera-modal-overlay.show {
+    display: flex;
+}
+
+@keyframes cameraFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.camera-modal-card {
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    color: #ffffff;
+    animation: cameraPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cameraPopIn {
+    from { transform: scale(0.92) translateY(12px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* Modal Header */
+.camera-modal-header {
+    padding: 16px 20px;
+    background: rgba(30, 41, 59, 0.9);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.camera-header-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffffff;
+}
+.camera-header-badge {
+    background: rgba(99, 102, 241, 0.25);
+    border: 1px solid rgba(165, 180, 252, 0.3);
+    color: #c7d2fe;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.camera-close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #cbd5e1;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+.camera-close-btn:hover {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: #f87171;
+    color: #ffffff;
+}
+
+/* Viewfinder Area */
+.camera-viewfinder-wrap {
+    position: relative;
+    background: #000000;
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Container for html5-qrcode video element */
+#cameraPreviewContainer {
+    width: 100% !important;
+    max-height: 380px !important;
+    background: #000000;
+    position: relative;
+}
+#cameraPreviewContainer video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 4px;
+}
+
+/* Animated Scanner Laser Sweep */
+.camera-laser-sweep {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #22c55e, #4ade80, #22c55e, transparent);
+    box-shadow: 0 0 14px #22c55e, 0 0 6px #4ade80;
+    border-radius: 2px;
+    animation: laserSweepMove 2s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 5;
+}
+@keyframes laserSweepMove {
+    0% { top: 22%; opacity: 0.4; }
+    50% { opacity: 1; }
+    100% { top: 78%; opacity: 0.4; }
+}
+
+/* Viewfinder Targeting Reticle Corners */
+.camera-target-reticle {
+    position: absolute;
+    width: 270px;
+    height: 160px;
+    pointer-events: none;
+    z-index: 4;
+}
+.camera-target-reticle::before,
+.camera-target-reticle::after {
+    content: '';
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border-color: #22c55e;
+    border-style: solid;
+}
+.camera-target-reticle::before {
+    top: 0;
+    left: 0;
+    border-width: 4px 0 0 4px;
+    border-top-left-radius: 8px;
+}
+.camera-target-reticle::after {
+    top: 0;
+    right: 0;
+    border-width: 4px 4px 0 0;
+    border-top-right-radius: 8px;
+}
+
+.camera-reticle-bottom {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.camera-reticle-bottom::before,
+.camera-reticle-bottom::after {
+    content: '';
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border-color: #22c55e;
+    border-style: solid;
+}
+.camera-reticle-bottom::before {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 4px 4px;
+    border-bottom-left-radius: 8px;
+}
+.camera-reticle-bottom::after {
+    bottom: 0;
+    right: 0;
+    border-width: 0 4px 4px 0;
+    border-bottom-right-radius: 8px;
+}
+
+/* Flash detection animation */
+.camera-scan-success-flash {
+    position: absolute;
+    inset: 0;
+    background: rgba(34, 197, 94, 0.35);
+    z-index: 10;
+    pointer-events: none;
+    animation: flashFade 0.4s ease forwards;
+}
+@keyframes flashFade {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* Camera Controls & Status Footer */
+.camera-modal-footer {
+    padding: 16px 20px;
+    background: #1e293b;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.camera-status-pill {
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.camera-status-pill.success {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: #34d399;
+    color: #a7f3d0;
+}
+.camera-status-pill.error {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #f87171;
+    color: #fca5a5;
+}
+
+.camera-actions-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.camera-select-dropdown {
+    flex: 1;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 9px 12px;
+    border-radius: 12px;
+    outline: none;
+    cursor: pointer;
+}
+.camera-select-dropdown:focus {
+    border-color: #6366f1;
+}
+
+.camera-torch-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+.camera-torch-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+.camera-torch-btn.active {
+    background: #eab308;
+    color: #0f172a;
+    border-color: #fde047;
+}
+
+/* Trigger Button Styles (Used in Reboxing & Inventory) */
+.camera-scan-trigger-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%);
+    color: #ffffff;
+    border: 1.5px solid #6366f1;
+    border-radius: 12px;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    margin-bottom: 12px;
+}
+.camera-scan-trigger-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #3730a3 0%, #312e81 100%);
+    transform: translateY(-1.5px);
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.38);
+}
+.camera-scan-trigger-btn:disabled {
+    background: #e2e8f0;
+    color: #94a3b8;
+    border-color: #cbd5e1;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+}
+

@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operations Dashboard — iSheShables WMS</title>
+    <link rel="icon" type="image/png" href="images/logo-icon.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Supabase Clients -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js?v=20261125-v5"></script>
+
+    <!-- Chat & Global Styles -->
+    <link rel="stylesheet" href="css/chat.css?v=20261126-reactions">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        .dash-time-preset-btn {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .15s ease;
+            white-space: nowrap;
+        }
+        .dash-time-preset-btn:hover {
+            background: #e0f2fe;
+            color: #0369a1;
+            border-color: #bae6fd;
+        }
+        .dash-time-preset-btn.active {
+            background: #2563eb !important;
+            color: #ffffff !important;
+            border-color: #1d4ed8 !important;
+            box-shadow: 0 1px 4px rgba(37,99,235,0.3) !important;
+        }
+        body.dark-theme .dash-time-preset-btn {
+            background: #070e1e;
+            border-color: #1e3360;
+            color: #8ea4c8;
+        }
+        body.dark-theme .dash-time-preset-btn:hover {
+            background: #111d38;
+            border-color: #00d2ff;
+            color: #00d2ff;
+        }
+        body.dark-theme .dash-time-preset-btn.active {
+            background: #2563eb !important;
+            border-color: #00d2ff !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.4) !important;
+        }
+        body.dark-theme .dash-time-preset-btn:hover {
+            background: #111d38;
+            color: #00d2ff;
+            border-color: #00d2ff;
+        }
+        body.dark-theme .dash-time-preset-btn.active {
+            background: linear-gradient(135deg, #0284c7 0%, #00d2ff 100%) !important;
+            color: #050a16 !important;
+            font-weight: 800 !important;
+            border-color: #00d2ff !important;
+            box-shadow: 0 2px 10px rgba(0,210,255,0.4) !important;
+        }
+        body.dark-theme #dashLeaderboardTimeAdjustmentPanel {
+            background: #0d172e !important;
+            border-color: #1e3360 !important;
+        }
+        body.dark-theme #dashLeaderboardTimeAdjustmentPanel input[type="datetime-local"] {
+            background: #070e1e !important;
+            border-color: #1e3360 !important;
+            color: #f0f6ff !important;
+        }
+        body.dark-theme #dashTimeAdjustmentSummaryBanner {
+            background: rgba(0, 210, 255, 0.12) !important;
+            border-color: rgba(0, 210, 255, 0.35) !important;
+            color: #00e5ff !important;
+        }
+    </style>
+    <link rel="stylesheet" href="css/chat.css?v=20261126-reactions">
+    <link rel="stylesheet" href="css/wms-theme.css">
+    <script src="js/theme.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- Top Universal Navigation Header -->
+    <header class="wms-global-header">
+        <!-- Left: Brand Lockup & Sidebar Toggle -->
+        <div class="flex items-center gap-3">
+            <button type="button" onclick="event.stopPropagation();toggleSidebar()" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg transition active:scale-95 border border-white/20" title="Toggle Navigation Menu">
+                ☰
+            </button>
+            <a href="dashboard.html" class="wms-header-brand-wrap" title="iSheShables WMS Home">
+                <div class="wms-header-logo-badge">
+                    <img src="images/logo-icon.png" alt="iSheShables" class="wms-header-logo-img">
+                </div>
+                <div class="wms-header-titles hidden sm:flex">
+                    <div class="wms-header-title-row">
+                        <span class="wms-header-brand-name">iSheShables</span>
+                        <span class="wms-header-badge">WMS</span>
+                    </div>
+                    <span class="wms-header-sub">Operations & Workflow Hub</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Center: Station Quick Navigation Pills -->
+        <nav class="wms-station-nav">
+            <a href="dashboard.html" class="wms-nav-pill active" title="Operations Dashboard [Alt+1]">
+                <span>🏠</span> <span>Dashboard</span>
+            </a>
+            <a href="inventory.html" class="wms-nav-pill" title="Inbound Book Inventory Receiving [Alt+2]">
+                <span>📦</span> <span>Book Inventory</span>
+            </a>
+            <a href="journal-inventory.html" class="wms-nav-pill" title="Journal Inventory Receiving">
+                <span>📰</span> <span>Journal Inventory</span>
+            </a>
+            <a href="reboxing.html" class="wms-nav-pill" title="Book Reboxing Station [Alt+3]">
+                <span>📚</span> <span>Book Reboxing</span>
+            </a>
+            <a href="journal-reboxing.html" class="wms-nav-pill" title="Journal Reboxing Station">
+                <span>📰</span> <span>Journal Reboxing</span>
+            </a>
+            <a href="tracking.html" class="wms-nav-pill" title="Item Tracking & History [Alt+4]">
+                <span>🔎</span> <span>Tracking</span>
+            </a>
+            <a href="print-station.html" class="wms-nav-pill" title="Print Station Slips [Alt+5]">
+                <span>🖨️</span> <span>Print Station</span>
+            </a>
+            <a href="admin-dashboard.html" id="headerNavAdminBtn" class="wms-nav-pill admin-pill hidden" title="Admin Operations Console">
+                <span>🛡️</span> <span>Admin</span>
+            </a>
+        </nav>
+
+        <!-- Right: Settings, Operator Profile & Logout -->
+        <div class="flex items-center gap-2.5 sm:gap-3" onclick="event.stopPropagation()">
+            <!-- Workstation Settings Dropdown Menu -->
+            <div class="relative inline-block text-left" id="headerSettingsWrapper">
+                <button type="button" id="headerSettingsBtn" onclick="toggleHeaderSettings(event)"
+                    class="header-settings-btn" title="Workstation Settings (Theme & Preferences)">
+                    <span class="text-sm">⚙️</span>
+                    <span class="hidden sm:inline">Settings</span>
+                </button>
+
+                <!-- Dropdown Menu Panel -->
+                <div id="headerSettingsDropdown" class="header-settings-dropdown hidden" hidden style="display:none;">
+                    <div class="settings-dropdown-header">
+                        <span class="settings-title">⚙️ Station Preferences</span>
+                        <span class="settings-badge">Options</span>
+                    </div>
+
+                    <div class="settings-dropdown-body">
+                        <!-- Theme Toggle Row -->
+                        <div class="settings-item">
+                            <div class="settings-item-info">
+                                <span class="settings-item-title">🌓 Dark Mode</span>
+                                <span class="settings-item-desc">Portal display theme</span>
+                            </div>
+                            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="theme-toggle-header-btn settings-control-btn" title="Toggle Dark / Light Mode">
+                                <span id="themeToggleIcon">🌙</span> <span id="themeToggleText">Dark Mode</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Welcome Info Pill -->
+            <div class="flex items-center gap-3 bg-blue-900/60 hover:bg-blue-900/80 px-3.5 sm:px-4 py-1.5 rounded-full border border-blue-400/30 transition">
+                <div class="text-right leading-tight hidden sm:block">
+                    <span class="block text-[10px] text-cyan-200 uppercase tracking-wider font-extrabold">Welcome</span>
+                    <span id="userName" class="text-xs font-black text-white">Staff User</span>
+                </div>
+                <div id="headerAvatar" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-sm overflow-hidden border border-white/40 flex-shrink-0">
+                    <span id="headerAvatarInitial">👤</span>
+                    <img id="headerAvatarImg" src="" alt="Avatar" class="w-full h-full object-cover hidden">
+                </div>
+            </div>
+
+            <!-- Header Logout Button -->
+            <button type="button" id="headerLogoutBtn" onclick="logout()" class="inline-flex items-center gap-1.5 bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-bold text-xs px-3.5 py-2 rounded-full shadow-md transition border border-rose-400/40" title="Log out of your account">
+                <span>🚪</span> <span class="hidden sm:inline">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Quick Navigation Bar Strip -->
+    <div class="wms-mobile-quickbar">
+        <a href="dashboard.html" class="wms-nav-pill active"><span>🏠</span> Dashboard</a>
+        <a href="inventory.html" class="wms-nav-pill"><span>📦</span> Books</a>
+        <a href="journal-inventory.html" class="wms-nav-pill"><span>📰</span> Journals</a>
+        <a href="reboxing.html" class="wms-nav-pill"><span>🔄</span> Reboxing</a>
+        <a href="tracking.html" class="wms-nav-pill"><span>🔎</span> Tracking</a>
+        <a href="print-station.html" class="wms-nav-pill"><span>🖨️</span> Print</a>
+        <a href="admin-dashboard.html" id="mobileNavAdminBtn" class="wms-nav-pill admin-pill hidden"><span>🛡️</span> Admin</a>
+    </div>
+
+    <!-- Backdrop for Sidebar Drawer -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-30 hidden transition-opacity"></div>
+
+    <!-- Sidebar Trigger & Drawer -->
+    <div class="fixed left-0 top-18 bottom-0 w-6 z-20 group" onmouseenter="toggleSidebar(true)"></div>
+    <aside id="sidebarDrawer" class="fixed left-0 top-0 bottom-0 w-80 bg-white border-r border-slate-200 shadow-2xl z-40 transform -translate-x-full transition-transform duration-200 p-6 flex flex-col overflow-y-auto">
+        <!-- Sidebar Brand Header -->
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+                <img src="images/logo-icon.png" alt="iSheShables" class="w-9 h-9 object-contain rounded-xl bg-slate-50 p-1 border border-slate-200 shadow-xs">
+                <div>
+                    <h2 class="font-black text-slate-900 text-base leading-tight">iSheShables</h2>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Navigation Menu</span>
+                </div>
+            </div>
+            <button type="button" onclick="toggleSidebar(false)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm transition">
+                ✕
+            </button>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 mb-5 text-xs text-slate-500 flex items-center gap-3.5 shadow-xs">
+            <div id="sidebarAvatar" class="w-11 h-11 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center overflow-hidden border border-blue-200 flex-shrink-0">
+                <span id="sidebarAvatarInitial">👤</span>
+                <img id="sidebarAvatarImg" src="" alt="Avatar" class="w-full h-full object-cover hidden">
+            </div>
+            <div class="overflow-hidden flex-1">
+                <span class="text-[10px] uppercase font-bold text-slate-400">Logged in as:</span>
+                <strong id="sidebarUser" class="block text-slate-900 font-black text-sm truncate">User</strong>
+                <span id="sidebarRole" class="text-[11px] font-semibold text-blue-600 block truncate">Staff</span>
+            </div>
+        </div>
+
+        <div class="space-y-1.5 flex-1">
+            <!-- Admin Navigation Group (Shown only for Admin role) -->
+            <div id="sidebarAdminBtn" class="hidden flex-col gap-1.5 mb-3 pb-3 border-b border-amber-200/80">
+                <div class="text-[10px] uppercase font-black tracking-wider text-amber-700 px-3 py-0.5">Admin Controls</div>
+                <button type="button" onclick="location.href='admin-dashboard.html'" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-black text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 transition text-sm text-left shadow-xs">
+                    <span class="flex items-center gap-2.5"><span>🛡️</span> Admin Dashboard</span>
+                    <span class="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded">Console</span>
+                </button>
+                <button type="button" onclick="location.href='upload-admin.html'" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl font-bold text-slate-700 hover:bg-amber-50 hover:text-amber-800 transition text-sm text-left">
+                    <span class="flex items-center gap-2.5"><span>📤</span> Upload Packing Lists</span>
+                    <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Upload</span>
+                </button>
+                <button type="button" onclick="location.href='admin-resets.html'" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-700 transition text-sm text-left">
+                    <span class="flex items-center gap-2.5"><span>🔄</span> System Resets &amp; Cartons</span>
+                    <span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded">Resets</span>
+                </button>
+            </div>
+
+            <div class="text-[10px] uppercase font-black tracking-wider text-slate-400 px-3 py-1">Operational Stations</div>
+
+            <button type="button" onclick="window.location.href='inventory.html'" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition text-sm text-left">
+                <span class="flex items-center gap-2.5"><span>📦</span> Book Inventory</span>
+                <span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded">Books</span>
+            </button>
+            <button type="button" onclick="window.location.href='journal-inventory.html'" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition text-sm text-left">
+                <span class="flex items-center gap-2.5"><span>📰</span> Journal Inventory</span>
+                <span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded">O–S</span>
+            </button>
+            <button type="button" onclick="window.location.href='reboxing.html'" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition text-sm text-left">
+                <span class="flex items-center gap-2.5"><span>📚</span> Book Reboxing</span>
+                <span class="text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded">RB Box</span>
+            </button>
+            <button type="button" onclick="window.location.href='journal-reboxing.html'" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-slate-700 hover:bg-green-50 hover:text-green-700 transition text-sm text-left">
+                <span class="flex items-center gap-2.5"><span>🔄</span> Journal Reboxing</span>
+                <span class="text-[10px] font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded">O–S</span>
+            </button>
+            <button type="button" onclick="window.location.href='journal-qa.html'" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition text-sm text-left">
+                <span class="flex items-center gap-2.5"><span>✅</span> Journal QA Station</span>
+                <span class="text-[10px] font-bold bg-purple-100 text-purple-700 px-2 py-0.5 rounded">QA (O–U)</span>
+            </button>
+            <button type="button" onclick="window.location.href='tracking.html'" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition text-sm text-left">
+                <span class="flex items-center gap-2.5"><span>🔎</span> Live Item Tracking</span>
+                <span class="text-[10px] font-bold bg-sky-100 text-sky-700 px-2 py-0.5 rounded">Locator</span>
+            </button>
+            <button type="button" onclick="window.location.href='print-station.html'" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-slate-700 hover:bg-cyan-50 hover:text-cyan-700 transition text-sm text-left">
+                <span class="flex items-center gap-2.5"><span>🖨️</span> Printing Station</span>
+                <span class="text-[10px] font-bold bg-cyan-100 text-cyan-700 px-2 py-0.5 rounded">A5/A6 Slips</span>
+            </button>
+            <button type="button" onclick="window.location.href='others-checking.html?type=book'" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition text-sm text-left">
+                <span class="flex items-center gap-2.5"><span>📖</span> Others Book Checking</span>
+                <span class="text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded">Physical</span>
+            </button>
+            <button type="button" onclick="window.location.href='others-checking.html?type=journal'" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-slate-700 hover:bg-teal-50 hover:text-teal-700 transition text-sm text-left">
+                <span class="flex items-center gap-2.5"><span>📑</span> Others Journal Checking</span>
+                <span class="text-[10px] font-bold bg-teal-100 text-teal-700 px-2 py-0.5 rounded">Physical</span>
+            </button>
+        </div>
+
+        <div class="pt-4 pb-3 border-t border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-600">
+                <span id="sidebarThemeIcon">🌙</span> <span id="sidebarThemeStatus">Dark Mode</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="sidebarThemeToggle" onchange="toggleTheme()" class="sr-only peer">
+                <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+            </label>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+            <button onclick="logout()" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-bold text-rose-600 hover:bg-rose-50 transition text-sm text-left">
+                <span>🚪</span> Logout Session
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-[1500px] w-full mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-12">
+        
+        <!-- User Profile & Navigation Header Section -->
+        <section class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 mb-8 shadow-sm relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-blue-50/70 pointer-events-none"></div>
+
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-6 relative z-10">
+                <!-- User Profile Card -->
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left flex-1 w-full">
+                    <!-- Avatar with Hover Upload Overlay -->
+                    <div class="relative group cursor-pointer flex-shrink-0" onclick="triggerAvatarUpload()" title="Click to upload/change profile picture">
+                        <div id="profileAvatarContainer" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 text-white font-extrabold text-3xl flex items-center justify-center overflow-hidden ring-4 ring-blue-100 shadow-md transition transform group-hover:scale-105">
+                            <span id="profileAvatarInitial">👤</span>
+                            <img id="profileAvatarImg" src="" alt="Profile" class="w-full h-full object-cover hidden">
+                        </div>
+                        <div class="absolute inset-0 rounded-full bg-slate-900/50 flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 transition duration-200 backdrop-blur-[1px]">
+                            <span class="text-xl">📷</span>
+                            <span class="text-[10px] font-bold mt-1">Change</span>
+                        </div>
+                        <div class="absolute bottom-1 right-1 w-8 h-8 bg-blue-600 hover:bg-blue-700 rounded-full border-2 border-white flex items-center justify-center text-white text-xs shadow-md">
+                            📷
+                        </div>
+                    </div>
+
+                    <!-- Hidden File Input for Avatar Selection -->
+                    <input type="file" id="avatarFileInput" accept="image/png, image/jpeg, image/jpg, image/webp" class="hidden" onchange="handleAvatarFileSelect(event)">
+
+                    <!-- Profile Metadata & Action Controls -->
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1.5">
+                            <span id="profileRoleBadge" class="px-3 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-blue-100 text-blue-700 border border-blue-200">
+                                Staff
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Online & Ready
+                            </span>
+                        </div>
+
+                        <h2 id="profileFullname" class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight truncate">Staff User</h2>
+                        <p id="profileUsername" class="text-slate-500 font-semibold text-xs sm:text-sm mt-0.5">@staff</p>
+
+                        <div class="mt-4 flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                            <button type="button" onclick="triggerAvatarUpload()" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-sm transition">
+                                <span>📷</span> Upload Picture
+                            </button>
+                            <button type="button" id="removeAvatarBtn" onclick="removeAvatarPicture()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 font-semibold text-xs rounded-xl transition hidden">
+                                <span>✕</span> Remove
+                            </button>
+                            <button type="button" onclick="logout()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 font-bold text-xs rounded-xl border border-rose-200 shadow-sm transition" title="Log out of your account">
+                                <span>🚪</span> Logout
+                            </button>
+                            <span class="text-[11px] text-slate-400 font-medium">
+                                💬 Photo syncs with Team Chat automatically
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sheesh Fun Corner -->
+                <div class="flex items-center gap-4 bg-gradient-to-r from-blue-50/80 to-indigo-50/80 border border-blue-100/90 rounded-2xl p-4 sm:px-6 shadow-sm self-stretch lg:self-auto justify-center flex-shrink-0">
+                    <img src="images/cheers.gif" alt="Cheers" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl shadow object-cover border border-white">
+                    <div class="text-left">
+                        <div class="text-base sm:text-lg font-black text-blue-700 leading-tight">🍺 SheeSh! 🍺</div>
+                        <p class="text-xs sm:text-sm font-extrabold text-slate-700 mt-0.5">Work Hard. Tagay Harder.</p>
+                        <p class="text-[11px] text-slate-500 font-medium mt-0.5">Imo sa O. 😎</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Dashboard Banner Launchpad (Shown only for Admin role) -->
+        <div id="launchpadAdminBanner" class="hidden mb-6 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 rounded-2xl p-5 text-white shadow-md items-center justify-between gap-4 flex-wrap">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-2xl shadow-inner">⚙️</div>
+                <div>
+                    <h4 class="font-black text-base leading-tight">Administrator Mode Active</h4>
+                    <p class="text-xs text-amber-100 font-medium mt-0.5">You have full administrative privileges. Monitor user approvals, reports, and warehouse pipelines.</p>
+                </div>
+            </div>
+            <button type="button" onclick="location.href='admin-dashboard.html'" class="px-5 py-2.5 bg-white hover:bg-amber-50 text-slate-900 font-black text-xs rounded-xl shadow transition active:scale-95 flex items-center gap-2">
+                <span>Go to Admin Dashboard</span>
+                <span>➜</span>
+            </button>
+        </div>
+
+        <!-- Live Shift & System Status Header Bar -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 mb-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold border border-blue-100 flex-shrink-0 shadow-inner">
+                    🕒
+                </div>
+                <div>
+                    <span class="text-[10px] uppercase font-black tracking-wider text-slate-400 block">Warehouse Shift Status</span>
+                    <div id="liveShiftClock" class="text-sm sm:text-base font-black text-slate-900 tracking-tight">Syncing clock...</div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto justify-between md:justify-end">
+                <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>WMS Realtime Synced</span>
+                </div>
+
+                <div class="inline-flex items-center gap-2 bg-blue-50 text-blue-800 border border-blue-200 px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm">
+                    <span class="text-blue-500">⚡ Shift Total:</span>
+                    <span id="myTotalProcessed" class="font-black text-blue-700">0</span>
+                    <span class="text-[10px] text-blue-500 font-semibold">items</span>
+                </div>
+
+                <button type="button" onclick="refreshDashboard()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition active:scale-95 border border-slate-200 shadow-sm" title="Refresh live statistics">
+                    <span id="refreshBtnIcon">🔄</span>
+                    <span>Sync Live</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Launch Navigation Launchpad with Live Counter Badges -->
+        <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h3 class="font-black text-slate-900 text-base uppercase tracking-wider flex items-center gap-2">
+                    <span>🚀</span> OPERATIONAL STATIONS LAUNCHPAD
+                </h3>
+                <p class="text-xs text-slate-500 font-medium mt-0.5">Direct access to standard processing stations with real-time personal count metrics.</p>
+            </div>
+            <div class="text-[11px] text-slate-400 font-semibold self-start sm:self-center">
+                Last synced: <span id="lastSyncTime" class="text-slate-600 font-bold">—</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+            <!-- 1. Book Inventory -->
+            <div onclick="openInventory()" class="bg-white border border-slate-200 hover:border-blue-400 rounded-2xl p-5 shadow-sm hover:shadow-lg transition cursor-pointer relative group flex flex-col justify-between min-h-[220px]">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl group-hover:bg-blue-600 group-hover:text-white transition shadow-inner">📦</div>
+                        <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-md bg-blue-100 text-blue-700">Inventory</span>
+                    </div>
+                    <h4 class="font-black text-slate-900 text-base group-hover:text-blue-600 transition">Book Inventory</h4>
+                    <p class="text-slate-500 text-xs mt-1 leading-relaxed">Inbound receiving & barcode verification for standard books (Processable).</p>
+                    
+                    <div class="mt-3 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">📱 Camera</span>
+                        <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">🔊 Audio Beep</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] text-slate-400 font-bold block uppercase">Your Logged Items</span>
+                        <div class="flex items-baseline gap-1">
+                            <span id="inventoryCount" class="font-black text-blue-600 text-sm">...</span>
+                            <span class="text-[10px] text-slate-400">(<span id="totalInventoryCount">0</span> total)</span>
+                        </div>
+                    </div>
+                    <span class="text-blue-600 font-black text-sm group-hover:translate-x-1 transition">➜</span>
+                </div>
+            </div>
+
+            <!-- 2. Journal Inventory -->
+            <div onclick="location.href='journal-inventory.html'" class="bg-white border border-slate-200 hover:border-emerald-400 rounded-2xl p-5 shadow-sm hover:shadow-lg transition cursor-pointer relative group flex flex-col justify-between min-h-[220px]">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl group-hover:bg-emerald-600 group-hover:text-white transition shadow-inner">📰</div>
+                        <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-md bg-emerald-100 text-emerald-700">Journal Inv</span>
+                    </div>
+                    <h4 class="font-black text-slate-900 text-base group-hover:text-emerald-600 transition">Journal Inventory</h4>
+                    <p class="text-slate-500 text-xs mt-1 leading-relaxed">Journals receiving with Default: <strong>Ok For Scanning</strong> &amp; flag issues.</p>
+                    
+                    <div class="mt-3 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">✅ Ok For Scanning</span>
+                        <span class="text-[10px] font-bold bg-rose-50 text-rose-700 px-2 py-0.5 rounded">⚠️ Flag Issues</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] text-slate-400 font-bold block uppercase">Action</span>
+                        <span class="font-extrabold text-emerald-600 text-xs">Open Journal Station</span>
+                    </div>
+                    <span class="text-emerald-600 font-black text-sm group-hover:translate-x-1 transition">➜</span>
+                </div>
+            </div>
+
+            <!-- 2. Reboxing -->
+            <div onclick="openReboxing()" class="bg-white border border-slate-200 hover:border-amber-400 rounded-2xl p-5 shadow-sm hover:shadow-lg transition cursor-pointer relative group flex flex-col justify-between min-h-[220px]">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl group-hover:bg-amber-600 group-hover:text-white transition shadow-inner">🔄</div>
+                        <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-md bg-amber-100 text-amber-700">Reboxing</span>
+                    </div>
+                    <h4 class="font-black text-slate-900 text-base group-hover:text-amber-600 transition">Reboxing</h4>
+                    <p class="text-slate-500 text-xs mt-1 leading-relaxed">Sort and assign new standardized RB carton numbers.</p>
+                    
+                    <div class="mt-3 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">🏷️ RB Labels</span>
+                        <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">📦 Repacking</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] text-slate-400 font-bold block uppercase">Your Reboxed Items</span>
+                        <div class="flex items-baseline gap-1">
+                            <span id="reboxingCount" class="font-black text-amber-600 text-sm">...</span>
+                            <span class="text-[10px] text-slate-400">(<span id="totalReboxingCount">0</span> total)</span>
+                        </div>
+                    </div>
+                    <span class="text-amber-600 font-black text-sm group-hover:translate-x-1 transition">➜</span>
+                </div>
+            </div>
+
+            <!-- 2B. Journal Reboxing -->
+            <div onclick="location.href='journal-reboxing.html'" class="bg-white border border-slate-200 hover:border-emerald-500 rounded-2xl p-5 shadow-sm hover:shadow-lg transition cursor-pointer relative group flex flex-col justify-between min-h-[220px]">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl group-hover:bg-emerald-600 group-hover:text-white transition shadow-inner">📰</div>
+                        <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-md bg-emerald-100 text-emerald-800">Journal Rebox</span>
+                    </div>
+                    <h4 class="font-black text-slate-900 text-base group-hover:text-emerald-600 transition">Journal Reboxing</h4>
+                    <p class="text-slate-500 text-xs mt-1 leading-relaxed">Dedicated journal carton packaging &amp; quality sorting (Default: <strong>Ok For Scanning</strong>).</p>
+                    
+                    <div class="mt-3 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-100">📰 Journals</span>
+                        <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-100">✅ Ok For Scanning</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] text-slate-400 font-bold block uppercase">Journal Carton Status</span>
+                        <span class="font-extrabold text-emerald-600 text-xs">Open Journal Rebox</span>
+                    </div>
+                    <span class="text-emerald-600 font-black text-sm group-hover:translate-x-1 transition">➜</span>
+                </div>
+            </div>
+
+            <!-- 3. Printing Station -->
+            <div onclick="window.location.href='print-station.html'" class="bg-white border border-slate-200 hover:border-cyan-400 rounded-2xl p-5 shadow-sm hover:shadow-lg transition cursor-pointer relative group flex flex-col justify-between min-h-[220px]">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl group-hover:bg-cyan-600 group-hover:text-white transition shadow-inner">🖨️</div>
+                        <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-md bg-cyan-100 text-cyan-700">Slips &amp; Tags</span>
+                    </div>
+                    <h4 class="font-black text-slate-900 text-base group-hover:text-cyan-600 transition">Printing Station</h4>
+                    <p class="text-slate-500 text-xs mt-1 leading-relaxed">Print official carton routing slips and box process identification cards.</p>
+                    
+                    <div class="mt-3 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">📦 Box Slips</span>
+                        <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">📑 Batch Print</span>
+                        <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded">📄 A5/A6 Size</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] text-slate-400 font-bold block uppercase">Carton Slips</span>
+                        <div class="flex items-baseline gap-1">
+                            <span class="font-black text-cyan-600 text-sm">Print Ready</span>
+                        </div>
+                    </div>
+                    <span class="text-cyan-600 font-black text-sm group-hover:translate-x-1 transition">➜</span>
+                </div>
+            </div>
+
+            <!-- 4. Others Journal Checking -->
+            <div onclick="window.location.href='others-checking.html?type=journal'" class="bg-white border border-slate-200 hover:border-teal-500 rounded-2xl p-5 shadow-sm hover:shadow-lg transition cursor-pointer relative group flex flex-col justify-between min-h-[220px]">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl group-hover:bg-teal-600 group-hover:text-white transition shadow-inner">📰</div>
+                        <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-md bg-teal-100 text-teal-800">Others Journal</span>
+                    </div>
+                    <h4 class="font-black text-slate-900 text-base group-hover:text-teal-600 transition">Others Journal Checking</h4>
+                    <p class="text-slate-500 text-xs mt-1 leading-relaxed">Physical journal check: record Year, Vol, Issue, Parts &amp; fix blank/mismatched <strong>Order / Print ISSN / Title</strong>.</p>
+                    
+                    <div class="mt-3 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-bold bg-yellow-100 text-slate-900 px-2 py-0.5 rounded border border-yellow-300">✏️ Correctable</span>
+                        <span class="text-[10px] font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded">📤 Import/Export</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] text-slate-400 font-bold block uppercase">Physical Check</span>
+                        <span class="font-extrabold text-teal-600 text-xs">Open Others Journal</span>
+                    </div>
+                    <span class="text-teal-600 font-black text-sm group-hover:translate-x-1 transition">➜</span>
+                </div>
+            </div>
+
+            <!-- 5. Journal QA Station -->
+            <div onclick="window.location.href='journal-qa.html'" class="bg-white border border-slate-200 hover:border-purple-500 rounded-2xl p-5 shadow-sm hover:shadow-lg transition cursor-pointer relative group flex flex-col justify-between min-h-[220px]">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl group-hover:bg-purple-600 group-hover:text-white transition shadow-inner">✅</div>
+                        <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-md bg-purple-100 text-purple-800">Journal QA</span>
+                    </div>
+                    <h4 class="font-black text-slate-900 text-base group-hover:text-purple-600 transition">Journal QA Station</h4>
+                    <p class="text-slate-500 text-xs mt-1 leading-relaxed">Verify image QA checks (Columns O–U: <strong>Y / N</strong>) with auto <strong>QA PASSED / QA FAILED</strong> status.</p>
+                    
+                    <div class="mt-3 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200">All Y = Passed</span>
+                        <span class="text-[10px] font-bold bg-rose-50 text-rose-700 px-2 py-0.5 rounded border border-rose-200">Any N = Failed</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] text-slate-400 font-bold block uppercase">QA Queue</span>
+                        <span class="font-extrabold text-purple-600 text-xs">Open Journal QA</span>
+                    </div>
+                    <span class="text-purple-600 font-black text-sm group-hover:translate-x-1 transition">➜</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🏆 Staff Output Leaderboard & Best Scanners Section -->
+        <section class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 mb-8 shadow-sm relative overflow-hidden border-t-4 border-t-amber-500">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl font-bold border border-amber-200 shadow-inner flex-shrink-0">
+                        🏆
+                    </div>
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black uppercase tracking-wider mb-1">
+                            <span>🏅 Top Performer Ranking</span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                            <span>Staff Output Leaderboard &amp; Best Scanners</span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Identifies the best scanner and highest output operator across all warehouse stations (Book &amp; Journal Inventory, Reboxing).</p>
+                    </div>
+                </div>
+
+                <!-- Leaderboard Controls: Station & Direction Toggles -->
+                <div class="flex items-center gap-2 flex-wrap self-start lg:self-center">
+                    <!-- Station Filter -->
+                    <select id="dashLeaderboardStationSelect" onchange="switchDashboardLeaderboardStation(this.value)" class="h-9 px-3 text-xs font-bold rounded-xl border border-slate-200 bg-white text-slate-800 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 cursor-pointer shadow-xs">
+                        <option value="all">🌐 All Stations (Combined Output)</option>
+                        <option value="book_inv">📦 Book Inventory</option>
+                        <option value="journal_inv">📰 Journal Inventory</option>
+                        <option value="book_rebox">🔄 Book Reboxing</option>
+                        <option value="journal_rebox">📰 Journal Reboxing</option>
+                    </select>
+
+                    <!-- Timeframe Quick Toggle -->
+                    <div class="inline-flex p-1 bg-slate-100 rounded-2xl border border-slate-200/80">
+                        <button type="button" id="dashLeaderboardBtnToday" onclick="setDashboardTimeAdjustmentPreset('today')" class="px-3.5 py-1.5 rounded-xl text-xs font-black transition active:scale-95 bg-white text-amber-700 shadow-sm flex items-center gap-1.5">
+                            <span>📅</span> Today
+                        </button>
+                        <button type="button" id="dashLeaderboardBtnAllTime" onclick="setDashboardTimeAdjustmentPreset('all_time')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition active:scale-95 flex items-center gap-1.5">
+                            <span>⭐</span> All-Time
+                        </button>
+                    </div>
+
+                    <!-- Output Direction Toggle: High to Low (Fastest) vs Low to High (Slowest) -->
+                    <div class="inline-flex p-1 bg-slate-100 rounded-2xl border border-slate-200/80">
+                        <button type="button" id="dashLeaderboardBtnSortDesc" onclick="switchDashboardLeaderboardSort('desc')" class="px-3 py-1.5 rounded-xl text-xs font-black transition active:scale-95 bg-white text-amber-700 shadow-sm flex items-center gap-1" title="Sort High to Low (Fastest First)">
+                            <span>⬇️</span> High ➔ Low (Fastest)
+                        </button>
+                        <button type="button" id="dashLeaderboardBtnSortAsc" onclick="switchDashboardLeaderboardSort('asc')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition active:scale-95 flex items-center gap-1" title="Sort Low to High (Slowest First)">
+                            <span>⬆️</span> Low ➔ High (Slowest)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Time Adjustment & Shift Filter Panel -->
+            <div class="mt-5 p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col gap-3.5" id="dashLeaderboardTimeAdjustmentPanel">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2 text-xs font-extrabold text-slate-900">
+                        <span class="text-sm">⏱️</span>
+                        <span>Time &amp; Shift Adjustment</span>
+                        <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">Filter by Exact Starting &amp; Ending Time</span>
+                    </div>
+                    <span id="dashActiveTimeWindowPill" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">📅 Showing Today's Output</span>
+                </div>
+
+                <!-- Shift & Period Presets -->
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider mr-1">Presets:</span>
+                    <button type="button" class="dash-time-preset-btn active" data-preset="today" onclick="setDashboardTimeAdjustmentPreset('today')">📅 Today</button>
+                    <button type="button" class="dash-time-preset-btn" data-preset="yesterday" onclick="setDashboardTimeAdjustmentPreset('yesterday')">📆 Yesterday</button>
+                    <button type="button" class="dash-time-preset-btn" data-preset="shift_6am_3pm" onclick="setDashboardTimeAdjustmentPreset('shift_6am_3pm')">🌅 6am - 3pm</button>
+                    <button type="button" class="dash-time-preset-btn" data-preset="shift_2pm_11pm" onclick="setDashboardTimeAdjustmentPreset('shift_2pm_11pm')">☀️ 2pm - 11pm</button>
+                    <button type="button" class="dash-time-preset-btn" data-preset="first_shift" onclick="setDashboardTimeAdjustmentPreset('first_shift')">🌅 1st Shift (6am - 6pm)</button>
+                    <button type="button" class="dash-time-preset-btn" data-preset="second_shift" onclick="setDashboardTimeAdjustmentPreset('second_shift')">🌙 2nd Shift (6pm - 6am)</button>
+                    <button type="button" class="dash-time-preset-btn" data-preset="week" onclick="setDashboardTimeAdjustmentPreset('week')">🗓️ Last 7 Days</button>
+                    <button type="button" class="dash-time-preset-btn" data-preset="all_time" onclick="setDashboardTimeAdjustmentPreset('all_time')">⭐ All-Time (Lifetime)</button>
+                </div>
+
+                <!-- Custom Starting & Ending Date-Time Filter -->
+                <div class="flex items-center gap-3 flex-wrap p-3 rounded-xl bg-white border border-dashed border-slate-200">
+                    <div class="flex items-center gap-2">
+                        <label for="dashTimeFilterStart" class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Starting Date &amp; Time:</label>
+                        <input type="datetime-local" id="dashTimeFilterStart" onchange="onDashCustomDateTimeInputChange()" class="h-8 px-2.5 text-xs font-medium border border-slate-200 rounded-lg bg-slate-50 text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="dashTimeFilterEnd" class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Ending Date &amp; Time:</label>
+                        <input type="datetime-local" id="dashTimeFilterEnd" onchange="onDashCustomDateTimeInputChange()" class="h-8 px-2.5 text-xs font-medium border border-slate-200 rounded-lg bg-slate-50 text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
+                    <button type="button" onclick="applyDashCustomTimeRange()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition shadow-xs flex items-center gap-1 cursor-pointer">
+                        <span>⚡ Apply Time Range</span>
+                    </button>
+                    <button type="button" onclick="resetDashTimeAdjustment()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition border border-slate-200 flex items-center gap-1 cursor-pointer" title="Reset back to Today">
+                        <span>🔄 Reset to Today</span>
+                    </button>
+                </div>
+
+                <!-- Period Summary Notification Banner -->
+                <div id="dashTimeAdjustmentSummaryBanner" class="flex items-center justify-between flex-wrap gap-2 p-2.5 px-3.5 bg-blue-50 border border-blue-200 rounded-xl text-xs font-medium text-blue-900" style="display:none;">
+                    <div id="dashTimeSummaryText">Active Time Window: <strong>Today</strong></div>
+                    <div id="dashTimeSummaryCounts" class="font-bold">Total Output: <strong>0</strong> scans</div>
+                </div>
+            </div>
+
+            <!-- Dynamic Leaderboard Content Container -->
+            <div id="dashboardLeaderboardContainer" class="mt-6">
+                <div class="text-center py-8 text-slate-400 font-semibold text-sm">
+                    <div class="inline-block animate-spin text-xl mb-1">⏳</div>
+                    <div>Loading staff output leaderboard...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Books Pipeline & Status of All Books -->
+        <section class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 mb-8 shadow-sm">
+            <!-- Header with Pipeline Title & Tab Switcher -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-black uppercase tracking-wider mb-2">
+                        <span>📊 Live Warehouse Pipeline</span>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
+                        <span>📚</span> Books Pipeline & Status of All Books
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Real-time status tracking and pipeline distribution across Inventory receiving and Reboxing workflows.</p>
+                </div>
+
+                <!-- Pipeline View Selector Tabs -->
+                <div class="inline-flex p-1 bg-slate-100 rounded-2xl border border-slate-200/80 self-start lg:self-center">
+                    <button type="button" id="pipelineTabBtnAll" onclick="switchPipelineTab('all')" class="px-4 py-2 rounded-xl text-xs font-black transition active:scale-95 bg-white text-blue-600 shadow-sm">
+                        <span>📊 Combined Overview</span>
+                    </button>
+                    <button type="button" id="pipelineTabBtnInv" onclick="switchPipelineTab('inventory')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition active:scale-95">
+                        <span>📦 Inventory Pipeline</span>
+                    </button>
+                    <button type="button" id="pipelineTabBtnRb" onclick="switchPipelineTab('reboxing')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition active:scale-95">
+                        <span>🔄 Reboxing Pipeline</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pipeline KPI Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 my-6">
+                <!-- Total -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-slate-500" id="pipelineTotalLabel">Total Books</span>
+                        <span class="text-base">📚</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-black text-slate-900" id="pipeCountTotal">...</div>
+                        <span class="text-[10px] text-slate-400 font-semibold mt-0.5 block" id="pipeSubTotal">Across all batches</span>
+                    </div>
+                </div>
+
+                <!-- Processable / Verified -->
+                <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-emerald-700" id="pipelineProcessableLabel">Processable</span>
+                        <span class="text-base">🟢</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-black text-emerald-700" id="pipeCountProcessable">...</div>
+                        <span class="text-[10px] text-emerald-600 font-bold mt-0.5 block" id="pipeSubProcessable">Scanned & Verified</span>
+                    </div>
+                </div>
+
+                <!-- Pending -->
+                <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-amber-700" id="pipelinePendingLabel">Pending</span>
+                        <span class="text-base">⏳</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-black text-amber-700" id="pipeCountPending">...</div>
+                        <span class="text-[10px] text-amber-600 font-bold mt-0.5 block" id="pipeSubPending">Awaiting Scan</span>
+                    </div>
+                </div>
+
+                <!-- Issues / Flagged -->
+                <div class="bg-rose-50/70 border border-rose-200/80 rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-rose-700" id="pipelineIssuesLabel">Issues & Flagged</span>
+                        <span class="text-base">⚠️</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-black text-rose-700" id="pipeCountIssues">...</div>
+                        <span class="text-[10px] text-rose-600 font-bold mt-0.5 block" id="pipeSubIssues">Rejects / Hold / Missing</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multi-Segment Visual Pipeline Progress Bar -->
+            <div class="bg-slate-50 border border-slate-200/70 rounded-2xl p-4 sm:p-5 mb-8">
+                <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-2.5">
+                    <span>Pipeline Distribution Ratio</span>
+                    <span id="pipelineProgressPercentText">Calculating...</span>
+                </div>
+                
+                <div class="w-full h-3.5 bg-slate-200/80 rounded-full overflow-hidden flex shadow-inner">
+                    <div id="barProcessable" style="width: 0%" class="bg-emerald-500 transition-all duration-500" title="Processable"></div>
+                    <div id="barPending" style="width: 0%" class="bg-amber-400 transition-all duration-500" title="Pending"></div>
+                    <div id="barIssues" style="width: 0%" class="bg-rose-500 transition-all duration-500" title="Issues"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-2 mt-3.5 text-xs">
+                    <div class="flex items-center gap-2 cursor-pointer hover:opacity-80 transition" onclick="quickFilterStatus('processable')">
+                        <span class="w-3 h-3 rounded-md bg-emerald-500"></span>
+                        <span class="font-bold text-slate-700">Processable: <span id="legProcessable">0%</span></span>
+                    </div>
+                    <div class="flex items-center gap-2 cursor-pointer hover:opacity-80 transition" onclick="quickFilterStatus('pending')">
+                        <span class="w-3 h-3 rounded-md bg-amber-400"></span>
+                        <span class="font-bold text-slate-700">Pending: <span id="legPending">0%</span></span>
+                    </div>
+                    <div class="flex items-center gap-2 cursor-pointer hover:opacity-80 transition" onclick="quickFilterStatus('issues')">
+                        <span class="w-3 h-3 rounded-md bg-rose-500"></span>
+                        <span class="font-bold text-slate-700">Issues: <span id="legIssues">0%</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status of All Books (Live Explorer & Filterable Table) -->
+            <div class="border-t border-slate-100 pt-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <h4 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
+                            <span>📖</span> Status of All Books
+                        </h4>
+                        <p class="text-xs text-slate-500 mt-0.5">Explore, search, and verify individual book statuses across the warehouse in real time.</p>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-xs font-bold text-slate-600 bg-slate-100 px-3.5 py-1.5 rounded-xl border border-slate-200 self-start md:self-auto">
+                        <span>Showing <strong id="booksTableCounter" class="text-blue-600">0</strong> matching book(s)</span>
+                    </div>
+                </div>
+
+                <!-- Search & Filters Toolbar -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
+                    <!-- Search Input -->
+                    <div class="relative lg:col-span-2">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔎</span>
+                        <input type="text" id="booksSearchInput" oninput="onBooksSearchInput()" placeholder="Search title, ISBN, barcode, box, or operator..." class="w-full h-10 pl-10 pr-3.5 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                    </div>
+
+                    <!-- Status Filter Dropdown -->
+                    <div>
+                        <select id="booksStatusFilter" onchange="onBooksFilterChange()" class="w-full h-10 px-3 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                            <option value="all">All Statuses (Show All)</option>
+                            <option value="processable">🟢 Processable / Scanned</option>
+                            <option value="pending">⏳ Pending / Unscanned</option>
+                            <option value="issues">⚠️ Issues / Rejects / Missing</option>
+                        </select>
+                    </div>
+
+                    <!-- Project Filter Dropdown -->
+                    <div>
+                        <select id="booksProjectFilter" onchange="onBooksProjectFilterChange()" class="w-full h-10 px-3 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                            <option value="all">All Projects</option>
+                        </select>
+                    </div>
+
+                    <!-- Lot Filter Dropdown -->
+                    <div>
+                        <select id="booksLotFilter" onchange="onBooksFilterChange()" class="w-full h-10 px-3 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                            <option value="all">All Lots</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Books Table -->
+                <div class="overflow-x-auto border border-slate-200 rounded-2xl bg-white shadow-sm">
+                    <table class="w-full text-left text-xs text-slate-700">
+                        <thead class="bg-slate-50/90 text-[10px] font-black uppercase text-slate-500 tracking-wider border-b border-slate-200 select-none">
+                            <tr>
+                                <th class="py-3 px-3.5 text-center w-12">#</th>
+                                <th class="py-3 px-3.5">ISBN / Barcode</th>
+                                <th class="py-3 px-3.5">Book Title</th>
+                                <th class="py-3 px-3.5">Station</th>
+                                <th class="py-3 px-3.5">Project & Lot</th>
+                                <th class="py-3 px-3.5">Box #</th>
+                                <th class="py-3 px-3.5">Current Status</th>
+                                <th class="py-3 px-3.5">Operator</th>
+                            </tr>
+                        </thead>
+                        <tbody id="booksTableBody" class="divide-y divide-slate-100">
+                            <tr>
+                                <td colspan="8" class="text-center py-10 text-slate-400 font-semibold">
+                                    <div class="inline-block animate-spin text-xl mb-2">⏳</div>
+                                    <div>Loading warehouse books pipeline data...</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Footer -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4 pt-2">
+                    <span id="booksPaginationText" class="text-xs text-slate-500 font-semibold">
+                        Showing page 1
+                    </span>
+
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="booksPrevBtn" onclick="changeBooksPage(-1)" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 rounded-xl text-xs font-bold transition">
+                            ← Previous
+                        </button>
+                        <span id="booksPageNumPill" class="text-xs font-black text-slate-700 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+                            Page 1
+                        </span>
+                        <button type="button" id="booksNextBtn" onclick="changeBooksPage(1)" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 rounded-xl text-xs font-bold transition">
+                            Next →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-6 text-slate-400 text-xs border-t border-slate-200 bg-white">
+        Sheeshables Operations Management &copy; 2026 — All rights reserved.
+    </footer>
+
+    <!-- Script Connector -->
+    <script src="js/dashboard.js?v=20261125-v5"></script>
+    <script src="js/chat.js?v=20261127-fixreply"></script>
+</body>
+</html>

@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reboxing Station — iSheShables WMS</title>
+    <link rel="icon" type="image/png" href="images/logo-icon.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Supabase Clients -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js?v=20261125-v5"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/reboxing.css?v=20261125-v11">
+    <link rel="stylesheet" href="css/wms-theme.css?v=20261125-v11">
+    <link rel="stylesheet" href="css/camera-scanner.css">
+    <link rel="stylesheet" href="css/chat.css?v=20261126-reactions">
+    <script src="js/theme.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- =========================================================
+         TOP NAVIGATION HEADER
+         ========================================================= -->
+    <header class="wms-global-header" style="position:sticky;">
+        <!-- Left: Brand Lockup -->
+        <a href="dashboard.html" class="wms-header-brand-wrap" title="Return to Dashboard">
+            <div class="wms-header-logo-badge">
+                <img src="images/logo-icon.png" alt="iSheShables" class="wms-header-logo-img">
+            </div>
+            <div class="wms-header-titles">
+                <div class="wms-header-title-row">
+                    <span class="wms-header-brand-name">iSheShables</span>
+                    <span class="wms-header-badge">Reboxing</span>
+                </div>
+                <span class="wms-header-sub">🔄 Reboxing & Quality Sorting Station</span>
+            </div>
+        </a>
+
+        <!-- Center: Station Quick Navigation Pills -->
+        <nav class="wms-station-nav">
+            <a href="dashboard.html" class="wms-nav-pill" title="Operations Dashboard">
+                <span>🏠</span> <span>Dashboard</span>
+            </a>
+            <a href="inventory.html" class="wms-nav-pill" title="Book Inventory Receiving">
+                <span>📦</span> <span>Book Inventory</span>
+            </a>
+            <a href="journal-inventory.html" class="wms-nav-pill" title="Journal Inventory Receiving">
+                <span>📰</span> <span>Journal Inventory</span>
+            </a>
+            <a href="reboxing.html" class="wms-nav-pill active" title="Book Reboxing Station">
+                <span>📚</span> <span>Book Reboxing</span>
+            </a>
+            <a href="journal-reboxing.html" class="wms-nav-pill" title="Journal Reboxing Station">
+                <span>📰</span> <span>Journal Reboxing</span>
+            </a>
+            <a href="tracking.html" class="wms-nav-pill" title="Item Tracking">
+                <span>🔎</span> <span>Tracking</span>
+            </a>
+            <a href="print-station.html" class="wms-nav-pill" title="Print Station">
+                <span>🖨️</span> <span>Print Station</span>
+            </a>
+        </nav>
+
+        <!-- Right Header Actions & Live Operator Info -->
+        <div class="flex items-center gap-3">
+            <!-- Active Box Category Badge (Shown only when lot is active) -->
+            <button type="button" id="scannerLineHeaderBadge" onclick="openScannerSelectModal()" style="display:none;" class="station-context-tag cursor-pointer hover:opacity-85 transition flex items-center gap-1.5" title="Click to change Category (Where to send box: Ricoh/Canon vs IBML)">
+                <span id="scannerLineHeaderIcon">🖨️</span>
+                <span>Category:</span>
+                <strong id="scannerLineHeaderText">—</strong>
+                <span class="text-[9.5px] opacity-75">✏️</span>
+            </button>
+
+            <!-- Workstation Settings Dropdown Menu -->
+            <div class="relative inline-block text-left" id="headerSettingsWrapper">
+                <button type="button" id="headerSettingsBtn" onclick="toggleHeaderSettings(event)"
+                    class="header-settings-btn" title="Workstation Settings (Theme & Sound)">
+                    <span class="text-sm">⚙️</span>
+                    <span class="hidden sm:inline">Settings</span>
+                </button>
+
+                <!-- Dropdown Menu Panel -->
+                <div id="headerSettingsDropdown" class="header-settings-dropdown hidden" hidden style="display:none;">
+                    <div class="settings-dropdown-header">
+                        <span class="settings-title">⚙️ Station Preferences</span>
+                        <span class="settings-badge">Options</span>
+                    </div>
+
+                    <div class="settings-dropdown-body">
+                        <!-- Theme Toggle Row -->
+                        <div class="settings-item">
+                            <div class="settings-item-info">
+                                <span class="settings-item-title">🌓 Dark Mode</span>
+                                <span class="settings-item-desc">Workstation theme</span>
+                            </div>
+                            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="theme-toggle-header-btn settings-control-btn" title="Toggle Dark / Light Mode">
+                                <span id="themeToggleIcon">🌙</span> <span id="themeToggleText">Dark Mode</span>
+                            </button>
+                        </div>
+
+                        <!-- Scanner Audio Toggle Row -->
+                        <div class="settings-item">
+                            <div class="settings-item-info">
+                                <span class="settings-item-title">🔊 Scanner Sound</span>
+                                <span class="settings-item-desc">Beep on barcode scan</span>
+                            </div>
+                            <button type="button" id="audioBeepToggle" onclick="toggleAudioBeep()" class="beep-toggle-btn active settings-control-btn" title="Toggle scanner audio feedback">
+                                <span>🔊</span> Sound: ON
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Operator Pill -->
+            <div class="flex items-center gap-2.5 bg-white/10 hover:bg-white/15 px-3.5 py-1.5 rounded-full border border-white/20 text-xs font-semibold text-white transition backdrop-blur-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse"></span>
+                <span class="text-indigo-200 text-[11px] font-bold uppercase tracking-wider hidden sm:inline">Operator:</span>
+                <strong id="headerUser" class="text-white font-extrabold tracking-tight">Staff User</strong>
+            </div>
+
+            <!-- Quick Dashboard Shortcut -->
+            <button type="button" onclick="goDashboard()" class="inline-flex items-center gap-1.5 bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700 transition active:scale-95" title="Go to Dashboard">
+                <span>←</span> <span class="hidden sm:inline">Dashboard</span>
+            </button>
+
+            <!-- Logout Button -->
+            <button type="button" onclick="logout()" class="inline-flex items-center gap-1.5 bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow transition border border-rose-400/40" title="Logout">
+                <span>🚪</span> <span class="hidden sm:inline">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Quick Navigation Bar Strip -->
+    <div class="wms-mobile-quickbar">
+        <a href="dashboard.html" class="wms-nav-pill"><span>🏠</span> Dashboard</a>
+        <a href="inventory.html" class="wms-nav-pill"><span>📦</span> Inventory</a>
+        <a href="reboxing.html" class="wms-nav-pill active"><span>📚</span> Book Reboxing</a>
+        <a href="journal-reboxing.html" class="wms-nav-pill"><span>📰</span> Journal Reboxing</a>
+        <a href="tracking.html" class="wms-nav-pill"><span>🔎</span> Tracking</a>
+    </div>
+
+    <!-- =========================================================
+         MAIN WORKSPACE: 3-ZONE TERMINAL LAYOUT
+         ========================================================= -->
+    <main class="flex-1 max-w-[1680px] w-full mx-auto p-4 sm:p-6 lg:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- =====================================================
+                 ZONE 1: SETUP & LOT PIPELINE (Width: 3 Cols)
+                 ===================================================== -->
+            <section class="lg:col-span-3 reboxing-card p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                    <!-- Step Heading -->
+                    <div class="flex items-center gap-2.5 mb-1.5">
+                        <span class="section-step-badge">1</span>
+                        <h2 class="font-extrabold text-slate-900 tracking-wide text-xs uppercase">
+                            Setup & Lot Pipeline
+                        </h2>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium mb-5">
+                        Select active project and lot to load books.
+                    </p>
+
+                    <!-- Project Selection -->
+                    <div class="mb-4">
+                        <label for="projectSelect" class="block text-[11px] font-extrabold text-slate-600 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                            <span>Project</span>
+                            <span class="text-[10px] text-indigo-600 font-bold lowercase">required</span>
+                        </label>
+                        <select id="projectSelect" class="rebox-select">
+                            <option value="">Select Project...</option>
+                        </select>
+                    </div>
+
+                    <!-- Lot Selection -->
+                    <div class="mb-4">
+                        <label for="lotSelect" class="block text-[11px] font-extrabold text-slate-600 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                            <span>Lot Number</span>
+                            <span class="text-[10px] text-indigo-600 font-bold lowercase">required</span>
+                        </label>
+                        <select id="lotSelect" disabled class="rebox-select">
+                            <option value="">Select Lot...</option>
+                        </select>
+                    </div>
+
+                    <!-- Destination Category Selector (Where to send box) -->
+                    <div class="box-category-section mb-5">
+                        <div class="box-category-label">
+                            <span>Category (Send To)</span>
+                            <span class="text-[10px] text-slate-400 font-semibold lowercase">where box goes</span>
+                        </div>
+                        <div class="box-category-grid">
+                            <button type="button" id="catBtnRicoh" onclick="selectBoxCategory('Ricoh/Canon')" class="box-category-btn" title="Send to Ricoh/Canon">
+                                <span>🖨️</span> <span>Ricoh/Canon</span>
+                            </button>
+                            <button type="button" id="catBtnIbml" onclick="selectBoxCategory('IBML')" class="box-category-btn" title="Send to IBML">
+                                <span>⚡</span> <span>IBML</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Current Active Box Hero Card -->
+                    <div class="active-box-hero mb-6">
+                        <div class="active-box-title">
+                            <span>📦</span> Active Rebox Package
+                        </div>
+                        <div id="currentBox" class="active-box-number">
+                            NOT ASSIGNED
+                        </div>
+                        <div class="text-[11px] text-indigo-700/80 font-semibold mt-1">
+                            Books scanned will be grouped into this box.
+                        </div>
+
+                        <!-- Active Box Category Row -->
+                        <div id="activeBoxCategoryRow" class="box-category-active-row mt-2.5 text-left" style="display:none;">
+                            <div class="flex items-center gap-1.5 overflow-hidden">
+                                <span id="activeBoxCategoryIcon" class="text-xs">🖨️</span>
+                                <span class="text-[10.5px] font-bold text-slate-500 uppercase">Category:</span>
+                                <strong id="activeBoxCategoryText" class="text-xs font-black text-slate-800 truncate">—</strong>
+                            </div>
+                            <button type="button" onclick="openScannerSelectModal()" class="text-[10px] font-black text-indigo-700 bg-white border border-indigo-200 rounded-lg px-2 py-0.5 hover:bg-indigo-50 transition cursor-pointer flex-shrink-0">
+                                ✏️ Change
+                            </button>
+                        </div>
+
+                        <!-- Secondary Actions: Print Slips & Safe Reset -->
+                        <div class="carton-secondary-actions" style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;">
+                            <button type="button" id="printActiveBoxBtn" onclick="printCurrentActiveBox('box')" class="btn-carton-print-primary" title="Print Carton Routing Barcode Slip">
+                                <span>📦</span> <span>Box Slip</span>
+                            </button>
+                            <button type="button" id="printActiveSingleSlipBtn" onclick="printCurrentActiveBox('single_slip')" class="btn-carton-print-secondary" style="background:#fffbeb;color:#92400e;border-color:#fde68a;" title="Print Single Book Slip on A5 Paper">
+                                <span>🏷️</span> <span>Single Slip</span>
+                            </button>
+                            <button type="button" id="printActiveBookSlipsBtn" onclick="printCurrentActiveBox('book_slips')" class="btn-carton-print-secondary" title="Print all individual book slips in carton on A5">
+                                <span>📚</span> <span>All Slips</span>
+                            </button>
+                        </div>
+                        <button type="button" id="resetActiveBoxBtn" onclick="confirmResetActiveBox()" disabled class="btn-carton-reset" title="Reset currently active rebox carton">
+                            <span>🔄</span> <span>Reset Active RB Box</span>
+                        </button>
+                    </div>
+
+                    <!-- Pipeline & Search RB Boxes in Lot -->
+                    <div class="pt-4 border-t border-slate-200/80 mb-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="searchRbBoxInput" class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                                <span>🔎</span> Search RB Boxes in Lot
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="loadLotBoxes(true)" class="text-[10.5px] bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 px-2.5 py-0.5 rounded-full font-bold transition cursor-pointer flex items-center gap-1" title="Sync and refresh RB boxes in this lot">
+                                    <span>🔄</span> Sync
+                                </button>
+                                <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold">Audit</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <input id="searchRbBoxInput" type="text" placeholder="Type RB box (e.g. RB-0001)..." disabled
+                                oninput="handleRbBoxSearchInput()" onkeydown="handleRbBoxSearchKeydown(event)"
+                                class="rebox-input text-xs">
+
+                            <select id="rbBoxListSelect" disabled onchange="handleRbBoxSelectChange()"
+                                class="rebox-select text-xs">
+                                <option value="">Select Lot first...</option>
+                            </select>
+
+                            <button id="viewRbBoxBtn" type="button" onclick="openRbBoxLookupModal()" disabled
+                                class="w-full bg-slate-800 hover:bg-slate-900 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                                <span>📋</span> Inspect RB Box Contents
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Back to Dashboard -->
+                <button onclick="goDashboard()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 mt-2">
+                    <span>←</span> Return to Dashboard
+                </button>
+            </section>
+
+            <!-- =====================================================
+                 ZONE 2: SCANNER & CONTROLS TERMINAL (Width: 4 Cols)
+                 ===================================================== -->
+            <section class="lg:col-span-4 reboxing-card p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                    <!-- Step Heading -->
+                    <div class="flex items-center justify-between mb-1.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="section-step-badge">2</span>
+                            <h2 class="font-extrabold text-slate-900 tracking-wide text-xs uppercase">
+                                Barcode Scanner Terminal
+                            </h2>
+                        </div>
+                        <button type="button" id="scannerQuickBeepBtn" onclick="toggleAudioBeep()" class="scanner-quick-beep-btn" title="Toggle scanner audio feedback">
+                            <span>🔊</span> <span>Sound: ON</span>
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium mb-5">
+                        Scan physical books to place into current box package.
+                    </p>
+
+                    <!-- Scanner Terminal Barcode Box -->
+                    <div class="scanner-terminal-box mb-2">
+                        <input id="isbnInput" type="text" placeholder="Scan or type ISBN..." autocomplete="off" disabled
+                            onkeydown="handleISBNKeydown(event)">
+                        <div class="scanner-beam-line"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 px-1 mb-4 font-semibold">
+                        <span>Physical Barcode Reader Ready</span>
+                        <span>Press <kbd class="bg-slate-100 border border-slate-300 px-1.5 py-0.5 rounded text-slate-700 font-mono">Enter</kbd></span>
+                    </div>
+
+                    <!-- Mobile Camera Barcode Scanner Trigger -->
+                    <button type="button" id="openCameraBtn" onclick="openCameraScanner()" disabled
+                        class="camera-scan-trigger-btn">
+                        <span>📷</span> <span>Scan with Mobile Camera</span>
+                    </button>
+
+                    <!-- Live Scanned Counter Hero Card -->
+                    <div class="scanned-counter-hero mb-6">
+                        <div>
+                            <span class="block text-[10.5px] font-extrabold tracking-wider text-slate-400 uppercase mb-0.5">
+                                Current Box Scans
+                            </span>
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                                Pending Assignment
+                            </span>
+                        </div>
+                        <div class="text-right">
+                            <span id="scannedCount" class="scanned-counter-num">0</span>
+                            <span class="block text-[10px] font-bold text-indigo-600 uppercase tracking-wider">Books</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="space-y-3">
+                        <button id="assignBoxBtn" onclick="assignBox()" disabled
+                            class="w-full btn-assign-box disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed disabled:shadow-none font-extrabold py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2.5 text-sm">
+                            <span class="text-base">📦</span>
+                            <span>Assign Box No. & Close</span>
+                        </button>
+
+                        <button id="nextBoxBtn" onclick="startNextBox()" disabled
+                            class="w-full btn-next-box disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed disabled:shadow-none font-extrabold py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2.5 text-sm">
+                            <span class="text-base">➜</span>
+                            <span>Start Next Box</span>
+                        </button>
+                    </div>
+
+                    <!-- Live Status Alert Box -->
+                    <div id="message" class="mt-4 p-3 rounded-xl text-xs font-bold transition hidden"></div>
+                </div>
+
+                <!-- Ergonomic Instructions Note -->
+                <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
+                    <span>💡 Tip: Click <b>Flag Issue</b> to mark damaged or mismatch books.</span>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 ZONE 3: LIVE BOX CONTENTS & AUDIT (Width: 5 Cols)
+                 ===================================================== -->
+            <section class="lg:col-span-5 reboxing-card p-5 sm:p-6 flex flex-col h-[670px]">
+                <div class="flex items-center justify-between mb-1.5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="section-step-badge">3</span>
+                        <h2 class="font-extrabold text-slate-900 tracking-wide text-xs uppercase">
+                            Box Contents Feed
+                        </h2>
+                    </div>
+
+                    <!-- Status Summary Pills -->
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                            Total: <strong id="boxTotalPill" class="text-slate-800">0</strong>
+                        </span>
+                        <span id="boxIssuesPill" style="display:none;" class="text-[10px] font-bold text-rose-700 bg-rose-100 border border-rose-200 px-2 py-0.5 rounded-full">
+                            🚩 Issues: <strong class="ml-0.5">0</strong>
+                        </span>
+                        <button type="button" onclick="extractCurrentBoxFeedIsbns()" class="text-[10.5px] font-extrabold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-0.5 rounded-full cursor-pointer transition flex items-center gap-1" title="Shortcut (Alt+E): Extract all ISBNs in this active box">
+                            <span>⚡</span> Extract ISBN <kbd class="font-mono text-[9px] bg-indigo-200/60 px-1 rounded">Alt+E</kbd>
+                        </button>
+                        <span class="text-[10.5px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-full">
+                            Newest First
+                        </span>
+                    </div>
+                </div>
+
+                <p class="text-xs text-slate-500 font-medium mb-3">
+                    Audit log of books currently scanned into this active package.
+                </p>
+
+                <!-- Books List Container (Populated by renderBooks in js/reboxing.js) -->
+                <div id="booksContainer" class="flex-1 overflow-y-auto custom-scrollbar pr-1.5 space-y-2.5">
+                    <div class="empty-state">
+                        <div class="empty-icon">📚</div>
+                        <h3>No Books Scanned Yet</h3>
+                        <p>Select your project and lot on the left to activate the barcode scanner.</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- =========================================================
+         ISSUE / MISMATCH MODAL DIALOG
+         ========================================================= -->
+    <div id="issueModal" class="modal-overlay" onclick="closeIssueModal(event)">
+        <div class="modal-dialog-card max-w-lg w-full p-6 sm:p-7 shadow-2xl relative" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg">
+                        🚩
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-base">Flag Book Issue / Mismatch</h3>
+                        <p class="text-xs text-slate-400 font-semibold">Record physical book discrepancies</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeIssueModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-sm transition">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Scanned Book Info Pill -->
+            <div id="issueBookInfo" class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-xs font-bold text-indigo-900 mb-5">
+                —
+            </div>
+
+            <!-- Form Fields -->
+            <div class="space-y-4">
+                <div>
+                    <label for="issueType" class="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">
+                        Issue Type <span class="text-rose-500">*</span>
+                    </label>
+                    <select id="issueType" class="rebox-select">
+                        <option value="">Select Issue Type...</option>
+                        <option value="Reject">Reject</option>
+                        <option value="Hold - Volume Not Complete">Hold - Volume Not Complete</option>
+                        <option value="Damaged">Damaged</option>
+                        <option value="Mismatch">Mismatch</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="physicalTitleInput" class="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">
+                            Physical Title
+                        </label>
+                        <input id="physicalTitleInput" type="text" placeholder="Actual title on book..." class="rebox-input text-xs">
+                    </div>
+                    <div>
+                        <label for="physicalAuthorInput" class="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">
+                            Physical Author
+                        </label>
+                        <input id="physicalAuthorInput" type="text" placeholder="Actual author..." class="rebox-input text-xs">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="issueReason" class="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">
+                        Issue Reason
+                    </label>
+                    <input id="issueReason" type="text" placeholder="Short reason summary..." class="rebox-input text-xs">
+                </div>
+
+                <div>
+                    <label for="issueRemarks" class="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">
+                        Remarks & Additional Details
+                    </label>
+                    <textarea id="issueRemarks" placeholder="Add extra inspection notes here..." class="rebox-input text-xs h-20 resize-none"></textarea>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 mt-6 pt-4 border-t border-slate-100">
+                <button type="button" onclick="closeIssueModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 rounded-xl transition">
+                    Cancel
+                </button>
+                <button type="button" onclick="saveIssue()" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs py-3 rounded-xl shadow-lg shadow-amber-600/25 transition">
+                    Save Issue Record
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         RB BOX LOOKUP MODAL DIALOG
+         ========================================================= -->
+    <div id="rbBoxLookupModal" class="modal-overlay" onclick="closeRbBoxLookupModal(event)">
+        <div class="modal-dialog-card max-w-2xl w-full p-6 sm:p-7 shadow-2xl max-h-[88vh] flex flex-col relative" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-2xl">
+                        📦
+                    </div>
+                    <div>
+                        <h3 id="lookupModalTitle" class="font-extrabold text-slate-900 text-lg">RB Box Inspection</h3>
+                        <p id="lookupModalSubtitle" class="text-xs text-slate-400 font-semibold">Project / Lot</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRbBoxLookupModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-sm transition">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="grid grid-cols-3 gap-3 mb-4">
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Total Books</span>
+                    <strong id="lookupModalTotal" class="block text-xl font-black text-slate-800 font-mono">0</strong>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3 text-center">
+                    <span class="text-[10px] font-extrabold text-emerald-600 uppercase tracking-wider">Processable</span>
+                    <strong id="lookupModalProcessable" class="block text-xl font-black text-emerald-700 font-mono">0</strong>
+                </div>
+                <div class="bg-rose-50 border border-rose-100 rounded-2xl p-3 text-center">
+                    <span class="text-[10px] font-extrabold text-rose-600 uppercase tracking-wider">Issues / Flags</span>
+                    <strong id="lookupModalIssues" class="block text-xl font-black text-rose-700 font-mono">0</strong>
+                </div>
+            </div>
+
+            <!-- Meta details -->
+            <div id="lookupModalMeta" class="text-xs text-slate-600 mb-3 bg-slate-50 border border-slate-200/80 p-3 rounded-xl flex justify-between font-semibold">
+                <span>Scanned by: <b id="lookupModalScanner" class="text-slate-900 font-bold">—</b></span>
+                <span>Date: <b id="lookupModalDate" class="text-slate-900 font-bold">—</b></span>
+            </div>
+
+            <!-- Books Table -->
+            <div class="flex-1 overflow-y-auto custom-scrollbar border border-slate-200 rounded-2xl bg-white">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead class="bg-slate-50 sticky top-0 border-b border-slate-200">
+                        <tr>
+                            <th class="p-3 text-slate-500 font-extrabold uppercase text-[10px]">#</th>
+                            <th class="p-3 text-slate-500 font-extrabold uppercase text-[10px]">ISBN</th>
+                            <th class="p-3 text-slate-500 font-extrabold uppercase text-[10px]">Title</th>
+                            <th class="p-3 text-slate-500 font-extrabold uppercase text-[10px] text-center">Qty / Part</th>
+                            <th class="p-3 text-slate-500 font-extrabold uppercase text-[10px]">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lookupModalTableBody" class="divide-y divide-slate-100">
+                        <!-- rows rendered dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="printCurrentLookupBox('box')" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="Print Carton Routing Barcode Slip">
+                        <span>📦</span> <span>Box Slip</span>
+                    </button>
+                    <button type="button" onclick="printCurrentLookupBox('single_slip')" class="px-3 py-2 bg-amber-100 hover:bg-amber-200 border border-amber-300 active:scale-95 text-amber-900 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="Print Single Book Slip on A5 Paper">
+                        <span>🏷️</span> <span>Single Slip (A5)</span>
+                    </button>
+                    <button type="button" onclick="printCurrentLookupBox('book_slips')" class="px-3 py-2 bg-indigo-950 hover:bg-indigo-900 border border-indigo-700 active:scale-95 text-indigo-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="Print All Book Slips on A5 Paper">
+                        <span>📚</span> <span>All Slips (A5)</span>
+                    </button>
+                    <button type="button" onclick="extractCurrentLookupIsbns()" class="px-3.5 py-2.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer" title="Extract and copy all ISBNs in this RB box">
+                        <span>⚡</span> <span>Extract All ISBN</span>
+                    </button>
+                </div>
+                <button type="button" onclick="closeRbBoxLookupModal()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer">
+                    Close Inspection
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         EXTRACT ALL ISBN SHORTCUT MODAL
+         ========================================================= -->
+    <div id="extractIsbnModal" class="modal-overlay" onclick="closeExtractIsbnModal(event)" style="display:none; z-index:99999;">
+        <div class="modal-dialog-card max-w-md w-full p-6 shadow-2xl relative" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg">
+                        ⚡
+                    </div>
+                    <div>
+                        <h3 id="extractIsbnModalTitle" class="font-extrabold text-slate-900 text-base">Extract All ISBN</h3>
+                        <p id="extractIsbnModalSubtitle" class="text-xs text-slate-400 font-semibold">Clean single-column list (ready for Excel)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeExtractIsbnModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-sm transition">✕</button>
+            </div>
+
+            <div class="mb-2 flex items-center justify-between text-xs font-bold text-slate-600">
+                <span>Output (<strong id="extractIsbnCount" class="text-blue-600">0</strong> ISBNs)</span>
+                <span class="text-slate-400 font-medium">1 ISBN per line</span>
+            </div>
+
+            <textarea id="extractedIsbnTextarea" readonly onclick="this.select()" class="w-full h-56 font-mono font-bold text-xs p-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-blue-500 transition resize-y"></textarea>
+
+            <div id="extractIsbnCopyFeedback" style="display:none;" class="mt-2 p-2 bg-emerald-50 border border-emerald-200 rounded-lg text-xs font-bold text-emerald-800 text-center">
+                ✅ Copied to clipboard! Ready to paste into Excel.
+            </div>
+
+            <div class="flex items-center gap-2 mt-4">
+                <button type="button" id="btnCopyExtractedIsbn" onclick="copyExtractedIsbnTextarea()" class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-1.5">
+                    <span id="btnCopyIcon">📋</span> <span id="btnCopyText">Copy All to Clipboard</span>
+                </button>
+                <button type="button" onclick="downloadExtractedIsbnTxt()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition">
+                    .TXT
+                </button>
+                <button type="button" onclick="downloadExtractedIsbnCsv()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition">
+                    .CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MULTI-PART / QUANTITY VERIFICATION MODAL DIALOG
+         ========================================================= -->
+    <div id="multiPartModal" class="modal-overlay" onclick="closeMultiPartModal(false)">
+        <div class="modal-dialog-card max-w-md w-full p-6 sm:p-7 shadow-2xl relative" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-100 border border-amber-200 text-amber-600 flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                        📚
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-black text-slate-900 text-base">Multi-Part Book Set</h3>
+                            <span id="multiPartCountBadge" class="bg-amber-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">2 Parts</span>
+                        </div>
+                        <p class="text-xs text-slate-400 font-semibold">Volume &amp; Set Completion Check</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeMultiPartModal(false)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-sm transition">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Book Information Pill -->
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 mb-4 space-y-1.5 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400 font-extrabold text-[10px] uppercase tracking-wider">ISBN</span>
+                    <span id="multiPartIsbn" class="font-mono font-black text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-md">—</span>
+                </div>
+                <div class="text-slate-800 font-bold line-clamp-2" id="multiPartTitle">
+                    —
+                </div>
+                <div class="text-[11px] text-slate-500 font-semibold flex items-center justify-between pt-1 border-t border-slate-200/60">
+                    <span>Project: <strong id="multiPartProject" class="text-slate-700 font-black">—</strong></span>
+                    <span>Lot: <strong id="multiPartLot" class="text-slate-700 font-black">—</strong></span>
+                </div>
+            </div>
+
+            <!-- Notification & Question Prompt -->
+            <div class="p-4 rounded-2xl bg-amber-50/90 border-2 border-amber-300 text-amber-950 mb-5 text-center space-y-1.5 shadow-xs">
+                <div class="text-[10px] font-black uppercase tracking-wider text-amber-800">
+                    ⚠️ Multi-Volume Notification
+                </div>
+                <div class="text-sm font-black text-slate-900 leading-snug">
+                    This book is <span id="multiPartQtyNumber" class="text-amber-700 font-black text-base underline decoration-2">2</span> parts / volumes.
+                </div>
+                <p class="text-xs font-bold text-amber-900 mt-1">
+                    Did we receive the <span class="underline font-black">COMPLETE</span> books (<span id="multiPartQtyNumber2">2</span> parts)?
+                </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="space-y-2.5">
+                <button
+                    type="button"
+                    id="multiPartYesBtn"
+                    onclick="confirmMultiPartComplete(true)"
+                    class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black py-3.5 px-4 rounded-xl shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2 text-sm"
+                >
+                    <span>✅</span> <span>Yes, Received Complete Books (<span id="multiPartYesCount">2</span> Parts)</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="multiPartNoBtn"
+                    onclick="confirmMultiPartComplete(false)"
+                    class="w-full bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold py-3 px-4 rounded-xl border border-slate-200 transition flex items-center justify-center gap-2 text-xs"
+                >
+                    <span>❌</span> <span>No, Incomplete — Ignore &amp; Cancel</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="multiPartHoldBtn"
+                    onclick="flagIncompleteMultiPart()"
+                    class="w-full text-center text-[11px] font-bold text-amber-700 hover:text-amber-900 hover:underline py-1"
+                >
+                    🚩 Or click here to flag as "Hold - Volume Not Complete"
+                </button>
+            </div>
+
+            <!-- Keyboard Hint -->
+            <div class="mt-4 pt-3 border-t border-slate-100 text-[10.5px] text-slate-400 font-semibold flex items-center justify-between">
+                <span>Press <kbd class="bg-slate-100 border border-slate-300 px-1.5 py-0.5 rounded text-slate-700 font-mono">Enter</kbd> for Yes</span>
+                <span>Press <kbd class="bg-slate-100 border border-slate-300 px-1.5 py-0.5 rounded text-slate-700 font-mono">Esc</kbd> for No</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         BOX CATEGORY SELECTION MODAL (Ricoh/Canon vs IBML)
+         ========================================================= -->
+    <div id="scannerSelectModalOverlay" class="scanner-modal-backdrop" onclick="closeScannerSelectModal(event)">
+        <div class="scanner-modal-box" onclick="event.stopPropagation()">
+            <div class="p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-xl backdrop-blur-sm">
+                        📦
+                    </div>
+                    <div>
+                        <h2 class="text-base font-black text-white tracking-wide">Select Box Category (Send To)</h2>
+                        <p class="text-xs text-indigo-200 font-medium">Where will you send this box?</p>
+                    </div>
+                </div>
+                <button type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold text-sm transition cursor-pointer" onclick="closeScannerSelectModal(null)" title="Close">✕</button>
+            </div>
+
+            <div class="p-6">
+                <p class="text-xs sm:text-sm text-slate-600 font-semibold mb-4 text-center">
+                    Where will you send this box? Choose category:
+                </p>
+
+                <div class="grid grid-cols-2 gap-3.5">
+                    <!-- Option 1: Ricoh/Canon -->
+                    <button type="button" id="scannerCardRicoh" onclick="selectScannerHardware('Ricoh/Canon')" class="scanner-choice-card">
+                        <span class="absolute top-2 right-2.5 text-[9.5px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2 py-0.5 uppercase">Category 1</span>
+                        <div class="text-4xl mb-2.5">🖨️</div>
+                        <div class="text-sm sm:text-base font-black text-slate-900 mb-1">Ricoh / Canon</div>
+                        <div class="text-[11px] text-slate-500 font-semibold leading-tight">Send box to Ricoh / Canon line</div>
+                        <div class="mt-3 text-[11px] font-extrabold text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-lg py-1 px-2.5 w-full">
+                            Select [1]
+                        </div>
+                    </button>
+
+                    <!-- Option 2: IBML -->
+                    <button type="button" id="scannerCardIbml" onclick="selectScannerHardware('IBML')" class="scanner-choice-card">
+                        <span class="absolute top-2 right-2.5 text-[9.5px] font-extrabold bg-purple-50 text-purple-700 border border-purple-200 rounded-full px-2 py-0.5 uppercase">Category 2</span>
+                        <div class="text-4xl mb-2.5">⚡</div>
+                        <div class="text-sm sm:text-base font-black text-slate-900 mb-1">IBML</div>
+                        <div class="text-[11px] text-slate-500 font-semibold leading-tight">Send box to IBML line</div>
+                        <div class="mt-3 text-[11px] font-extrabold text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-lg py-1 px-2.5 w-full">
+                            Select [2]
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs">
+                <span class="text-slate-500 font-semibold">⌨️ Tip: Press <strong>1</strong> (Ricoh/Canon) or <strong>2</strong> (IBML)</span>
+                <button type="button" onclick="closeScannerSelectModal(null)" class="text-slate-500 hover:text-slate-800 font-bold cursor-pointer">Skip</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Connectors -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="js/camera-scanner.js"></script>
+    <script src="js/reboxing.js?v=20261215-first-scan-print"></script>
+    <script src="js/chat.js?v=20261127-fixreply"></script>
+    <script>
+        // Global Keyboard Ergonomics: Escape closes modals, barcode typing autofocuses scanner input
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                const issueModal = document.getElementById("issueModal");
+                if (issueModal && issueModal.classList.contains("show")) {
+                    closeIssueModal();
+                }
+                const lookupModal = document.getElementById("rbBoxLookupModal");
+                if (lookupModal && lookupModal.classList.contains("show")) {
+                    closeRbBoxLookupModal();
+                }
+                const multiPartModal = document.getElementById("multiPartModal");
+                if (multiPartModal && multiPartModal.classList.contains("show")) {
+                    closeMultiPartModal(false);
+                }
+                setTimeout(() => { document.getElementById("isbnInput")?.focus(); }, 50);
+                return;
+            }
+
+            // Hands-Free Scanner Auto-Focus: Any barcode gun or operator typing outside form inputs refocuses scanner
+            const active = document.activeElement;
+            const isInput = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT");
+            const modalOpen = document.querySelector(".modal-backdrop.active, .modal-backdrop.show, #scannerSelectModalOverlay.show, .modal-overlay.show, #issueModal.show, #rbBoxLookupModal.show, #multiPartModal.show");
+            if (!isInput && !modalOpen && !e.ctrlKey && !e.altKey && !e.metaKey && e.key && e.key.length === 1) {
+                const isbnInput = document.getElementById("isbnInput");
+                if (isbnInput && !isbnInput.disabled) {
+                    isbnInput.focus();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

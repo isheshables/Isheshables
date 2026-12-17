@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Packing List Uploader — iSheShables WMS</title>
+    <link rel="icon" type="image/png" href="images/logo-icon.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Supabase Clients -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js?v=20261125-v5"></script>
+
+    <!-- SheetJS (Excel .xlsx / .xls and CSV parser) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+    </style>
+    <link rel="stylesheet" href="css/chat.css?v=20261126-reactions">
+    <link rel="stylesheet" href="css/wms-theme.css?v=20261125-v5">
+    <script src="js/theme.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
+
+    <!-- =========================================================
+         TOP NAVIGATION HEADER
+         ========================================================= -->
+    <header class="h-[70px] bg-slate-900 border-b border-slate-800 px-6 sm:px-8 flex items-center justify-between text-white select-none z-30 sticky top-0 shadow-md">
+        <!-- Logo & Title -->
+        <div class="flex items-center gap-3.5 cursor-pointer" onclick="goToDashboard()" title="Return to Admin Dashboard">
+            <div class="w-10 h-10 rounded-2xl bg-white p-1 border border-blue-400/30 flex items-center justify-center shadow-inner">
+                <img src="images/logo-icon.png" alt="iSheShables" class="w-full h-full object-contain">
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-black text-lg tracking-tight text-white">iSheShables Admin</h1>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-full border border-blue-400/30">
+                        Upload Center
+                    </span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-semibold tracking-wide hidden sm:block">
+                    Universal Packing List & Reboxing Data Importer
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Header Actions -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <!-- Dark / Light Theme Toggle Button -->
+            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="theme-toggle-header-btn" title="Toggle Dark / Light Mode">
+                <span id="themeToggleIcon">🌙</span> <span id="themeToggleText" class="hidden sm:inline">Dark Mode</span>
+            </button>
+
+            <button type="button" onclick="goToDashboard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold border border-slate-700 transition active:scale-95" title="Return to Admin Dashboard">
+                <span>←</span> <span>Admin Dashboard</span>
+            </button>
+
+            <!-- Admin Pill -->
+            <div class="flex items-center gap-2 bg-slate-800 px-3.5 py-1.5 rounded-full border border-slate-700 text-xs font-semibold text-white">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-slate-400 text-[10px] font-bold uppercase hidden sm:inline">Role:</span>
+                <strong id="userName" class="text-white font-black">Admin</strong>
+            </div>
+
+            <!-- Logout -->
+            <button type="button" onclick="logout()" class="inline-flex items-center gap-1.5 bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow transition border border-rose-400/40" title="Logout">
+                <span>🚪</span> <span class="hidden sm:inline">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         MAIN WORKSPACE: UNIFIED UPLOAD TERMINAL
+         ========================================================= -->
+    <main class="flex-1 max-w-[1300px] w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+        <!-- Banner Card -->
+        <div class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-black uppercase tracking-wider mb-2">
+                    <span>⚡</span> Unified Import Module (Excel &amp; CSV)
+                </div>
+                <h2 class="text-2xl font-black text-slate-900 tracking-tight">Upload Packing Lists</h2>
+                <p class="text-xs text-slate-500 font-medium mt-1 max-w-2xl">
+                    Import warehouse manifests into <strong>Book Inventory</strong>, <strong>Journal Inventory</strong>, <strong>Book Reboxing</strong>, <strong>Journal Reboxing</strong>, <strong>Others Book Checking</strong>, or <strong>Others Journal Checking</strong> from a single combined upload terminal.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="location.href='admin-resets.html'" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+                    <span>🔄</span> System Resets & Cartons
+                </button>
+            </div>
+        </div>
+
+        <!-- MODE SELECTION SEGMENTED TABS -->
+        <div class="bg-white border border-slate-200/90 rounded-3xl p-3 shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <!-- Tab 1: Book Inventory -->
+                <button
+                    type="button"
+                    id="modeTabInventory"
+                    onclick="switchUploadMode('inventory')"
+                    class="p-4 rounded-2xl text-left border-2 transition flex items-start gap-3.5 bg-blue-50/80 border-blue-500 shadow-sm"
+                >
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl shrink-0 shadow-md">
+                        📦
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <strong class="text-sm font-black text-blue-950">Book Packing List</strong>
+                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                                Stage 1
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">
+                            Standard books receiving. Requires <strong>BOXNO</strong>. Supports <strong>QUANTITY/PART</strong>.
+                        </p>
+                        <div class="text-[11px] font-mono text-blue-700 mt-1.5 font-bold">
+                            Target: <span class="bg-blue-100/70 px-1.5 py-0.5 rounded">packing_list</span>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Tab 2: Journal Inventory -->
+                <button
+                    type="button"
+                    id="modeTabJournal"
+                    onclick="switchUploadMode('journal')"
+                    class="p-4 rounded-2xl text-left border-2 transition flex items-start gap-3.5 bg-white border-slate-200 hover:bg-slate-50"
+                >
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl shrink-0">
+                        📰
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <strong class="text-sm font-black text-slate-800">Journal Packing List</strong>
+                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                                Stage 1
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">
+                            Journals with <strong>ISSN, Vol, Issue, Year</strong>.
+                        </p>
+                        <div class="text-[11px] font-mono text-emerald-700 mt-1.5 font-bold flex items-center gap-1.5">
+                            Target: <span class="bg-emerald-100/70 px-1.5 py-0.5 rounded font-black">journal_packing_list</span>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Tab 3: Reboxing -->
+                <button
+                    type="button"
+                    id="modeTabReboxing"
+                    onclick="switchUploadMode('reboxing')"
+                    class="p-4 rounded-2xl text-left border-2 transition flex items-start gap-3.5 bg-white border-slate-200 hover:bg-slate-50"
+                >
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl shrink-0">
+                        🔄
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <strong class="text-sm font-black text-slate-800">Book Reboxing</strong>
+                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                                Stage 2
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">
+                            Floor sorting. Starts with <strong>boxno = NULL</strong>.
+                        </p>
+                        <div class="text-[11px] font-mono text-amber-700 mt-1.5 font-bold">
+                            Target: <span class="bg-amber-100/70 px-1.5 py-0.5 rounded">rebox_packing_list</span>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Tab 4: Journal Reboxing -->
+                <button
+                    type="button"
+                    id="modeTabJournalRebox"
+                    onclick="switchUploadMode('journal_rebox')"
+                    class="p-4 rounded-2xl text-left border-2 transition flex items-start gap-3.5 bg-white border-slate-200 hover:bg-slate-50"
+                >
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl shrink-0">
+                        📰
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <strong class="text-sm font-black text-slate-800">Journal Rebox</strong>
+                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                                Stage 2
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">
+                            Journals floor sorting. Starts <strong>boxno = NULL</strong>.
+                        </p>
+                        <div class="text-[11px] font-mono text-emerald-700 mt-1.5 font-bold flex items-center gap-1.5">
+                            Target: <span class="bg-emerald-100/70 px-1.5 py-0.5 rounded font-black">journal_rebox_packing_list</span>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Tab 5: Others Book Checking -->
+                <button
+                    type="button"
+                    id="modeTabOthersBook"
+                    onclick="switchUploadMode('others_book')"
+                    class="p-4 rounded-2xl text-left border-2 transition flex items-start gap-3.5 bg-white border-slate-200 hover:bg-slate-50"
+                >
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl shrink-0">
+                        📚
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <strong class="text-sm font-black text-slate-800">Others Book Checking</strong>
+                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+                                Physical
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">
+                            Keeps all copies &amp; allows blank <strong>Order / ISSN / Title</strong> to be filled during checking.
+                        </p>
+                        <div class="text-[11px] font-mono text-indigo-700 mt-1.5 font-bold flex items-center gap-1.5">
+                            Target: <span class="bg-indigo-100/70 px-1.5 py-0.5 rounded font-black">others_checking_list (book)</span>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Tab 6: Others Journal Checking -->
+                <button
+                    type="button"
+                    id="modeTabOthersJournal"
+                    onclick="switchUploadMode('others_journal')"
+                    class="p-4 rounded-2xl text-left border-2 transition flex items-start gap-3.5 bg-white border-slate-200 hover:bg-slate-50"
+                >
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl shrink-0">
+                        📰
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <strong class="text-sm font-black text-slate-800">Others Journal Checking</strong>
+                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
+                                Physical
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">
+                            Physical Year, Vol, Issue, Parts entry &amp; <strong>Order / ISSN / Title</strong> fill/correction.
+                        </p>
+                        <div class="text-[11px] font-mono text-teal-700 mt-1.5 font-bold flex items-center gap-1.5">
+                            Target: <span class="bg-teal-100/70 px-1.5 py-0.5 rounded font-black">others_checking_list (journal)</span>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Tab 7: Journal QA -->
+                <button
+                    type="button"
+                    id="modeTabJournalQa"
+                    onclick="switchUploadMode('journal_qa')"
+                    class="p-4 rounded-2xl text-left border-2 transition flex items-start gap-3.5 bg-white border-slate-200 hover:bg-slate-50"
+                >
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl shrink-0">
+                        ✅
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <strong class="text-sm font-black text-slate-800">Journal QA</strong>
+                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">
+                                QA (A–N)
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">
+                            Strict <strong>A–N</strong> required (any column order). <strong>O–U</strong> start blank (For QA).
+                        </p>
+                        <div class="text-[11px] font-mono text-purple-700 mt-1.5 font-bold flex items-center gap-1.5">
+                            Target: <span class="bg-purple-100/70 px-1.5 py-0.5 rounded font-black">journal_qa_list</span>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- UPLOAD CONFIGURATION & DROPZONE CARD -->
+        <div class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-sm">
+            <!-- Mode Details Banner -->
+            <div id="modeInfoBanner" class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-900 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                    <div class="font-black text-sm flex items-center gap-2">
+                        <span id="bannerModeIcon">📦</span>
+                        <span id="bannerModeTitle">Inventory Packing List Mode (Stage 1)</span>
+                    </div>
+                    <p id="bannerModeDesc" class="mt-1 text-slate-600 font-medium leading-relaxed">
+                        Uploaded books will be stored in <code class="bg-white px-1.5 py-0.5 rounded font-mono font-bold text-blue-800">packing_list</code>. Required columns: <strong>ISBN, TITLE, PROJECT, LOTNO, BOXNO</strong> (Optional: <strong>QUANTITY/PART</strong> for multi-volume/part sets).
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button
+                        type="button"
+                        id="btnJournalSqlModal"
+                        onclick="openJournalSqlModal()"
+                        class="hidden px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 self-start md:self-auto shadow-sm active:scale-95"
+                        title="View & Copy SQL Script to create journal_packing_list in Supabase"
+                    >
+                        <span>⚡</span> <span>SQL Setup</span>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="downloadActiveTemplate('xlsx')"
+                        class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 self-start md:self-auto shadow-sm active:scale-95"
+                    >
+                        <span>📊</span> <span id="downloadTemplateBtnText">Download Excel Template</span>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="downloadActiveTemplate('csv')"
+                        class="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 self-start md:self-auto shadow-xs active:scale-95"
+                    >
+                        <span>📄</span> <span>CSV Template</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Drag & Drop Zone -->
+            <div
+                id="dropZone"
+                class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-3xl p-8 text-center bg-slate-50 hover:bg-blue-50/30 transition cursor-pointer select-none"
+                onclick="$('csvFileInput').click()"
+            >
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl mb-3 shadow-inner">
+                    📊
+                </div>
+                <h4 class="text-sm font-black text-slate-800 mb-1">
+                    Drag and drop your Excel (<span class="text-emerald-700 font-bold">.xlsx</span>, <span class="text-emerald-700 font-bold">.xls</span>) or <span class="text-blue-700 font-bold">.csv</span> file here, or <span class="text-blue-600 hover:underline">browse files</span>
+                </h4>
+                <p class="text-xs text-slate-400 font-medium">
+                    Supports Microsoft Excel spreadsheets (<code class="font-mono bg-slate-200 px-1 py-0.5 rounded">.xlsx</code>, <code class="font-mono bg-slate-200 px-1 py-0.5 rounded">.xls</code>) and standard CSV files (<code class="font-mono bg-slate-200 px-1 py-0.5 rounded">.csv</code>).
+                </p>
+
+                <!-- Hidden file input -->
+                <input
+                    type="file"
+                    id="csvFileInput"
+                    accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+                    class="hidden"
+                    onchange="handleFileSelected(event)"
+                >
+
+                <!-- Selected File Pill -->
+                <div id="selectedFileInfo" class="hidden mt-4 inline-flex items-center gap-2.5 px-4 py-2 bg-white border border-slate-300 rounded-2xl shadow-xs text-xs font-bold text-slate-700">
+                    <span id="selectedFileIcon">📊</span>
+                    <span id="selectedFileName">filename.xlsx</span>
+                    <span id="selectedFileSize" class="text-slate-400 font-normal">(0 KB)</span>
+                    <button type="button" onclick="event.stopPropagation(); clearSelectedFile();" class="text-rose-500 hover:text-rose-700 font-black ml-1 text-sm" title="Remove file">✕</button>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <button
+                        type="button"
+                        id="previewBtn"
+                        disabled
+                        onclick="previewCSV()"
+                        class="h-11 px-5 bg-slate-800 hover:bg-slate-900 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-black text-xs rounded-xl shadow-sm transition flex items-center gap-2 active:scale-95"
+                    >
+                        <span>📋</span> <span>Preview File</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="uploadBtn"
+                        disabled
+                        onclick="executeUpload()"
+                        class="h-11 px-6 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-black text-xs rounded-xl shadow-md transition flex items-center gap-2 active:scale-95"
+                    >
+                        <span>⬆️</span> <span id="uploadBtnText">Upload to Database</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onclick="clearSelectedFile()"
+                        class="h-11 px-4 bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-bold text-xs rounded-xl transition active:scale-95"
+                    >
+                        ✕ Clear File
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress & Status Notice -->
+            <div id="progressBox" class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 transition hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="progressText">Ready.</span>
+                    <span id="progressPercent" class="font-mono text-xs font-black">0%</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                    <div id="progressBar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-200" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Status Alert Box -->
+            <div id="statusAlertBox" class="mt-4 p-4 rounded-2xl text-xs font-bold transition hidden"></div>
+        </div>
+
+        <!-- INTERACTIVE CSV PREVIEW CARD -->
+        <div id="previewCard" class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-sm hidden space-y-5">
+            <!-- Header with Metrics -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div>
+                    <h3 class="text-base font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span>📋</span> Manifest Preview (Excel &amp; CSV)
+                    </h3>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">
+                        Inspect rows and check validation before committing records to Supabase.
+                    </p>
+                </div>
+
+                <!-- Preview Filter Tabs & Duplicate Extraction Actions -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                        <button type="button" id="filterAllBtn" onclick="filterPreviewTable('all')" class="px-3 py-1.5 rounded-lg bg-white shadow-xs text-slate-900">
+                            All (<span id="countTotalRows">0</span>)
+                        </button>
+                        <button type="button" id="filterValidBtn" onclick="filterPreviewTable('valid')" class="px-3 py-1.5 rounded-lg text-emerald-700 hover:bg-white/60">
+                            Ready (<span id="countValidRows">0</span>)
+                        </button>
+                        <button type="button" id="filterDuplicateBtn" onclick="filterPreviewTable('duplicate')" class="px-3 py-1.5 rounded-lg text-amber-700 hover:bg-white/60">
+                            Duplicates (<span id="countDuplicateRows">0</span>)
+                        </button>
+                        <button type="button" id="filterInvalidBtn" onclick="filterPreviewTable('invalid')" class="px-3 py-1.5 rounded-lg text-rose-700 hover:bg-white/60">
+                            Errors (<span id="countInvalidRows">0</span>)
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <button
+                            type="button"
+                            id="exportDuplicatesBtn"
+                            onclick="downloadDuplicatesReport('xlsx')"
+                            disabled
+                            class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed active:scale-95 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5"
+                            title="Export all extracted duplicate records to Excel spreadsheet"
+                        >
+                            <span>📥</span> <span>Export Duplicates (<span id="countDuplicateBadge">0</span>)</span>
+                        </button>
+                        <button
+                            type="button"
+                            id="removeDuplicatesBtn"
+                            onclick="removeDuplicatesFromPreview()"
+                            disabled
+                            class="px-3 py-1.5 bg-white hover:bg-amber-50 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed active:scale-95 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold transition flex items-center gap-1"
+                            title="Remove duplicate rows from preview table"
+                        >
+                            <span>🗑️</span> <span>Remove Duplicates</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Duplicate Detection Notice Strip -->
+            <div id="duplicateNoticeBar" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-xs">
+                <div class="flex items-start sm:items-center gap-3">
+                    <span class="text-xl shrink-0">⚠️</span>
+                    <div>
+                        <div class="font-black text-sm text-amber-950">
+                            <span id="duplicateNoticeCount">0</span> Duplicate ISBN(s) Extracted & Excluded
+                        </div>
+                        <p class="text-amber-800 font-medium mt-0.5">
+                            Duplicate records will <strong>NOT</strong> be uploaded to the database. They have been extracted for review. Only clean, unique books will be committed.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+                    <button type="button" onclick="downloadDuplicatesReport('xlsx')" class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white rounded-xl text-xs font-black shadow-xs transition flex items-center gap-1.5">
+                        <span>📥</span> <span>Download Extracted (.xlsx)</span>
+                    </button>
+                    <button type="button" onclick="downloadDuplicatesReport('csv')" class="px-3 py-1.5 bg-white hover:bg-amber-100/70 active:scale-95 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold transition flex items-center gap-1">
+                        <span>📄</span> <span>CSV</span>
+                    </button>
+                    <button type="button" onclick="removeDuplicatesFromPreview()" class="px-3 py-1.5 bg-rose-100 hover:bg-rose-200 active:scale-95 text-rose-800 border border-rose-300 rounded-xl text-xs font-bold transition flex items-center gap-1" title="Strip duplicates from the preview table">
+                        <span>🗑️</span> <span>Remove</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary KPI Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl">
+                    <span class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Total Rows</span>
+                    <strong id="statTotalRows" class="block text-xl font-black text-slate-900 mt-1 font-mono">0</strong>
+                </div>
+                <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl">
+                    <span class="text-[10px] font-extrabold uppercase text-emerald-700 tracking-wider">Ready to Upload (Unique)</span>
+                    <strong id="statValidRows" class="block text-xl font-black text-emerald-900 mt-1 font-mono">0</strong>
+                </div>
+                <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl">
+                    <span class="text-[10px] font-extrabold uppercase text-amber-700 tracking-wider">Duplicates (Skipped)</span>
+                    <strong id="statDuplicateRows" class="block text-xl font-black text-amber-900 mt-1 font-mono">0</strong>
+                </div>
+                <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl">
+                    <span class="text-[10px] font-extrabold uppercase text-rose-700 tracking-wider">Formatting Errors</span>
+                    <strong id="statInvalidRows" class="block text-xl font-black text-rose-900 mt-1 font-mono">0</strong>
+                </div>
+            </div>
+
+            <!-- Table Preview Scrollable Container -->
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl max-h-[460px] overflow-y-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead class="bg-slate-900 text-white sticky top-0 z-10 font-bold">
+                        <tr>
+                            <th class="py-3 px-3.5 w-14">#</th>
+                            <th class="py-3 px-3.5">ISBN</th>
+                            <th class="py-3 px-3.5">Title</th>
+                            <th class="py-3 px-3.5">Project</th>
+                            <th class="py-3 px-3.5">Lot No.</th>
+                            <th class="py-3 px-3.5 text-center" id="thQtyPartHeader">Qty/Part</th>
+                            <th class="py-3 px-3.5" id="thBoxHeader">Box No.</th>
+                            <th class="py-3 px-3.5 text-right pr-4">Status & Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="previewTableBody" class="divide-y divide-slate-100 font-medium">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Interactive Pagination & Display Limit Bar -->
+            <div class="p-3.5 sm:p-4 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs rounded-b-2xl">
+                <div class="flex items-center gap-2">
+                    <span id="previewShowingInfo" class="font-black text-slate-800">Showing 1–500 records</span>
+                    <span class="text-slate-300">•</span>
+                    <span class="text-slate-500 text-[11px] font-medium hidden sm:inline">All valid rows will be uploaded to database</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btnLoadMoreRows" onclick="loadMorePreviewRows()" class="px-3.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 active:scale-95 text-slate-700 font-bold rounded-xl text-xs transition shadow-xs flex items-center gap-1.5">
+                        <span>➕</span> <span>Show Next 500</span>
+                    </button>
+                    <button type="button" id="btnShowAllRows" onclick="showAllPreviewRows()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black rounded-xl text-xs transition shadow-xs flex items-center gap-1.5">
+                        <span>⚡</span> <span>Show All (<span id="btnShowAllCount">0</span>)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- =========================================================
+         SQL TABLE SETUP MODAL (FOR JOURNAL_PACKING_LIST)
+         ========================================================= -->
+    <div id="journalSqlModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs" onclick="closeJournalSqlModal()">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">⚡</span>
+                    <div>
+                        <h3 class="text-base font-black text-slate-900">Dedicated Journal Table Setup</h3>
+                        <p class="text-xs text-emerald-700 font-bold font-mono">Target: journal_packing_list (Separate from Books)</p>
+                    </div>
+                </div>
+                <button type="button" class="w-8 h-8 rounded-full bg-white hover:bg-slate-200 text-slate-500 font-black text-sm flex items-center justify-center transition" onclick="closeJournalSqlModal()">✕</button>
+            </div>
+
+            <div class="p-6">
+                <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+                    To keep <strong>Journal Inventory</strong> isolated from <strong>Book Inventory</strong> (so they never mix), copy and run this SQL script in your <strong>Supabase Dashboard → SQL Editor</strong>:
+                </p>
+
+                <textarea id="journalSqlScriptText" readonly rows="11" class="w-full font-mono text-[11px] p-3 rounded-xl border border-slate-800 bg-slate-950 text-emerald-400 resize-none leading-relaxed select-all">CREATE TABLE IF NOT EXISTS public.journal_packing_list (
+    id BIGSERIAL PRIMARY KEY,
+    lotno TEXT NOT NULL,
+    order_num TEXT,
+    boxno TEXT NOT NULL,
+    isbn TEXT NOT NULL,
+    issn TEXT,
+    title TEXT NOT NULL,
+    publisher TEXT,
+    publication_year TEXT,
+    volume TEXT,
+    issues TEXT,
+    parts TEXT DEFAULT '0',
+    project TEXT NOT NULL,
+    inventory_status TEXT DEFAULT 'Pending',
+    inventory_remarks TEXT,
+    status TEXT DEFAULT 'Pending',
+    issue_type TEXT,
+    issue_reason TEXT,
+    inventory_user TEXT,
+    inventory_date TIMESTAMPTZ,
+    remarks TEXT,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_journal_pl_project_lot_box ON public.journal_packing_list (project, lotno, boxno);
+CREATE INDEX IF NOT EXISTS idx_journal_pl_isbn ON public.journal_packing_list (isbn);
+CREATE INDEX IF NOT EXISTS idx_journal_pl_issn ON public.journal_packing_list (issn);
+CREATE INDEX IF NOT EXISTS idx_journal_pl_status ON public.journal_packing_list (inventory_status);
+
+ALTER TABLE public.journal_packing_list ENABLE ROW LEVEL SECURITY;
+
+DO $$ 
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies 
+        WHERE tablename = 'journal_packing_list' AND policyname = 'Allow public full access on journal_packing_list'
+    ) THEN
+        CREATE POLICY "Allow public full access on journal_packing_list" 
+        ON public.journal_packing_list 
+        FOR ALL 
+        USING (true) 
+        WITH CHECK (true);
+    END IF;
+END $$;</textarea>
+
+                <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <button type="button" onclick="copyJournalSqlScript()" id="btnCopyJournalSql" class="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition flex items-center justify-center gap-2 shadow-xs active:scale-95">
+                        <span id="copySqlIcon">📋</span> <span id="copySqlText">Copy SQL to Clipboard</span>
+                    </button>
+                    <a href="https://supabase.com/dashboard" target="_blank" rel="noopener" class="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1">
+                        <span>Open Supabase Dashboard</span> <span>↗</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+                <button type="button" onclick="closeJournalSqlModal()" class="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/upload-admin.js?v=20261208-others-qty"></script>
+    <script src="js/chat.js?v=20261127-fixreply"></script>
+</body>
+</html>
+
