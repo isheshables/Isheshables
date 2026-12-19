@@ -1660,25 +1660,32 @@ function exportCurrentModalList() {
 }
 
 function buildHoldReasonWithPhysical(r) {
-    const issueReason = n(r.issue_reason);
-    if (issueReason && !/^Col\s+[O-S]\s*\(/i.test(issueReason)) {
-        return issueReason;
-    }
     const parts = [];
-    const oToSCols = [r.front_cover_image, r.back_cover_image, r.title_page_image, r.spine_image, r.edition_notice_image];
-    oToSCols.forEach(val => {
-        const s = n(val);
+    const oToSCols = [
+        { label: "Front Cover", val: r.front_cover_image },
+        { label: "Back Cover", val: r.back_cover_image },
+        { label: "Title Page", val: r.title_page_image },
+        { label: "Spine", val: r.spine_image },
+        { label: "Edition Notice", val: r.edition_notice_image }
+    ];
+    oToSCols.forEach(col => {
+        const s = n(col.val);
         if (!s || /^ok$/i.test(s)) return;
         const cleaned = s.replace(/^(?:hold|fail)\s*[:\-–]\s*/i, "").trim();
         if (!cleaned) return;
         cleaned.split(/\s*,\s*/).forEach(seg => {
             const trimmed = seg.trim();
             if (!trimmed) return;
-            const entry = /^hold\s*[-–]/i.test(trimmed) ? trimmed : `Hold - ${trimmed}`;
+            const reasonPart = /^hold\s*[-–]/i.test(trimmed) ? trimmed : `Hold - ${trimmed}`;
+            const entry = `${col.label}: ${reasonPart}`;
             if (!parts.includes(entry)) parts.push(entry);
         });
     });
     if (parts.length > 0) return parts.join(" | ");
+    const issueReason = n(r.issue_reason);
+    if (issueReason && !/^Col\s+[O-S]\s*\(/i.test(issueReason)) {
+        return issueReason;
+    }
     return issueReason || n(r.hold_reasons || r.issue_type || r.inventory_status || r.status) || "Hold";
 }
 
@@ -6648,3 +6655,253 @@ window.loadAdminJournalQaData = loadAdminJournalQaData;
 window.renderAdminQaReportTable = renderAdminQaReportTable;
 window.exportAdminJournalQaReport = exportAdminJournalQaReport;
 window.adminResetJournalQaRow = adminResetJournalQaRow;
+
+/* =========================================================
+   JOURNAL INVENTORY BOX NUMBER CHANGER (ADMIN DASHBOARD)
+   ========================================================= */
+let jBoxChangeRowsCache = [];
+
+function showJBoxChangeStatus(html, type = "") {
+    const box = $("jBoxChangeStatusBox");
+    if (!box) return;
+    box.innerHTML = html;
+    box.style.display = "block";
+    if (type === "ok") {
+        box.style.background = "#ecfdf5";
+        box.style.border = "1px solid #6ee7b7";
+        box.style.color = "#065f46";
+    } else if (type === "bad") {
+        box.style.background = "#fff1f2";
+        box.style.border = "1px solid #fda4af";
+        box.style.color = "#9f1239";
+    } else {
+        box.style.background = "#eff6ff";
+        box.style.border = "1px solid #93c5fd";
+        box.style.color = "#1e40af";
+    }
+}
+
+async function searchJournalForBoxChange() {
+    const rawTerm = n($("jBoxChangeSearchInput")?.value);
+    const resultsEl = $("jBoxChangeResults");
+    if (!rawTerm) {
+        showJBoxChangeStatus("Please enter an ISBN, Print ISSN, or Journal Title.", "bad");
+        if (resultsEl) resultsEl.innerHTML = "";
+        return;
+    }
+
+    const cleanTerm = rawTerm.replace(/,/g, "").trim();
+    const compactTerm = cleanTerm.replace(/[-\s]/g, "");
+    showJBoxChangeStatus(`⏳ Searching "${escapeHtml(cleanTerm)}"...`, "working");
+    if (resultsEl) resultsEl.innerHTML = "";
+
+    try {
+        const orParts = [
+            `isbn.ilike.%${cleanTerm}%`,
+            `issn.ilike.%${cleanTerm}%`,
+            `title.ilike.%${cleanTerm}%`
+        ];
+        if (compactTerm && compactTerm !== cleanTerm) {
+            orParts.push(`isbn.ilike.%${compactTerm}%`);
+        }
+
+        const { data, error } = await sb
+            .from("journal_packing_list")
+            .select("id, project, lotno, boxno, isbn, issn, title, inventory_status, status")
+            .or(orParts.join(","))
+            .limit(20);
+
+        if (error) throw error;
+
+        jBoxChangeRowsCache = data || [];
+        if (!jBoxChangeRowsCache.length) {
+            showJBoxChangeStatus(`No matching journals found for "${escapeHtml(cleanTerm)}".`, "bad");
+            return;
+        }
+
+        showJBoxChangeStatus(`Found <strong>${jBoxChangeRowsCache.length}</strong> journal(s). Enter a new Box No. and click <strong>Move</strong>.`, "ok");
+        renderJBoxChangeResults();
+    } catch (err) {
+        console.error("JOURNAL BOX CHANGER SEARCH ERROR:", err);
+        showJBoxChangeStatus(`❌ Search failed: ${escapeHtml(err.message || err)}`, "bad");
+    }
+}
+
+function renderJBoxChangeResults() {
+    const resultsEl = $("jBoxChangeResults");
+    if (!resultsEl) return;
+
+    resultsEl.innerHTML = jBoxChangeRowsCache.map(r => {
+        const curBox = n(r.boxno) || "—";
+        return `
+            <div style="padding:9px 10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:11px;font-weight:800;margin-bottom:3px;">
+                    <span style="font-family:monospace;color:#0f172a;">${escapeHtml(r.isbn || "—")}</span>
+                    <span style="padding:1px 6px;border-radius:5px;background:#dbeafe;color:#1e40af;font-family:monospace;">Box ${escapeHtml(curBox)}</span>
+                    <span style="color:#64748b;font-weight:700;">${escapeHtml(r.lotno || "—")}</span>
+                </div>
+                <div style="font-size:11.5px;font-weight:700;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;" title="${escapeHtml(r.title || "")}">${escapeHtml(r.title || "Untitled Journal")}</div>
+                <div style="display:flex;gap:6px;">
+                    <input
+                        type="text"
+                        id="jBoxChangeNewInput_${escapeHtml(String(r.id))}"
+                        value="${escapeHtml(n(r.boxno))}"
+                        placeholder="New Box"
+                        style="flex:1;min-width:0;height:32px;padding:0 8px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:11.5px;font-weight:800;font-family:monospace;background:#fff;color:#0f172a;"
+                    >
+                    <button
+                        type="button"
+                        onclick="executeChangeJournalBox('${escapeHtml(String(r.id))}')"
+                        style="height:32px;padding:0 10px;border:none;border-radius:8px;background:#4f46e5;color:#fff;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;"
+                    >📦 Move</button>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+async function executeChangeJournalBox(recordId) {
+    const row = jBoxChangeRowsCache.find(r => String(r.id) === String(recordId));
+    if (!row) return;
+
+    const inputEl = $(`jBoxChangeNewInput_${recordId}`);
+    const oldBox = n(row.boxno);
+    const newBox = n(inputEl?.value);
+
+    if (!newBox) {
+        alert("Please enter a new Box Number.");
+        inputEl?.focus();
+        return;
+    }
+    if (newBox === oldBox) {
+        showJBoxChangeStatus(`Already in <strong>Box ${escapeHtml(oldBox)}</strong>.`, "working");
+        return;
+    }
+
+    const ok = confirm(
+        `Move this journal to Box ${newBox}?\n\n` +
+        `Title: ${row.title || "Untitled Journal"}\n` +
+        `ISBN: ${row.isbn || "—"}\n` +
+        `Current Box: ${oldBox || "—"} → New Box: ${newBox}`
+    );
+    if (!ok) return;
+
+    showJBoxChangeStatus(`⏳ Moving to Box ${escapeHtml(newBox)}...`, "working");
+    try {
+        const now = new Date().toISOString();
+        const { error } = await sb
+            .from("journal_packing_list")
+            .update({ boxno: newBox, updated_at: now })
+            .eq("id", row.id);
+        if (error) throw error;
+
+        row.boxno = newBox;
+        const memRow = (allJournalBooks || []).find(b => String(b.id) === String(row.id));
+        if (memRow) memRow.boxno = newBox;
+
+        renderJBoxChangeResults();
+        renderAdminJournalsTab();
+        showJBoxChangeStatus(`✅ Moved <strong>${escapeHtml(row.isbn || row.title)}</strong> from Box ${escapeHtml(oldBox || "—")} to <strong>Box ${escapeHtml(newBox)}</strong>.`, "ok");
+    } catch (err) {
+        console.error("CHANGE JOURNAL BOX ERROR:", err);
+        showJBoxChangeStatus(`❌ Failed: ${escapeHtml(err.message || err)}`, "bad");
+    }
+}
+
+async function executeBulkChangeJournalBox() {
+    const rawText = String($("jBoxChangeBulkIsbns")?.value || "");
+    const newBox = n($("jBoxChangeBulkNewBox")?.value);
+    const btn = $("jBoxChangeBulkBtn");
+
+    const uniqueInputs = [...new Set(rawText.split(/[\r\n,;\t\s]+/).map(s => s.trim()).filter(Boolean))];
+    if (!uniqueInputs.length) {
+        showJBoxChangeStatus("Please paste at least one ISBN.", "bad");
+        $("jBoxChangeBulkIsbns")?.focus();
+        return;
+    }
+    if (!newBox) {
+        showJBoxChangeStatus("Please enter the New Box Number.", "bad");
+        $("jBoxChangeBulkNewBox")?.focus();
+        return;
+    }
+
+    const querySet = new Set();
+    uniqueInputs.forEach(tok => {
+        querySet.add(tok);
+        const compact = tok.replace(/[-\s]/g, "");
+        if (compact) querySet.add(compact);
+    });
+    const queryList = [...querySet];
+
+    if (btn) btn.disabled = true;
+    showJBoxChangeStatus(`⏳ Looking up ${uniqueInputs.length} ISBN(s)...`, "working");
+
+    try {
+        const matchedMap = new Map();
+        const chunkSize = 100;
+        for (let i = 0; i < queryList.length; i += chunkSize) {
+            const chunk = queryList.slice(i, i + chunkSize);
+            const { data, error } = await sb
+                .from("journal_packing_list")
+                .select("id, isbn, boxno")
+                .in("isbn", chunk);
+            if (error) throw error;
+            (data || []).forEach(r => {
+                if (r && r.id !== undefined && r.id !== null) matchedMap.set(String(r.id), r);
+            });
+        }
+
+        const matchedRows = [...matchedMap.values()];
+        const matchedNorms = new Set(matchedRows.map(r => n(r.isbn).replace(/[-\s]/g, "").toLowerCase()));
+        const notFound = uniqueInputs.filter(tok => !matchedNorms.has(tok.replace(/[-\s]/g, "").toLowerCase()));
+
+        if (!matchedRows.length) {
+            showJBoxChangeStatus(`❌ None of the ${uniqueInputs.length} ISBN(s) were found.`, "bad");
+            return;
+        }
+
+        const ok = confirm(
+            `Move ${matchedRows.length} matched journal(s) to Box ${newBox}?\n\n` +
+            `• ISBNs entered: ${uniqueInputs.length}\n` +
+            `• Matched: ${matchedRows.length}\n` +
+            (notFound.length ? `• Not found (${notFound.length}): ${notFound.slice(0, 8).join(", ")}${notFound.length > 8 ? "..." : ""}\n` : "") +
+            `• New Box Number: ${newBox}`
+        );
+        if (!ok) {
+            showJBoxChangeStatus("Bulk move cancelled.", "working");
+            return;
+        }
+
+        showJBoxChangeStatus(`⏳ Moving ${matchedRows.length} journal(s) to Box ${escapeHtml(newBox)}...`, "working");
+        const now = new Date().toISOString();
+        const ids = matchedRows.map(r => r.id);
+        for (let i = 0; i < ids.length; i += chunkSize) {
+            const { error } = await sb
+                .from("journal_packing_list")
+                .update({ boxno: newBox, updated_at: now })
+                .in("id", ids.slice(i, i + chunkSize));
+            if (error) throw error;
+        }
+
+        const idSet = new Set(ids.map(String));
+        (allJournalBooks || []).forEach(b => {
+            if (idSet.has(String(b.id))) b.boxno = newBox;
+        });
+        renderAdminJournalsTab();
+
+        if ($("jBoxChangeBulkIsbns")) $("jBoxChangeBulkIsbns").value = "";
+        const notFoundNote = notFound.length
+            ? `<br><span style="color:#b45309;">⚠️ Not found (${notFound.length}): ${escapeHtml(notFound.slice(0, 10).join(", "))}${notFound.length > 10 ? "..." : ""}</span>`
+            : "";
+        showJBoxChangeStatus(`✅ Moved <strong>${matchedRows.length}</strong> journal(s) to <strong>Box ${escapeHtml(newBox)}</strong>.${notFoundNote}`, "ok");
+    } catch (err) {
+        console.error("BULK CHANGE JOURNAL BOX ERROR:", err);
+        showJBoxChangeStatus(`❌ Bulk move failed: ${escapeHtml(err.message || err)}`, "bad");
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+window.searchJournalForBoxChange = searchJournalForBoxChange;
+window.executeChangeJournalBox = executeChangeJournalBox;
+window.executeBulkChangeJournalBox = executeBulkChangeJournalBox;

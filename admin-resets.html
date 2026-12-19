@@ -519,90 +519,12 @@
                 </div>
             </section>
 
-            <!-- CARD: JOURNAL INVENTORY BOX NUMBER CHANGER (ADMIN ONLY) -->
-            <section class="lg:col-span-12 bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-sm">
-                <div class="flex items-start justify-between gap-4 mb-6">
-                    <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-2xl shrink-0">
-                            📦
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-black text-slate-900 tracking-tight">Journal Inventory Box Changer</h3>
-                            <p class="text-xs text-slate-500 font-medium">Search a journal by ISBN, Print ISSN, or Title and move it to a new Box Number</p>
-                        </div>
-                    </div>
-                    <span class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                        Admin Only
-                    </span>
-                </div>
-
-                <div class="bg-slate-50/70 border border-slate-200 rounded-2xl p-5 mb-4">
-                    <label for="jBoxChangeSearchInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">
-                        Find Journal (ISBN / Print ISSN / Title)
-                    </label>
-                    <div class="flex flex-col sm:flex-row gap-2.5">
-                        <input
-                            type="text"
-                            id="jBoxChangeSearchInput"
-                            placeholder="Scan or type ISBN, Print ISSN, or Journal Title..."
-                            onkeydown="if(event.key==='Enter'){event.preventDefault();searchJournalForBoxChange();}"
-                            class="flex-1 h-11 px-3.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
-                        >
-                        <button
-                            type="button"
-                            id="jBoxChangeSearchBtn"
-                            onclick="searchJournalForBoxChange()"
-                            class="h-11 px-5 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-2 shrink-0 cursor-pointer"
-                        >
-                            <span>🔍</span>
-                            <span>Find Journal</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div id="jBoxChangeStatusBox" class="p-3.5 rounded-2xl text-xs font-bold transition hidden mb-4"></div>
-                <div id="jBoxChangeResults" class="space-y-2.5 mb-5"></div>
-
-                <!-- Bulk Multiple ISBN Box Changer -->
-                <div class="bg-indigo-50/50 border border-indigo-200/80 rounded-2xl p-5">
-                    <div class="text-xs font-black text-indigo-950 mb-1 flex items-center gap-1.5">
-                        <span>📋</span> Bulk Change Multiple ISBNs
-                    </div>
-                    <p class="text-[11px] text-slate-600 font-medium mb-3">
-                        Paste or scan multiple Journal ISBNs (one per line or comma-separated) to move them all to one Box Number.
-                    </p>
-                    <textarea
-                        id="jBoxChangeBulkIsbns"
-                        rows="4"
-                        placeholder="Paste multiple ISBNs here (one per line or comma-separated)..."
-                        class="w-full p-3 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-3"
-                    ></textarea>
-                    <div class="flex flex-col sm:flex-row gap-2.5">
-                        <input
-                            type="text"
-                            id="jBoxChangeBulkNewBox"
-                            placeholder="Target New Box Number (e.g. 12)"
-                            class="flex-1 h-11 px-3.5 bg-white border border-slate-300 rounded-xl text-xs font-black text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        >
-                        <button
-                            type="button"
-                            id="jBoxChangeBulkBtn"
-                            onclick="executeBulkChangeJournalBox()"
-                            class="h-11 px-5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-black text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-2 shrink-0 cursor-pointer"
-                        >
-                            <span>📦</span>
-                            <span>Move All Listed ISBNs</span>
-                        </button>
-                    </div>
-                </div>
-            </section>
-
         </div>
 
     </main>
 
     <!-- Script Connectors -->
-    <script src="js/admin-resets.js?v=20261217-journal-box-changer-bulk"></script>
+    <script src="js/admin-resets.js?v=20261218-move-box-changer"></script>
     <script src="js/chat.js?v=20261127-fixreply"></script>
 </body>
 </html>

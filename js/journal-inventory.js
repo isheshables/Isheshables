@@ -38,11 +38,11 @@ let pendingBoxConfirmQtyPart = 1;
 let invQaModalState = {}; // { [dbKey]: { state: 'OK'|'HOLD'|'', reasons: { issn: {selected,val}, ... } } }
 
 const INV_QA_CHECK_FIELDS = [
-    { col: "O", dbKey: "front_cover_image", label: "Front Cover Image (Client)" },
-    { col: "P", dbKey: "back_cover_image", label: "Back Cover Image (Internal)" },
-    { col: "Q", dbKey: "title_page_image", label: "Title Page Image (Client)" },
-    { col: "R", dbKey: "spine_image", label: "Spine Image (Client)" },
-    { col: "S", dbKey: "edition_notice_image", label: "Edition Notice Image (Client)" }
+    { col: "O", dbKey: "front_cover_image", label: "Front Cover Image (Client)", shortLabel: "Front Cover" },
+    { col: "P", dbKey: "back_cover_image", label: "Back Cover Image (Internal)", shortLabel: "Back Cover" },
+    { col: "Q", dbKey: "title_page_image", label: "Title Page Image (Client)", shortLabel: "Title Page" },
+    { col: "R", dbKey: "spine_image", label: "Spine Image (Client)", shortLabel: "Spine" },
+    { col: "S", dbKey: "edition_notice_image", label: "Edition Notice Image (Client)", shortLabel: "Edition Notice" }
 ];
 
 const INV_QA_HOLD_CHOICES = [
@@ -1901,9 +1901,10 @@ async function saveInvQaInspectionResult() {
                 missingChoices.push(`Col ${f.col} (${f.label})`);
             } else {
                 chosen.forEach(c => {
+                    const loc = f.shortLabel || f.label;
                     if (c.requiresInput === false) {
                         uniqueHoldReasons.add(c.label);
-                        const entry = `Hold - ${c.label}`;
+                        const entry = `${loc}: Hold - ${c.label}`;
                         if (!holdReasonWithPhysicalParts.includes(entry)) {
                             holdReasonWithPhysicalParts.push(entry);
                         }
@@ -1913,7 +1914,7 @@ async function saveInvQaInspectionResult() {
                             missingCorrectVals.push(`Col ${f.col}: ${c.inputLabel}`);
                         } else {
                             uniqueHoldReasons.add(c.label);
-                            const entry = `Hold - ${c.label} (Physical: ${physicalVal})`;
+                            const entry = `${loc}: Hold - ${c.label} (Physical: ${physicalVal})`;
                             if (!holdReasonWithPhysicalParts.includes(entry)) {
                                 holdReasonWithPhysicalParts.push(entry);
                             }

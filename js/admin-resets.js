@@ -1939,10 +1939,6 @@ window.loadInvBoxes = loadInvBoxes;
 window.updateInvSelectionInfo = updateInvSelectionInfo;
 window.executeResetInventoryBox = executeResetInventoryBox;
 
-window.searchJournalForBoxChange = searchJournalForBoxChange;
-window.executeChangeJournalBox = executeChangeJournalBox;
-window.executeBulkChangeJournalBox = executeBulkChangeJournalBox;
-
 window.refreshAllResetData = refreshAllResetData;
 window.goDashboard = goDashboard;
 window.logout = logout;

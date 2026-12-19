@@ -3034,6 +3034,62 @@ body.dark-theme .rank-badge.rank-other{
                 </div>
 
                 <button type="button" class="view-button" style="background:#059669;" onclick="viewSelectedAdminJournalBox()">🔍 View Journal Box Status</button>
+
+                <!-- Journal Inventory Box Number Changer (Admin) -->
+                <div style="margin-top:18px;padding-top:16px;border-top:1.5px solid #e2e8f0;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                        <div style="font-size:13px;font-weight:900;color:#0f172a;display:flex;align-items:center;gap:6px;">
+                            <span>📦</span> Change Journal Box Number
+                        </div>
+                        <span style="font-size:10px;font-weight:800;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;">Admin Only</span>
+                    </div>
+
+                    <div style="margin-bottom:10px;">
+                        <label for="jBoxChangeSearchInput" style="display:block;font-size:11px;font-weight:800;color:#475569;margin-bottom:4px;">Find Single Journal (ISBN / Print ISSN / Title)</label>
+                        <div style="display:flex;gap:6px;">
+                            <input
+                                type="text"
+                                id="jBoxChangeSearchInput"
+                                placeholder="ISBN, ISSN, or Title..."
+                                onkeydown="if(event.key==='Enter'){event.preventDefault();searchJournalForBoxChange();}"
+                                style="flex:1;min-width:0;height:38px;padding:0 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:12px;font-weight:700;color:#0f172a;background:#fff;"
+                            >
+                            <button
+                                type="button"
+                                id="jBoxChangeSearchBtn"
+                                onclick="searchJournalForBoxChange()"
+                                style="height:38px;padding:0 12px;border:none;border-radius:10px;background:#4f46e5;color:#fff;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;"
+                            >🔍 Find</button>
+                        </div>
+                    </div>
+
+                    <div id="jBoxChangeStatusBox" style="display:none;padding:9px 11px;border-radius:10px;font-size:11.5px;font-weight:700;margin-bottom:10px;"></div>
+                    <div id="jBoxChangeResults" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:220px;overflow-y:auto;"></div>
+
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;">
+                        <label for="jBoxChangeBulkIsbns" style="display:block;font-size:11px;font-weight:800;color:#312e81;margin-bottom:4px;">📋 Bulk Change Multiple ISBNs</label>
+                        <textarea
+                            id="jBoxChangeBulkIsbns"
+                            rows="3"
+                            placeholder="Paste multiple ISBNs (one per line or comma-separated)..."
+                            style="width:100%;box-sizing:border-box;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:11.5px;font-weight:700;font-family:monospace;color:#0f172a;background:#fff;resize:vertical;margin-bottom:8px;"
+                        ></textarea>
+                        <div style="display:flex;gap:6px;">
+                            <input
+                                type="text"
+                                id="jBoxChangeBulkNewBox"
+                                placeholder="New Box No."
+                                style="flex:1;min-width:0;height:36px;padding:0 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:12px;font-weight:800;font-family:monospace;color:#0f172a;background:#fff;"
+                            >
+                            <button
+                                type="button"
+                                id="jBoxChangeBulkBtn"
+                                onclick="executeBulkChangeJournalBox()"
+                                style="height:36px;padding:0 12px;border:none;border-radius:10px;background:#4f46e5;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;"
+                            >📦 Move All</button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="card">
@@ -4144,7 +4200,7 @@ body.dark-theme .rank-badge.rank-other{
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/supabase.js?v=20261126-v12"></script>
-<script src="js/admin-dashboard.js?v=20261217-lot-completed-boxes"></script>
+<script src="js/admin-dashboard.js?v=20261218-journal-box-changer"></script>
 <script src="js/chat.js?v=20261127-fixreply"></script>
 </body>
 </html>
