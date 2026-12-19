@@ -139,7 +139,7 @@
                     </span>
                 </div>
                 <p class="text-[11px] text-slate-400 font-semibold hidden sm:block">
-                    Fill blank Order / Print ISSN / Title &amp; record Physical Year, Volume, Issue, and Parts
+                    Fill blank Title / Print ISSN / Publisher &amp; record Physical Year, Volume, Issue, and Parts
                 </p>
             </div>
         </div>
@@ -240,7 +240,7 @@
                     </button>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                         <label for="projectSelect" class="block text-[10px] font-black uppercase text-slate-500 mb-1">Project</label>
                         <select id="projectSelect" onchange="onProjectChange()" class="oc-select w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -251,12 +251,6 @@
                         <label for="lotSelect" class="block text-[10px] font-black uppercase text-slate-500 mb-1">Lot No.</label>
                         <select id="lotSelect" onchange="onLotChange()" class="oc-select w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="__ALL__">All Lots</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="orderSelect" class="block text-[10px] font-black uppercase text-slate-500 mb-1">Order Filter</label>
-                        <select id="orderSelect" onchange="applyTableFilters()" class="oc-select w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="__ALL__">All Orders</option>
                         </select>
                     </div>
                 </div>
@@ -409,7 +403,6 @@
                             <th class="py-3 px-3 whitespace-nowrap">Status</th>
                             <th class="py-3 px-3 whitespace-nowrap">Lot No.</th>
                             <th class="py-3 px-3 whitespace-nowrap">ISBN</th>
-                            <th class="py-3 px-3 whitespace-nowrap">Order</th>
                             <th class="py-3 px-3 whitespace-nowrap" id="thIssnCol">Print ISSN</th>
                             <th class="py-3 px-3 min-w-[200px]">Title</th>
                             <th class="py-3 px-3 whitespace-nowrap">Publisher</th>
@@ -423,7 +416,7 @@
                     </thead>
                     <tbody id="manifestTableBody" class="divide-y divide-slate-100 font-medium">
                         <tr>
-                            <td colspan="14" class="py-10 text-center text-slate-400 font-semibold">Loading manifest...</td>
+                            <td colspan="13" class="py-10 text-center text-slate-400 font-semibold">Loading manifest...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -472,29 +465,29 @@
             <!-- Modal Scrollable Body -->
             <div class="p-5 overflow-y-auto space-y-5 flex-1">
 
-                <!-- SECTION A: ORDER / PRINT ISSN / TITLE (YELLOW HIGHLIGHTS + REQUIRED IF BLANK + CORRECTABLE IF MISMATCHED) -->
+                <!-- SECTION A: TITLE / PRINT ISSN / PUBLISHER (YELLOW HIGHLIGHTS + REQUIRED IF BLANK + CORRECTABLE IF MISMATCHED) -->
                 <div class="p-4 rounded-2xl bg-slate-50 oc-subtle border border-slate-200 space-y-3.5">
                     <div class="flex items-center justify-between flex-wrap gap-2">
                         <h4 class="text-xs font-black uppercase tracking-wider text-slate-800 oc-text-main flex items-center gap-1.5">
-                            <span>🏷️</span> Manifest Core Details (Order / Print ISSN / Title)
+                            <span>🏷️</span> Manifest Core Details (Title / Print ISSN / Publisher)
                         </h4>
                         <span class="text-[10.5px] font-bold text-slate-500 oc-text-muted">
                             Blank fields must be filled • Click <strong>Correct Physical</strong> if not matching physical copy
                         </span>
                     </div>
 
-                    <!-- 1. ORDER -->
-                    <div id="orderFieldCard" class="p-3 rounded-xl bg-white oc-card border border-slate-200 space-y-2">
+                    <!-- 1. TITLE -->
+                    <div id="titleFieldCard" class="p-3 rounded-xl bg-white oc-card border border-slate-200 space-y-2">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <span class="text-[10px] font-black uppercase tracking-wider text-slate-500">1. Order</span>
-                            <div id="orderStatusRight" class="flex items-center gap-2"></div>
+                            <span id="titleFieldTitleLabel" class="text-[10px] font-black uppercase tracking-wider text-slate-500">1. Journal Title</span>
+                            <div id="titleStatusRight" class="flex items-center gap-2"></div>
                         </div>
-                        <div id="orderManifestDisplayWrap" class="flex items-center justify-between gap-2 flex-wrap">
-                            <span id="orderManifestDisplay" class="important-yellow-highlight text-sm">—</span>
+                        <div id="titleManifestDisplayWrap" class="flex items-center justify-between gap-2 flex-wrap">
+                            <span id="titleManifestDisplay" class="important-yellow-highlight text-sm">—</span>
                         </div>
-                        <div id="orderEditWrap" class="hidden pt-1">
-                            <label id="orderEditLabel" for="chkOrderInput" class="block text-[10.5px] font-black uppercase text-amber-800 mb-1">Corrected Physical Order</label>
-                            <input type="text" id="chkOrderInput" placeholder="Enter Order from physical copy..." class="oc-input w-full h-10 px-3 rounded-xl border-2 border-amber-400 bg-amber-50/40 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <div id="titleEditWrap" class="hidden pt-1">
+                            <label id="titleEditLabel" for="chkTitleInput" class="block text-[10.5px] font-black uppercase text-amber-800 mb-1">Corrected Physical Title</label>
+                            <input type="text" id="chkTitleInput" placeholder="Enter exact Title from physical copy..." class="oc-input w-full h-10 px-3 rounded-xl border-2 border-amber-400 bg-amber-50/40 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
                         </div>
                     </div>
 
@@ -513,18 +506,18 @@
                         </div>
                     </div>
 
-                    <!-- 3. TITLE -->
-                    <div id="titleFieldCard" class="p-3 rounded-xl bg-white oc-card border border-slate-200 space-y-2">
+                    <!-- 3. PUBLISHER -->
+                    <div id="publisherFieldCard" class="p-3 rounded-xl bg-white oc-card border border-slate-200 space-y-2">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <span id="titleFieldTitleLabel" class="text-[10px] font-black uppercase tracking-wider text-slate-500">3. Title</span>
-                            <div id="titleStatusRight" class="flex items-center gap-2"></div>
+                            <span id="publisherFieldTitleLabel" class="text-[10px] font-black uppercase tracking-wider text-slate-500">3. Publisher</span>
+                            <div id="publisherStatusRight" class="flex items-center gap-2"></div>
                         </div>
-                        <div id="titleManifestDisplayWrap" class="flex items-center justify-between gap-2 flex-wrap">
-                            <span id="titleManifestDisplay" class="important-yellow-highlight text-sm">—</span>
+                        <div id="publisherManifestDisplayWrap" class="flex items-center justify-between gap-2 flex-wrap">
+                            <span id="publisherManifestDisplay" class="important-yellow-highlight text-sm">—</span>
                         </div>
-                        <div id="titleEditWrap" class="hidden pt-1">
-                            <label id="titleEditLabel" for="chkTitleInput" class="block text-[10.5px] font-black uppercase text-amber-800 mb-1">Corrected Physical Title</label>
-                            <input type="text" id="chkTitleInput" placeholder="Enter exact Title from physical copy..." class="oc-input w-full h-10 px-3 rounded-xl border-2 border-amber-400 bg-amber-50/40 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <div id="publisherEditWrap" class="hidden pt-1">
+                            <label id="publisherEditLabel" for="chkPublisherInput" class="block text-[10.5px] font-black uppercase text-amber-800 mb-1">Physical Publisher</label>
+                            <input type="text" id="chkPublisherInput" placeholder="e.g. Springer Nature, Taylor &amp; Francis, ACM..." class="oc-input w-full h-10 px-3 rounded-xl border-2 border-amber-400 bg-amber-50/40 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
                         </div>
                     </div>
                 </div>
@@ -585,19 +578,11 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="sm:col-span-2">
-                            <label for="chkPublisher" class="block text-[10.5px] font-black uppercase text-slate-700 oc-text-muted mb-1">
-                                Publisher (Optional / From Physical Copy)
-                            </label>
-                            <input type="text" id="chkPublisher" placeholder="e.g. Springer Nature, Taylor &amp; Francis, ACM..." class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
-                        </div>
-                        <div>
-                            <label for="chkBoxNo" class="block text-[10.5px] font-black uppercase text-slate-700 oc-text-muted mb-1">
-                                Box No. (Optional)
-                            </label>
-                            <input type="text" id="chkBoxNo" placeholder="e.g. Box 12" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 bg-white font-mono text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
-                        </div>
+                    <div>
+                        <label for="chkBoxNo" class="block text-[10.5px] font-black uppercase text-slate-700 oc-text-muted mb-1">
+                            Box No. (Optional)
+                        </label>
+                        <input type="text" id="chkBoxNo" placeholder="e.g. Box 12" class="oc-input w-full h-10 px-3 rounded-xl border border-slate-300 bg-white font-mono text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600">
                     </div>
 
                     <div>
@@ -700,7 +685,7 @@
                     <span class="text-2xl">📤</span>
                     <div>
                         <h3 id="importModalTitle" class="font-black text-base">Import Manifest into Others Checking</h3>
-                        <p class="text-[11px] text-slate-300 font-medium">Supports exact 11-column Excel (.xlsx/.xls) or CSV (.csv)</p>
+                        <p class="text-[11px] text-slate-300 font-medium">Supports exact 10-column Excel (.xlsx/.xls) or CSV (.csv)</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeImportModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-sm flex items-center justify-center">✕</button>
@@ -709,7 +694,7 @@
             <div class="p-5 space-y-4">
                 <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-900 leading-relaxed">
                     <strong>Expected Columns:</strong><br>
-                    <code class="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded inline-block mt-1">Lot No., ISBN, Order, Print ISSN, Title, Publisher, Publication Year, Volume, Issues, Parts, Project</code>
+                    <code class="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded inline-block mt-1">Lot No., ISBN, Print ISSN, Title, Publisher, Publication Year, Volume, Issues, Parts, Project</code>
                     <ul class="mt-2 space-y-0.5 text-[11px] list-disc list-inside text-blue-800">
                         <li>Automatically cleans <code class="font-mono">#N/A</code> and <code class="font-mono">NaN</code> into blank fields so operators fill them during checking.</li>
                         <li><strong>Auto-consolidates duplicate ISBNs into Quantity</strong> (no duplicate rows — opens Quantity pop-up during checking so each copy has its own details).</li>
@@ -928,7 +913,7 @@ NOTIFY pgrst, 'reload schema';</textarea>
 
     <!-- Scripts -->
     <script src="js/camera-scanner.js"></script>
-    <script src="js/others-checking.js?v=20261208-others-qty"></script>
+    <script src="js/others-checking.js?v=20261219-no-order-rearrange-modal"></script>
     <script src="js/chat.js?v=20261127-fixreply"></script>
 </body>
 </html>

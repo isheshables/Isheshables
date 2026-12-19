@@ -88,11 +88,11 @@ function stripQtyMetaFromRemarks(val) {
         .trim();
 }
 
-// Modal field state for Order / Print ISSN / Title
+// Modal field state for Title / Print ISSN / Publisher
 const fieldState = {
-    order: { wasBlank: false, correcting: false, origVal: "" },
+    title: { wasBlank: false, correcting: false, origVal: "" },
     issn: { wasBlank: false, correcting: false, origVal: "" },
-    title: { wasBlank: false, correcting: false, origVal: "" }
+    publisher: { wasBlank: false, correcting: false, origVal: "" }
 };
 
 // Direct Import Modal state
@@ -506,7 +506,6 @@ function getScopedRecords() {
 }
 
 function hasRequiredBlankFields(row) {
-    if (isBlankVal(row.order_num)) return true;
     if (isBlankVal(row.title)) return true;
     if (activeMode === "journal" && isBlankVal(row.issn)) return true;
     return false;
@@ -711,13 +710,8 @@ function renderTablePage() {
             rowBg = "oc-table-row bg-rose-50/40 hover:bg-rose-50/80 cursor-pointer transition";
         }
 
-        const orderClean = cleanManifestVal(r.order_num);
         const issnClean = cleanManifestVal(r.issn);
         const titleClean = cleanManifestVal(r.title);
-
-        const orderCell = orderClean
-            ? `${escapeHtml(orderClean)}${r.order_mismatch ? ' <span class="text-[9px] font-black px-1 py-0.5 rounded bg-amber-200 text-amber-950" title="Corrected from: ' + escapeHtml(r.orig_order_num || '') + '">FIXED</span>' : ""}`
-            : `<span class="blank-required-pill">⚠️ Blank</span>`;
 
         const issnCell = issnClean
             ? `<span class="font-mono font-bold">${escapeHtml(issnClean)}</span>${r.issn_mismatch ? ' <span class="text-[9px] font-black px-1 py-0.5 rounded bg-amber-200 text-amber-950" title="Corrected from: ' + escapeHtml(r.orig_issn || '') + '">FIXED</span>' : ""}`
@@ -741,7 +735,6 @@ function renderTablePage() {
                     ${escapeHtml(r.isbn || "—")}
                     ${getRecordQty(r) > 1 ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-900 border border-indigo-300 text-[10px] font-black" title="Consolidated Quantity: ${getRecordQty(r)} copies">Qty: ${getRecordQty(r)}</span>` : ""}
                 </td>
-                <td class="py-2.5 px-3 whitespace-nowrap">${orderCell}</td>
                 <td class="py-2.5 px-3 whitespace-nowrap">${issnCell}</td>
                 <td class="py-2.5 px-3">${titleCell}</td>
                 <td class="py-2.5 px-3 text-slate-600 oc-text-muted max-w-[140px] truncate" title="${escapeHtml(r.publisher || "")}">${escapeHtml(cleanManifestVal(r.publisher) || "—")}</td>
@@ -1108,13 +1101,13 @@ function openCheckModal(rec, copyMeta = null) {
             : "2. Print ISSN (Required if Blank / Correct if Mismatch)";
     }
     if ($("titleFieldTitleLabel")) {
-        $("titleFieldTitleLabel").textContent = isBook ? "3. Book Title" : "3. Journal Title";
+        $("titleFieldTitleLabel").textContent = isBook ? "1. Book Title" : "1. Journal Title";
     }
 
-    // Configure Order, Print ISSN, Title cards (Yellow Manifest Display + Blank-Required + Mismatch Correction)
-    setupCoreField("order", cleanManifestVal(rec.orig_order_num || rec.order_num), cleanManifestVal(rec.order_num), cleanManifestVal(rec.corrected_order_num), Boolean(rec.order_mismatch), true);
-    setupCoreField("issn", cleanManifestVal(rec.orig_issn || rec.issn), cleanManifestVal(rec.issn), cleanManifestVal(rec.corrected_issn), Boolean(rec.issn_mismatch), !isBook);
+    // Configure 1. Title, 2. Print ISSN, 3. Publisher cards (Yellow Manifest Display + Blank-Required + Mismatch Correction)
     setupCoreField("title", cleanManifestVal(rec.orig_title || rec.title), cleanManifestVal(rec.title), cleanManifestVal(rec.corrected_title), Boolean(rec.title_mismatch), true);
+    setupCoreField("issn", cleanManifestVal(rec.orig_issn || rec.issn), cleanManifestVal(rec.issn), cleanManifestVal(rec.corrected_issn), Boolean(rec.issn_mismatch), !isBook);
+    setupCoreField("publisher", cleanManifestVal(rec.publisher), cleanManifestVal(rec.publisher), "", false, false);
 
     // Initialize Multi-Copy entries (1 or N copies)
     const expectedQty = getRecordQty(rec);
@@ -1168,12 +1161,10 @@ function openCheckModal(rec, copyMeta = null) {
 
     // Smart auto-focus: Focus first blank required core field, else Publication Year!
     setTimeout(() => {
-        if (fieldState.order.wasBlank && !$("chkOrderInput").value) {
-            $("chkOrderInput").focus();
-        } else if (fieldState.issn.wasBlank && activeMode === "journal" && !$("chkIssnInput").value) {
-            $("chkIssnInput").focus();
-        } else if (fieldState.title.wasBlank && !$("chkTitleInput").value) {
-            $("chkTitleInput").focus();
+        if (fieldState.title.wasBlank && !$("chkTitleInput")?.value) {
+            $("chkTitleInput")?.focus();
+        } else if (fieldState.issn.wasBlank && activeMode === "journal" && !$("chkIssnInput")?.value) {
+            $("chkIssnInput")?.focus();
         } else if ($("chkPubYear")) {
             $("chkPubYear").focus();
             $("chkPubYear").select();
@@ -1309,10 +1300,10 @@ async function saveCheckingRecord(requestedStatus = "auto") {
     const isHold = requestedStatus === "Hold / Issue";
     const isJournal = activeMode === "journal";
 
-    // Read core fields
-    const orderInputVal = cleanManifestVal($("chkOrderInput") ? $("chkOrderInput").value : "");
-    const issnInputVal = cleanManifestVal($("chkIssnInput") ? $("chkIssnInput").value : "");
+    // Read core fields (1. Title, 2. Print ISSN, 3. Publisher)
     const titleInputVal = cleanManifestVal($("chkTitleInput") ? $("chkTitleInput").value : "");
+    const issnInputVal = cleanManifestVal($("chkIssnInput") ? $("chkIssnInput").value : "");
+    const publisherInputVal = cleanManifestVal($("chkPublisherInput") ? $("chkPublisherInput").value : "");
 
     // Sync active copy tab inputs into multiCopyEntries
     syncActiveCopyFromInputs();
@@ -1327,7 +1318,10 @@ async function saveCheckingRecord(requestedStatus = "auto") {
     const volume = isMultiCopy ? joinDistinct(multiCopyEntries.map(c => c.volume)) : cleanManifestVal($("chkVolume") ? $("chkVolume").value : "");
     const issues = isMultiCopy ? joinDistinct(multiCopyEntries.map(c => c.issues)) : cleanManifestVal($("chkIssues") ? $("chkIssues").value : "");
     const parts = isMultiCopy ? joinDistinct(multiCopyEntries.map(c => c.parts)) : cleanManifestVal($("chkParts") ? $("chkParts").value : "");
-    const publisher = isMultiCopy ? joinDistinct(multiCopyEntries.map(c => c.publisher)) : cleanManifestVal($("chkPublisher") ? $("chkPublisher").value : "");
+    const finalPublisher = fieldState.publisher.wasBlank
+        ? publisherInputVal
+        : (fieldState.publisher.correcting ? publisherInputVal : fieldState.publisher.origVal);
+    const publisher = finalPublisher || "";
     const boxno = isMultiCopy ? joinDistinct(multiCopyEntries.map(c => c.boxno)) : cleanManifestVal($("chkBoxNo") ? $("chkBoxNo").value : "");
     const remarks = isMultiCopy ? joinDistinct(multiCopyEntries.map(c => c.remarks)) : cleanManifestVal($("chkRemarks") ? $("chkRemarks").value : "");
 
@@ -1335,10 +1329,10 @@ async function saveCheckingRecord(requestedStatus = "auto") {
     if (!isHold) {
         const errors = [];
 
-        if (fieldState.order.wasBlank && !orderInputVal) {
-            errors.push("<strong>Order</strong> is blank in the manifest — please fill it up.");
-        } else if (!fieldState.order.wasBlank && fieldState.order.correcting && !orderInputVal) {
-            errors.push("Please enter the <strong>Corrected Physical Order</strong> (or click Undo).");
+        if (fieldState.title.wasBlank && !titleInputVal) {
+            errors.push("<strong>Title</strong> is blank in the manifest — please fill it up.");
+        } else if (!fieldState.title.wasBlank && fieldState.title.correcting && !titleInputVal) {
+            errors.push("Please enter the <strong>Corrected Physical Title</strong> (or click Undo).");
         }
 
         if (fieldState.issn.wasBlank && isJournal && !issnInputVal) {
@@ -1347,10 +1341,8 @@ async function saveCheckingRecord(requestedStatus = "auto") {
             errors.push("Please enter the <strong>Corrected Physical Print ISSN</strong> (or click Undo).");
         }
 
-        if (fieldState.title.wasBlank && !titleInputVal) {
-            errors.push("<strong>Title</strong> is blank in the manifest — please fill it up.");
-        } else if (!fieldState.title.wasBlank && fieldState.title.correcting && !titleInputVal) {
-            errors.push("Please enter the <strong>Corrected Physical Title</strong> (or click Undo).");
+        if (!fieldState.publisher.wasBlank && fieldState.publisher.correcting && !publisherInputVal) {
+            errors.push("Please enter the <strong>Corrected Physical Publisher</strong> (or click Undo).");
         }
 
         if (isMultiCopy) {
@@ -1372,10 +1364,6 @@ async function saveCheckingRecord(requestedStatus = "auto") {
     }
 
     // Resolve final values & mismatch / blank-filled audit flags
-    const finalOrder = fieldState.order.wasBlank
-        ? orderInputVal
-        : (fieldState.order.correcting ? orderInputVal : fieldState.order.origVal);
-
     const finalIssn = fieldState.issn.wasBlank
         ? issnInputVal
         : (fieldState.issn.correcting ? issnInputVal : fieldState.issn.origVal);
@@ -1384,17 +1372,17 @@ async function saveCheckingRecord(requestedStatus = "auto") {
         ? titleInputVal
         : (fieldState.title.correcting ? titleInputVal : fieldState.title.origVal);
 
-    const orderMismatch = !fieldState.order.wasBlank && fieldState.order.correcting && finalOrder !== fieldState.order.origVal;
     const issnMismatch = !fieldState.issn.wasBlank && fieldState.issn.correcting && finalIssn !== fieldState.issn.origVal;
     const titleMismatch = !fieldState.title.wasBlank && fieldState.title.correcting && finalTitle !== fieldState.title.origVal;
+    const publisherChanged = !fieldState.publisher.wasBlank && fieldState.publisher.correcting && finalPublisher !== fieldState.publisher.origVal;
 
     const wasBlankFilled = Boolean(
-        (fieldState.order.wasBlank && finalOrder) ||
         (fieldState.issn.wasBlank && finalIssn) ||
-        (fieldState.title.wasBlank && finalTitle)
+        (fieldState.title.wasBlank && finalTitle) ||
+        (fieldState.publisher.wasBlank && finalPublisher)
     );
 
-    const anyCorrected = orderMismatch || issnMismatch || titleMismatch || wasBlankFilled;
+    const anyCorrected = issnMismatch || titleMismatch || publisherChanged || wasBlankFilled;
     const finalStatus = isHold
         ? "Hold / Issue"
         : (anyCorrected ? "Checked - Corrected" : "Checked - OK");
@@ -1414,8 +1402,7 @@ async function saveCheckingRecord(requestedStatus = "auto") {
     }
 
     const updatePayload = {
-        // Keep original manifest values untouched when correcting mismatches; only fill order_num/issn/title when originally blank
-        order_num: fieldState.order.wasBlank ? (finalOrder || null) : (fieldState.order.origVal || null),
+        // Keep original manifest values untouched when correcting mismatches; only fill issn/title when originally blank
         issn: fieldState.issn.wasBlank ? (finalIssn || null) : (fieldState.issn.origVal || null),
         title: fieldState.title.wasBlank ? (finalTitle || null) : (fieldState.title.origVal || null),
         publisher: publisher || null,
@@ -1424,13 +1411,10 @@ async function saveCheckingRecord(requestedStatus = "auto") {
         issues: issues || null,
         parts: parts || null,
         boxno: boxno || null,
-        orig_order_num: fieldState.order.origVal || null,
         orig_issn: fieldState.issn.origVal || null,
         orig_title: fieldState.title.origVal || null,
-        corrected_order_num: orderMismatch ? finalOrder : (fieldState.order.wasBlank && finalOrder ? finalOrder : null),
         corrected_issn: issnMismatch ? finalIssn : (fieldState.issn.wasBlank && finalIssn ? finalIssn : null),
         corrected_title: titleMismatch ? finalTitle : (fieldState.title.wasBlank && finalTitle ? finalTitle : null),
-        order_mismatch: orderMismatch,
         issn_mismatch: issnMismatch,
         title_mismatch: titleMismatch,
         was_blank_filled: wasBlankFilled,
@@ -1576,7 +1560,7 @@ async function saveUnlistedCopy() {
     const publisher = cleanManifestVal($("newPublisher")?.value);
     const remarks = cleanManifestVal($("newRemarks")?.value);
 
-    if (!lotno || !isbn || !order_num || !title || !publication_year) {
+    if (!lotno || !isbn || !title || !publication_year) {
         alert("Please fill in required fields: Lot No., ISBN, Order, Title, and Publication Year.");
         return;
     }
@@ -1754,7 +1738,7 @@ async function previewDirectImportFile(event) {
             const boxno = iBox !== -1 ? cleanManifestVal(r[iBox]) : "";
 
             lotsFound.add(lotno);
-            if (!order_num || !title || (activeMode === "journal" && !issn)) {
+            if (!title || (activeMode === "journal" && !issn)) {
                 blankCoreCount++;
             }
 
@@ -2062,17 +2046,17 @@ function downloadOthersTemplate() {
         return;
     }
     const headers = [
-        "Lot No.", "ISBN", "Order", "Print ISSN", "Title",
+        "Lot No.", "ISBN", "Print ISSN", "Title",
         "Publisher", "Publication Year", "Volume", "Issues", "Parts", "Project"
     ];
     const sample = activeMode === "book"
         ? [
-            ["Lot-160", "9780140449136", "Jaguar order 1", "", "The Odyssey", "", "", "", "", "", "Others"],
-            ["Lot-160", "5665656588", "", "", "", "", "", "", "", "", "Others"]
+            ["Lot-160", "9780140449136", "", "The Odyssey", "", "", "", "", "", "Others"],
+            ["Lot-160", "5665656588", "", "", "", "", "", "", "", "Others"]
         ]
         : [
-            ["Lot-160J", "3146598843", "Jaguar order 1", "0001-6489", "Acta Oto-Laryngologica", "", "", "", "", "", "Others"],
-            ["Lot-160", "5665656588", "Others", "", "", "", "", "", "", "", "Others"]
+            ["Lot-160J", "3146598843", "0001-6489", "Acta Oto-Laryngologica", "", "", "", "", "", "Others"],
+            ["Lot-160", "5665656588", "", "", "", "", "", "", "", "Others"]
         ];
     const fileName = activeMode === "book"
         ? "others_book_checking_template.xlsx"
