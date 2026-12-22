@@ -113,6 +113,7 @@ function normalizeYN(val) {
 }
 
 function computeQaStatus(row) {
+    if (String(row.qa_status || "").trim() === "For Retake") return "For Retake";
     const states = QA_CHECK_FIELDS.map((f) => parseQaCheckValue(row[f.dbKey]).state);
     // If ANY of O-U is blank, it is either 'Ongoing QA' (claimed by an operator) or 'For QA'
     if (states.some((s) => s === "")) {
@@ -167,7 +168,7 @@ function canEditQaRecord(rec) {
 
 function applyQaAdminVisibility() {
     const admin = isAdminUser();
-    ["btnQaUpload", "btnQaExportXlsx", "btnQaExportCsv", "btnQaSqlSetup", "btnBannerSqlSetup"].forEach((id) => {
+    ["btnQaUpload", "btnQaExportXlsx", "btnQaExportCsv", "btnExportForRetake", "btnQaSqlSetup", "btnBannerSqlSetup"].forEach((id) => {
         const el = $(id);
         if (!el) return;
         if (admin) el.classList.remove("hidden");
@@ -446,6 +447,7 @@ function updateQaTabStyles() {
         ongoing: { id: "qaTabOngoing", on: "px-3.5 py-1.5 rounded-xl text-xs font-black bg-blue-600 text-white shadow-xs transition", off: "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-800 hover:bg-blue-100 transition" },
         passed: { id: "qaTabPassed", on: "px-3.5 py-1.5 rounded-xl text-xs font-black bg-emerald-600 text-white shadow-xs transition", off: "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition" },
         failed: { id: "qaTabFailed", on: "px-3.5 py-1.5 rounded-xl text-xs font-black bg-rose-600 text-white shadow-xs transition", off: "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 hover:bg-rose-100 transition" },
+        retake: { id: "qaTabRetake", on: "px-3.5 py-1.5 rounded-xl text-xs font-black bg-orange-500 text-white shadow-xs transition", off: "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-orange-50 text-orange-800 hover:bg-orange-100 transition" },
         all: { id: "qaTabAll", on: "px-3.5 py-1.5 rounded-xl text-xs font-black bg-slate-900 text-white shadow-xs transition", off: "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" }
     };
     Object.keys(styles).forEach((k) => {
@@ -484,17 +486,19 @@ function applyQaFilters() {
     let cntOngoing = 0;
     let cntPassed = 0;
     let cntFailed = 0;
+    let cntRetake = 0;
 
     scoped.forEach((r) => {
         const st = computeQaStatus(r);
         r.qa_status = st;
         if (st === "QA PASSED") cntPassed++;
         else if (st === "QA FAILED") cntFailed++;
+        else if (st === "For Retake") cntRetake++;
         else if (st === "Ongoing QA") cntOngoing++;
         else if (!activeQaIsbnOwners.has(normalizeQaIsbn(r.isbn))) cntForQa++;
     });
 
-    const done = cntPassed + cntFailed;
+    const done = cntPassed + cntFailed + cntRetake;
     const pct = total > 0 ? ((done / total) * 100).toFixed(1) : "0.0";
 
     if ($("kpiQaTotal")) $("kpiQaTotal").textContent = total.toLocaleString();
@@ -508,6 +512,7 @@ function applyQaFilters() {
     if ($("cntTabOngoing")) $("cntTabOngoing").textContent = cntOngoing.toLocaleString();
     if ($("cntTabPassed")) $("cntTabPassed").textContent = cntPassed.toLocaleString();
     if ($("cntTabFailed")) $("cntTabFailed").textContent = cntFailed.toLocaleString();
+    if ($("cntTabRetake")) $("cntTabRetake").textContent = cntRetake.toLocaleString();
     if ($("cntTabAll")) $("cntTabAll").textContent = total.toLocaleString();
 
     if ($("qaScopeSummary")) {
@@ -531,6 +536,7 @@ function applyQaFilters() {
         if (activeQaTab === "ongoing" && st !== "Ongoing QA") return false;
         if (activeQaTab === "passed" && st !== "QA PASSED") return false;
         if (activeQaTab === "failed" && st !== "QA FAILED") return false;
+        if (activeQaTab === "retake" && st !== "For Retake") return false;
 
         if (q) {
             const hay = [
@@ -651,9 +657,12 @@ function renderQaTablePage() {
         } else if (st === "QA FAILED") {
             badge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300">❌ QA FAILED</span>`;
             rowCls = "bg-rose-50/35 hover:bg-rose-50/70 cursor-pointer transition";
+        } else if (st === "For Retake") {
+            badge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-orange-100 text-orange-800 border border-orange-300">📸 For Retake</span>`;
+            rowCls = "bg-orange-50/35 hover:bg-orange-50/70 cursor-pointer transition";
         }
 
-        const isDone = st === "QA PASSED" || st === "QA FAILED";
+        const isDone = st === "QA PASSED" || st === "QA FAILED" || st === "For Retake";
         const canEdit = canEditQaRecord(r);
         const isAdmin = isAdminUser();
         const myAssignment = getMyOngoingQaRecord();
@@ -801,6 +810,20 @@ async function openQaModal(rec) {
         const isDone = computeQaStatus(rec) !== "For QA";
         if (isAdminUser() && isDone) resetBtn.classList.remove("hidden");
         else resetBtn.classList.add("hidden");
+    }
+
+    // Admins may move a QA Failed journal to For Retake.
+    const retakeBtn = $("btnModalForRetake");
+    if (retakeBtn) {
+        if (isAdminUser() && computeQaStatus(rec) === "QA FAILED") retakeBtn.classList.remove("hidden");
+        else retakeBtn.classList.add("hidden");
+    }
+
+    // Admins may move a For Retake journal back to QA Failed.
+    const backToFailedBtn = $("btnModalBackToFailed");
+    if (backToFailedBtn) {
+        if (isAdminUser() && computeQaStatus(rec) === "For Retake") backToFailedBtn.classList.remove("hidden");
+        else backToFailedBtn.classList.add("hidden");
     }
 
     if ($("qaModalProject")) $("qaModalProject").textContent = n(rec.project) || "—";
@@ -1148,6 +1171,110 @@ async function resetActiveQaToForQa() {
     }
 }
 
+async function markQaRecordForRetake(id) {
+    if (!isAdminUser()) {
+        alert("⛔ Access Denied\n\nOnly Administrators can mark Journal QA records as For Retake.");
+        return;
+    }
+    const rec = allQaRecords.find((r) => r.id === id);
+    if (!rec) return;
+
+    const curStatus = computeQaStatus(rec);
+    if (curStatus === "For Retake") {
+        alert("This record is already marked as 'For Retake'.");
+        return;
+    }
+
+    const ok = confirm(
+        `📸 MARK JOURNAL AS 'For Retake'?\n\n` +
+        `ISBN: ${rec.isbn}\n` +
+        `Title: ${rec.title}\n` +
+        `Current Status: ${curStatus} (QA By: ${rec.qa_by || "—"})\n\n` +
+        `The failed inspection details (Columns O–U), QA Remarks, and QA By will be kept, and the status will change to 'For Retake'.`
+    );
+    if (!ok) return;
+
+    const retakePayload = {
+        qa_status: "For Retake",
+        updated_at: new Date().toISOString()
+    };
+
+    try {
+        const { error } = await sb.from(QA_TABLE).update(retakePayload).eq("id", rec.id);
+        if (error) throw error;
+
+        Object.assign(rec, retakePayload);
+        if (activeQaRecord && activeQaRecord.id === rec.id) {
+            closeQaModal();
+        }
+        playQaBeep(true);
+        applyQaFilters();
+        showQaFeedback(`📸 Marked <code class="font-mono">${escapeHtml(rec.isbn)}</code> as <strong>For Retake</strong>.`, "info");
+    } catch (err) {
+        console.error("FOR RETAKE QA ERROR:", err);
+        playQaBeep(false);
+        alert("Failed to mark record as For Retake: " + (err.message || err));
+    }
+}
+
+async function markActiveQaForRetake() {
+    if (activeQaRecord) {
+        await markQaRecordForRetake(activeQaRecord.id);
+    }
+}
+
+async function markQaRecordBackToFailed(id) {
+    if (!isAdminUser()) {
+        alert("⛔ Access Denied\n\nOnly Administrators can move Journal QA records back to QA Failed.");
+        return;
+    }
+    const rec = allQaRecords.find((r) => r.id === id);
+    if (!rec) return;
+
+    const curStatus = computeQaStatus(rec);
+    if (curStatus !== "For Retake") {
+        alert("This record is not currently in 'For Retake' status.");
+        return;
+    }
+
+    const ok = confirm(
+        `↩️ RETURN JOURNAL TO 'QA FAILED'?\n\n` +
+        `ISBN: ${rec.isbn}\n` +
+        `Title: ${rec.title}\n` +
+        `Current Status: ${curStatus} (QA By: ${rec.qa_by || "—"})\n\n` +
+        `The status will change back to 'QA FAILED' with all failed details (Columns O–U), QA Remarks, and QA By intact.`
+    );
+    if (!ok) return;
+
+    const payload = {
+        qa_status: "QA FAILED",
+        updated_at: new Date().toISOString()
+    };
+
+    try {
+        const { error } = await sb.from(QA_TABLE).update(payload).eq("id", rec.id);
+        if (error) throw error;
+
+        Object.assign(rec, payload);
+        if (activeQaRecord && activeQaRecord.id === rec.id) {
+            closeQaModal();
+        }
+        playQaBeep(true);
+        applyQaFilters();
+        showQaFeedback(`↩️ Returned <code class="font-mono">${escapeHtml(rec.isbn)}</code> back to <strong>QA FAILED</strong>.`, "info");
+    } catch (err) {
+        console.error("BACK TO QA FAILED ERROR:", err);
+        playQaBeep(false);
+        alert("Failed to return record to QA Failed: " + (err.message || err));
+    }
+}
+
+async function markActiveQaBackToFailed() {
+    if (activeQaRecord) {
+        await markQaRecordBackToFailed(activeQaRecord.id);
+    }
+}
+
 /* ---------------- ADMIN-ONLY UPLOAD (POSITION-INDEPENDENT STRICT A–N) ---------------- */
 function openQaImportModal() {
     if (!isAdminUser()) {
@@ -1428,6 +1555,58 @@ function exportQaReport(format = "xlsx") {
     const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
     const fileName = `journal_qa_${activeQaTab}_${stamp}.${format === "xlsx" ? "xlsx" : "csv"}`;
 
+    downloadQaRowsFile(rows, fileName, "Journal QA", format);
+}
+
+function exportForRetakeReport(format = "xlsx") {
+    if (!isAdminUser()) {
+        alert("⛔ Only Administrators can export For Retake ISBNs.");
+        return;
+    }
+    const rows = getQaScopedRecords().filter((r) => computeQaStatus(r) === "For Retake");
+    if (!rows.length) {
+        alert("No journals currently marked as 'For Retake' in this selection.");
+        return;
+    }
+
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+    const fileName = `journal_qa_for_retake_${stamp}.${format === "xlsx" ? "xlsx" : "csv"}`;
+
+    const data = rows.map((r, i) => ({
+        "#": i + 1,
+        "QA Status": computeQaStatus(r),
+        "Project": n(r.project),
+        "Lot No.": n(r.lotno),
+        "Box No.": n(r.boxno),
+        "ISBN": cleanIsbnVal(r.isbn),
+        "Print ISSN": n(r.issn),
+        "Journal Name": n(r.title)
+    }));
+
+    if (format === "xlsx" && typeof XLSX !== "undefined") {
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "For Retake");
+        XLSX.writeFile(wb, fileName);
+    } else {
+        const headers = Object.keys(data[0]);
+        const csvLines = [
+            headers.map((h) => `"${h.replace(/"/g, '""')}"`).join(","),
+            ...data.map((row) => headers.map((h) => `"${String(row[h] ?? "").replace(/"/g, '""')}"`).join(","))
+        ];
+        const blob = new Blob([csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName.replace(/\.xlsx$/i, ".csv");
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+}
+
+function downloadQaRowsFile(rows, fileName, sheetName = "Journal QA", format = "xlsx") {
     const data = rows.map((r) => ({
         "Lot No.": n(r.lotno),
         "Box No.": n(r.boxno),
@@ -1459,7 +1638,7 @@ function exportQaReport(format = "xlsx") {
     if (format === "xlsx" && typeof XLSX !== "undefined") {
         const ws = XLSX.utils.json_to_sheet(data);
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Journal QA");
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
         XLSX.writeFile(wb, fileName);
     } else {
         const headers = Object.keys(data[0]);
@@ -1567,12 +1746,17 @@ window.saveQaResult = saveQaResult;
 window.reEditLastQa = reEditLastQa;
 window.resetQaRecordById = resetQaRecordById;
 window.resetActiveQaToForQa = resetActiveQaToForQa;
+window.markQaRecordForRetake = markQaRecordForRetake;
+window.markActiveQaForRetake = markActiveQaForRetake;
+window.markQaRecordBackToFailed = markQaRecordBackToFailed;
+window.markActiveQaBackToFailed = markActiveQaBackToFailed;
 window.openQaImportModal = openQaImportModal;
 window.closeQaImportModal = closeQaImportModal;
 window.handleQaImportFileSelect = handleQaImportFileSelect;
 window.reparseQaFileIfLoaded = reparseQaFileIfLoaded;
 window.executeQaImport = executeQaImport;
 window.exportQaReport = exportQaReport;
+window.exportForRetakeReport = exportForRetakeReport;
 window.downloadQaTemplate = downloadQaTemplate;
 window.openQaSqlModal = openQaSqlModal;
 window.closeQaSqlModal = closeQaSqlModal;

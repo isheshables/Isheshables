@@ -345,21 +345,35 @@
                     <button type="button" id="qaTabFailed" onclick="setQaQueueTab('failed')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 hover:bg-rose-100 transition">
                         ❌ QA Failed (<span id="cntTabFailed">0</span>)
                     </button>
+                    <button type="button" id="qaTabRetake" onclick="setQaQueueTab('retake')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-orange-50 text-orange-800 hover:bg-orange-100 transition">
+                        📸 For Retake (<span id="cntTabRetake">0</span>)
+                    </button>
                     <button type="button" id="qaTabAll" onclick="setQaQueueTab('all')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
                         📋 All (<span id="cntTabAll">0</span>)
                     </button>
                 </div>
 
-                <div class="relative w-full lg:w-80">
-                    <input
-                        type="text"
-                        id="qaTableSearch"
-                        oninput="onQaSearchInput()"
-                        placeholder="Search ISBN, ISSN, Journal name, Box, S3..."
-                        class="qa-input w-full h-9 pl-9 pr-8 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                <div class="flex items-center gap-2 w-full lg:w-auto">
+                    <button
+                        type="button"
+                        id="btnExportForRetake"
+                        onclick="exportForRetakeReport('xlsx')"
+                        class="hidden shrink-0 px-3.5 h-9 bg-orange-500 hover:bg-orange-600 active:scale-95 text-white rounded-xl text-xs font-black shadow-xs transition flex items-center gap-1.5 whitespace-nowrap"
+                        title="Admin Only: Export all ISBNs currently marked For Retake"
                     >
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔎</span>
-                    <button type="button" onclick="clearQaSearch()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-black">✕</button>
+                        <span>⬇️</span> <span>Export For Retake</span>
+                    </button>
+                    <div class="relative flex-1 lg:w-80">
+                        <input
+                            type="text"
+                            id="qaTableSearch"
+                            oninput="onQaSearchInput()"
+                            placeholder="Search ISBN, ISSN, Journal name, Box, S3..."
+                            class="qa-input w-full h-9 pl-9 pr-8 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        >
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔎</span>
+                        <button type="button" onclick="clearQaSearch()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-black">✕</button>
+                    </div>
                 </div>
             </div>
 
@@ -536,6 +550,12 @@
                     </button>
                     <button type="button" id="btnModalResetQa" onclick="resetActiveQaToForQa()" class="hidden px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-xl text-xs font-black transition" title="Admin Only: Reset O–U back to blank (For QA)">
                         🔄 Reset to For QA
+                    </button>
+                    <button type="button" id="btnModalForRetake" onclick="markActiveQaForRetake()" class="hidden px-3.5 py-2.5 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-300 rounded-xl text-xs font-black transition" title="Admin Only: Move this QA Failed journal to For Retake">
+                        📸 For Retake
+                    </button>
+                    <button type="button" id="btnModalBackToFailed" onclick="markActiveQaBackToFailed()" class="hidden px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-xl text-xs font-black transition" title="Admin Only: Move this For Retake journal back to QA Failed">
+                        ↩️ Back to QA Failed
                     </button>
                 </div>
                 <button type="button" id="btnSaveQa" onclick="saveQaResult()" class="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 active:scale-95 text-white rounded-xl text-xs sm:text-sm font-black shadow-md transition flex items-center gap-2">
@@ -776,7 +796,7 @@ NOTIFY pgrst, 'reload schema';</textarea>
     </div>
 
     <!-- Scripts -->
-    <script src="js/journal-qa.js?v=20261217-preserve-qa-by-admin"></script>
+    <script src="js/journal-qa.js?v=20261222-export-for-retake-cols"></script>
     <script src="js/chat.js?v=20261127-fixreply"></script>
 </body>
 </html>
