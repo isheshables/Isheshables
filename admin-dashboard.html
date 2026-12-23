@@ -35,8 +35,18 @@
 body{margin:0;font-family:Arial,sans-serif;background:#f8fafc;color:#0f172a;overflow-x:hidden}
 header{cursor:pointer;background:#1d4ed8;color:#fff;padding:18px 35px;display:flex;justify-content:space-between;align-items:center;gap:20px}
 .admin-logo{font-weight:800;font-size:20px;cursor:pointer}.user-area{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;white-space:nowrap}
-.user-avatar{font-size:20px}.container{width:95%;max-width:1250px;margin:35px auto}
-h1{margin-bottom:6px}.subtitle{color:#64748b}
+.user-avatar{font-size:20px}.container{width:96%;max-width:1440px;margin:24px auto 40px}
+.admin-hero-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h1{margin:0 0 4px;font-size:28px;font-weight:900;letter-spacing:-0.02em;color:#0f172a}.subtitle{margin:0;color:#64748b;font-size:13.5px;line-height:1.45}
+.admin-header-override{padding:10px 18px !important;gap:12px !important}
+.admin-header-override .wms-header-brand-wrap{flex-shrink:0 !important}
+.admin-header-override .wms-station-nav{flex:1 1 auto;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;gap:4px !important;padding:4px !important}
+.admin-header-override .wms-station-nav::-webkit-scrollbar{display:none}
+.admin-header-override .wms-nav-pill{padding:6px 10px !important;font-size:11.5px !important;gap:4px !important;white-space:nowrap;flex-shrink:0}
+.admin-quick-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.admin-quick-meta-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:11.5px;font-weight:800;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}
+.admin-quick-meta-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;font-size:11.5px;font-weight:800;background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;cursor:pointer;transition:all .15s ease;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.admin-quick-meta-btn:hover{border-color:#2563eb;color:#1d4ed8;background:#eff6ff}
 .cards{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin:25px 0}
 .status-card{background:#fff;border-radius:13px;padding:18px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.06);border:1px solid #e2e8f0}
 .status-card:hover{transform:translateY(-2px);border-color:#2563eb}.status-icon{font-size:27px}.status-number{font-size:30px;font-weight:800;margin-top:12px}.status-label{font-weight:700;margin-top:4px}.status-hint{font-size:12px;color:#64748b;margin-top:7px}
@@ -103,10 +113,11 @@ input[type="text"]:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px 
 .section-heading h2{margin:0;font-size:18px;color:#0f172a;display:flex;align-items:center;gap:8px}
 .section-heading .badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:#e0f2fe;color:#0369a1}
 
-.dashboard-tabs{display:flex;gap:12px;margin:24px 0 20px;border-bottom:2px solid #e2e8f0;padding-bottom:0}
-.tab-btn{background:#fff;border:1px solid #e2e8f0;border-bottom:3px solid transparent;padding:12px 22px;font-size:15px;font-weight:700;color:#64748b;cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin-bottom:-2px;border-radius:10px 10px 0 0;transition:all .2s ease}
-.tab-btn:hover{color:#2563eb;background:#f8fafc}
-.tab-btn.active{color:#2563eb;background:#fff;border-color:#cbd5e1 #cbd5e1 transparent;border-bottom:3px solid #2563eb;box-shadow:0 -2px 8px rgba(0,0,0,.04)}
+.dashboard-tabs{display:flex;align-items:center;gap:6px;margin:0 0 22px;padding:6px;background:#eef2f6;border:1px solid #e2e8f0;border-radius:14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;flex-wrap:nowrap}
+.dashboard-tabs::-webkit-scrollbar{display:none}
+.tab-btn{background:transparent;border:1px solid transparent;padding:9px 14px;font-size:13px;font-weight:700;color:#475569;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0;border-radius:10px;transition:all .18s ease;white-space:nowrap;flex:1 0 auto}
+.tab-btn:hover{color:#1d4ed8;background:rgba(255,255,255,0.75)}
+.tab-btn.active{color:#1d4ed8;background:#ffffff;border-color:#dbeafe;box-shadow:0 2px 8px rgba(15,23,42,.08);font-weight:800}
 .tab-content{display:none}
 .tab-content.active{display:block}
 
@@ -1362,27 +1373,41 @@ body.dark-theme .top-btn.dark:hover{
 
 /* Dashboard Navigation Tabs */
 body.dark-theme .dashboard-tabs{
-    border-bottom-color:#1e3360 !important;
+    background:#070e1e !important;
+    border-color:#1e3360 !important;
 }
 
 body.dark-theme .tab-btn{
-    background:#0a1224 !important;
-    border-color:#1e3360 !important;
+    background:transparent !important;
+    border-color:transparent !important;
     color:#8ea4c8 !important;
 }
 
 body.dark-theme .tab-btn:hover{
     background:#111d38 !important;
     color:#00d2ff !important;
-    border-color:#00d2ff !important;
+    border-color:rgba(0, 210, 255, 0.35) !important;
 }
 
 body.dark-theme .tab-btn.active{
-    background:#0d172e !important;
-    border-color:#1e3360 #1e3360 transparent !important;
-    border-bottom:3px solid #00d2ff !important;
+    background:linear-gradient(135deg, #0d1d3d 0%, #102a52 100%) !important;
+    border-color:#00d2ff !important;
     color:#00d2ff !important;
-    box-shadow:0 -2px 10px rgba(0, 210, 255, 0.25) !important;
+    box-shadow:0 2px 14px rgba(0, 210, 255, 0.25) !important;
+}
+body.dark-theme .admin-quick-meta-pill{
+    background:#111d38 !important;
+    border-color:#1e3360 !important;
+    color:#93c5fd !important;
+}
+body.dark-theme .admin-quick-meta-btn{
+    background:#0d172e !important;
+    border-color:#1e3360 !important;
+    color:#e2e8f0 !important;
+}
+body.dark-theme .admin-quick-meta-btn:hover{
+    border-color:#00d2ff !important;
+    color:#00d2ff !important;
 }
 
 /* Status Cards & Pipeline Workstations */
@@ -2132,7 +2157,7 @@ body.dark-theme .rank-badge.rank-other{
     <script src="js/theme.js"></script>
 </head>
 <body>
-<header class="wms-global-header" style="position:sticky;top:0;z-index:100;">
+<header class="wms-global-header admin-header-override" style="position:sticky;top:0;z-index:100;">
     <!-- Left: Brand Lockup -->
     <a href="admin-dashboard.html" class="wms-header-brand-wrap" title="iSheShables Admin Console">
         <div class="wms-header-logo-badge">
@@ -2143,29 +2168,44 @@ body.dark-theme .rank-badge.rank-other{
                 <span class="wms-header-brand-name">iSheShables</span>
                 <span class="wms-header-badge" style="background:#fde047;color:#854d0e;">Admin</span>
             </div>
-            <span class="wms-header-sub">🛡️ Management & Operations Console</span>
+            <span class="wms-header-sub">🛡️ Management Console</span>
         </div>
     </a>
 
-    <!-- Center: Station Quick Navigation Pills -->
-    <nav class="wms-station-nav">
+    <!-- Center: All Station Quick Navigation Pills -->
+    <nav class="wms-station-nav" aria-label="All WMS Stations">
         <a href="dashboard.html" class="wms-nav-pill" title="Operations Dashboard">
             <span>🏠</span> <span>Dashboard</span>
         </a>
         <a href="inventory.html" class="wms-nav-pill" title="Book Inventory Receiving">
-            <span>📦</span> <span>Book Inventory</span>
+            <span>📦</span> <span>Book Inv</span>
         </a>
         <a href="journal-inventory.html" class="wms-nav-pill" title="Journal Inventory Receiving">
-            <span>📰</span> <span>Journal Inventory</span>
+            <span>📰</span> <span>Journal Inv</span>
         </a>
-        <a href="reboxing.html" class="wms-nav-pill" title="Reboxing Station">
+        <a href="reboxing.html" class="wms-nav-pill" title="Book Reboxing Station">
             <span>🔄</span> <span>Reboxing</span>
+        </a>
+        <a href="journal-reboxing.html" class="wms-nav-pill" title="Journal Reboxing Station">
+            <span>🔁</span> <span>Journal Rebox</span>
+        </a>
+        <a href="journal-qa.html" class="wms-nav-pill" title="Journal Image QA Station">
+            <span>✅</span> <span>Journal QA</span>
+        </a>
+        <a href="others-checking.html?type=journal" class="wms-nav-pill" title="Others Checking (Books & Journals)">
+            <span>📋</span> <span>Others</span>
         </a>
         <a href="tracking.html" class="wms-nav-pill" title="Item Tracking">
             <span>🔎</span> <span>Tracking</span>
         </a>
         <a href="print-station.html" class="wms-nav-pill" title="Print Station">
-            <span>🖨️</span> <span>Print Station</span>
+            <span>🖨️</span> <span>Print</span>
+        </a>
+        <a href="upload-admin.html" class="wms-nav-pill" title="Upload Packing Lists (Admin)">
+            <span>📤</span> <span>Upload</span>
+        </a>
+        <a href="admin-resets.html" class="wms-nav-pill" title="System Resets & Cartons (Admin)">
+            <span>♻️</span> <span>Resets</span>
         </a>
         <a href="admin-dashboard.html" class="wms-nav-pill admin-pill active" title="Admin Console">
             <span>🛡️</span> <span>Admin</span>
@@ -2201,10 +2241,16 @@ body.dark-theme .rank-badge.rank-other{
 <!-- Mobile Quick Navigation Bar Strip -->
 <div class="wms-mobile-quickbar">
     <a href="dashboard.html" class="wms-nav-pill"><span>🏠</span> Dashboard</a>
-    <a href="inventory.html" class="wms-nav-pill"><span>📦</span> Inventory</a>
+    <a href="inventory.html" class="wms-nav-pill"><span>📦</span> Book Inv</a>
+    <a href="journal-inventory.html" class="wms-nav-pill"><span>📰</span> Journal Inv</a>
     <a href="reboxing.html" class="wms-nav-pill"><span>🔄</span> Reboxing</a>
+    <a href="journal-reboxing.html" class="wms-nav-pill"><span>🔁</span> J-Rebox</a>
+    <a href="journal-qa.html" class="wms-nav-pill"><span>✅</span> J-QA</a>
+    <a href="others-checking.html?type=journal" class="wms-nav-pill"><span>📋</span> Others</a>
     <a href="tracking.html" class="wms-nav-pill"><span>🔎</span> Tracking</a>
     <a href="print-station.html" class="wms-nav-pill"><span>🖨️</span> Print</a>
+    <a href="upload-admin.html" class="wms-nav-pill"><span>📤</span> Upload</a>
+    <a href="admin-resets.html" class="wms-nav-pill"><span>♻️</span> Resets</a>
     <a href="admin-dashboard.html" class="wms-nav-pill admin-pill active"><span>🛡️</span> Admin</a>
 </div>
 
@@ -2433,34 +2479,50 @@ body.dark-theme .rank-badge.rank-other{
 </div>
 
 <main class="container">
-    <h1>Admin Dashboard</h1>
-    <p class="subtitle">Monitor Inventory, Reboxing, Journals, Tracking, and Lot Analytics.</p>
+    <div class="admin-hero-bar">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p class="subtitle">Monitor Inventory, Reboxing, Journals, QA, Others, Tracking, and Lot Analytics.</p>
+        </div>
+        <div class="admin-quick-meta">
+            <span class="admin-quick-meta-pill">🛡️ All Stations Linked</span>
+            <button type="button" class="admin-quick-meta-btn" onclick="openAdminJournalQaReport()">
+                <span>✅</span> <span>Journal QA Report</span>
+            </button>
+            <button type="button" class="admin-quick-meta-btn" onclick="openAdminJournalHoldsReport()">
+                <span>🛑</span> <span>Holds Report</span>
+            </button>
+            <button type="button" class="admin-quick-meta-btn" onclick="loadDashboard()">
+                <span>🔄</span> <span>Refresh All</span>
+            </button>
+        </div>
+    </div>
 
-    <!-- Dashboard Tabs Navigation -->
-    <div class="dashboard-tabs">
-        <button id="tabBtnInventory" class="tab-btn active" onclick="switchDashboardTab('inventory')">
-            <span>📦</span> Inventory Receiving
+    <!-- Dashboard Tabs Navigation (Single-Row Modern Segmented Bar) -->
+    <div class="dashboard-tabs" role="tablist" aria-label="Admin Dashboard Sections">
+        <button id="tabBtnInventory" class="tab-btn active" role="tab" onclick="switchDashboardTab('inventory')">
+            <span>📦</span> <span>Inventory</span>
         </button>
-        <button id="tabBtnReboxing" class="tab-btn" onclick="switchDashboardTab('reboxing')">
-            <span>🔄</span> Reboxing Operations
+        <button id="tabBtnReboxing" class="tab-btn" role="tab" onclick="switchDashboardTab('reboxing')">
+            <span>🔄</span> <span>Reboxing</span>
         </button>
-        <button id="tabBtnJournals" class="tab-btn" onclick="switchDashboardTab('journals')">
-            <span>📰</span> Journals
+        <button id="tabBtnJournals" class="tab-btn" role="tab" onclick="switchDashboardTab('journals')">
+            <span>📰</span> <span>Journals</span>
         </button>
-        <button id="tabBtnLotTracker" class="tab-btn" onclick="switchDashboardTab('lotTracker')">
-            <span>📊</span> Lot Progress Tracker
+        <button id="tabBtnLotTracker" class="tab-btn" role="tab" onclick="switchDashboardTab('lotTracker')">
+            <span>📊</span> <span>Lot Tracker</span>
         </button>
-        <button id="tabBtnBookSearch" class="tab-btn" onclick="switchDashboardTab('bookSearch')">
-            <span>🔍</span> Book Search Status
+        <button id="tabBtnBookSearch" class="tab-btn" role="tab" onclick="switchDashboardTab('bookSearch')">
+            <span>🔍</span> <span>Book Search</span>
         </button>
-        <button id="tabBtnStaff" class="tab-btn" onclick="switchDashboardTab('staff')">
-            <span>👥</span> Online & Working Staff <span id="tabOnlineBadge" class="tab-badge">0</span>
+        <button id="tabBtnStaff" class="tab-btn" role="tab" onclick="switchDashboardTab('staff')">
+            <span>👥</span> <span>Staff</span> <span id="tabOnlineBadge" class="tab-badge">0</span>
         </button>
-        <button id="tabBtnUsers" class="tab-btn" onclick="switchDashboardTab('users')">
-            <span>🛡️</span> User Approvals <span id="pendingApprovalsBadge" class="tab-badge" style="background:#f59e0b;display:none;">0</span>
+        <button id="tabBtnUsers" class="tab-btn" role="tab" onclick="switchDashboardTab('users')">
+            <span>🛡️</span> <span>Approvals</span> <span id="pendingApprovalsBadge" class="tab-badge" style="background:#f59e0b;display:none;">0</span>
         </button>
-        <button id="tabBtnSettings" class="tab-btn" onclick="switchDashboardTab('settings')">
-            <span>⚙️</span> Settings
+        <button id="tabBtnSettings" class="tab-btn" role="tab" onclick="switchDashboardTab('settings')">
+            <span>⚙️</span> <span>Settings</span>
         </button>
     </div>
 
